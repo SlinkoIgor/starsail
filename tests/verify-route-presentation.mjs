@@ -23,6 +23,10 @@ const originalText=text,captions=[];text=(label)=>captions.push(label);width=144
 for(const mode of ['full','radial']){
  MapSlice.mode=mode;cam={x:0,y:0,span:50};captions.length=0;drawRouteDistance();
  assert.equal(captions.join('|'),legs.map(l=>distanceText(l.distance)).join('|'),'3D leg captions in '+mode);
+ cam.span=10000;
+ captions.length=0;
+ drawRouteDistance();
+ assert.equal(captions.length,0,'short projected legs hide their captions in '+mode);
 }
 text=originalText;MapSlice.mode='full';
 const before=JSON.stringify([state.ship,state.matter,state.proper,state.earth]);

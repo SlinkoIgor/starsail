@@ -732,23 +732,22 @@ function routeScreenSegment(from, to, start = 0, end = 1) {
     hi = Math.min(hi, Math.max(v, w));
     if (lo > hi) return null;
   }
-  return { a: { x: p.x + ux * lo, y: p.y + uy * lo }, b: { x: p.x + ux * hi, y: p.y + uy * hi } };
+  return {
+    a: { x: p.x + ux * lo, y: p.y + uy * lo },
+    b: { x: p.x + ux * hi, y: p.y + uy * hi },
+    fullLengthPx: length * scale,
+  };
 }
 function drawPhysicalSegment(from, to, color = '#767676', lw = 0.8, dash = [5, 6]) {
   const segment = routeScreenSegment(from, to);
   if (segment) line(segment.a.x, segment.a.y, segment.b.x, segment.b.y, color, lw, dash);
 }
 function drawSegmentDistance(from, target, d) {
+  if (!Number.isFinite(d)) return;
   const middle = routeScreenSegment(from, target, 0.5, 0.5),
     segment = middle && routeScreenSegment(from, target);
   if (!segment) return;
-  if (!Number.isFinite(d)) return;
-  let angle = Math.atan2(segment.b.y - segment.a.y, segment.b.x - segment.a.x);
-  if (angle > Math.PI / 2) angle -= Math.PI;
-  if (angle < -Math.PI / 2) angle += Math.PI;
   ctx.save();
-  ctx.translate(middle.a.x, middle.a.y);
-  ctx.rotate(angle);
   ctx.font = '11px "Golos Text",Arial,sans-serif';
   ctx.textBaseline = 'bottom';
   ctx.textAlign = 'center';
@@ -756,10 +755,20 @@ function drawSegmentDistance(from, target, d) {
     bounds = ctx.measureText(caption),
     left = bounds.actualBoundingBoxLeft ?? bounds.width / 2,
     right = bounds.actualBoundingBoxRight ?? bounds.width / 2,
+    padding = 1,
     ascent = bounds.actualBoundingBoxAscent ?? 11,
     descent = bounds.actualBoundingBoxDescent ?? 0;
+  if (Math.max(left, right) + padding > segment.fullLengthPx / 2) {
+    ctx.restore();
+    return;
+  }
+  let angle = Math.atan2(segment.b.y - segment.a.y, segment.b.x - segment.a.x);
+  if (angle > Math.PI / 2) angle -= Math.PI;
+  if (angle < -Math.PI / 2) angle += Math.PI;
+  ctx.translate(middle.a.x, middle.a.y);
+  ctx.rotate(angle);
   ctx.fillStyle = paint('#f8f8f8');
-  ctx.fillRect(-left - 1, -6 - ascent - 1, left + right + 2, ascent + descent + 2);
+  ctx.fillRect(-left - padding, -6 - ascent - padding, left + right + 2 * padding, ascent + descent + 2 * padding);
   text(caption, 0, -6, 11, ExpeditionTutorial.marksDistance() ? 'tutorial' : '#555555', 'center', 'sans');
   ctx.restore();
 }
