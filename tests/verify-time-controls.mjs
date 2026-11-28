@@ -267,11 +267,15 @@ assert.equal($('launchBtn').disabled,true,'the launch button waits for the sail 
 {const flown=state.flight;$('launchBtn').onclick();assert.equal(state.flight,flown);assert.equal(state.tutorialStep,'sail');}
 const engineOnly=FlightSetup.read();assert.ok(engineOnly.engine&&!engineOnly.sail&&!engineOnly.collector&&!engineOnly.burst);
 const slowTrip=FlightEstimate.get().proper;assert.ok(slowTrip>50000);
-window.matchMedia=()=>({matches:true});renderUI();
+const deskRate=speed;window.matchMedia=()=>({matches:true});renderUI();speed=deskRate;
 assert.ok(!FlightSetup.read().sail&&!FlightSetup.read().burst,'the mobile preset does not replace the guided setup');
-assert.equal($('tutorialNext').textContent,'Подключить парус и коллектор [Пробел]');assert.ok(lesson().endsWith('и не нагревается.</p><p>Подключите парус и коллектор.</p>'));
-$('tutorialNext').onclick();assert.equal(state.tutorialStep,'collector');
+assert.equal($('tutorialNext').hidden,true,'a phone switches the drives with the buttons of the card');
+assert.ok(lesson().endsWith(' в карточке цели.</p>')&&lesson().includes('href="#sail-icon"')&&lesson().includes('href="#collector-icon"')&&!lesson().includes('Включите «Парус»'));
+QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');assert.ok(lesson().includes('href="#collector-icon"')&&!lesson().includes('Включите «Коллектор»'));
+QuickFlight.toggle('collector');assert.equal(state.tutorialStep,'collector');
 assert.ok(FlightSetup.read().sail&&FlightSetup.read().collector&&!FlightSetup.read().burst);
+assert.equal(state.manualSetup,undefined,'guided switches leave the automatic phone preset in place');
+assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Подробный план')&&!lesson().includes('Нажмите «Лететь»'));
 delete window.matchMedia;
 QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');assert.ok(!FlightSetup.read().collector);
 QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');
@@ -346,6 +350,10 @@ assert.equal(space(),true);assert.equal(state.tutorialStep,'hole');
 assert.equal($('tutorialTitle').textContent,'Стрелец A*');assert.ok(lesson().includes('4,3 млн масс Солнца, определили по движению этих звёзд'));
 assert.ok(!lesson().includes('не видно')&&!lesson().includes('ускоренная съёмка'));
 assert.equal(state.selected,'sgr','the lesson selects the black hole');assert.equal(state.current,'s55');
+{const marks=[],caption=drawSegmentDistance,segment=drawPhysicalSegment;
+ drawSegmentDistance=(from,to)=>marks.push(to.id);drawPhysicalSegment=(from,to)=>marks.push(to.id);
+ drawRouteDistance();drawRoute();drawSegmentDistance=caption;drawPhysicalSegment=segment;
+ assert.deepEqual(marks,[],'a card-only target draws no course from the orbiting ship');}
 assert.equal($('objectCardBtn').hidden,false);assert.equal($('launchBtn').hidden,true);assert.equal($('flightCard').dataset.cardOnly,'');
 assert.ok(lesson().endsWith('<p>Кнопка «Карточка объекта» открывает полную карточку чёрной дыры. Нажмите её.</p>')&&!lesson().includes('выбрана на карте'));
 assert.equal($('tutorialNext').hidden,true);assert.equal(ExpeditionTutorial.tracked,null);
@@ -363,6 +371,9 @@ globalThis.sessionStorage=storage();assert.equal(restore(FlightHistory.snapshot(
 {const kept=state;state=restore(FlightHistory.snapshot());assert.equal(ExpeditionTutorial.resume('holecard'),'hole','a new session reopens the last lesson');state=kept;}
 $('infoDialog').close();ExpeditionTutorial.dialogClosed();
 assert.equal(state.tutorialStep,'neighbour','the lesson continues with the nearest large galaxy');assert.equal($('flightCard').dataset.cardOnly,undefined);
+assert.equal(state.selected,'s55','the parked ship keeps no course to the black hole');
+{const captions=[],caption=drawSegmentDistance;drawSegmentDistance=(from,to)=>captions.push(to.id);drawRouteDistance();drawSegmentDistance=caption;
+ assert.deepEqual(captions,[],'no distance label turns with the orbiting ship');}
 assert.equal(ExpeditionTutorial.targetId(),'andromeda');assert.deepEqual(Quests.activeIds,[]);assert.equal(Quests.suspended,true);
 ExpeditionTutorial.finish();
 assert.equal(state.tutorialStep,null);assert.equal($('flightCard').dataset.cardOnly,undefined);assert.equal($('launchBtn').hidden,false);
@@ -421,6 +432,24 @@ state=restore(firstTutorial);assert.equal(Quests.start('neighbours'),false);$('s
 assert.deepEqual(state.quests.active,['neighbours'],'the deferred starter quest activates when the tutorial ends');
 state=restore({...initial(),quests:Quests.blank()});
 $('startTutorial').onclick();$('confirmReset').onclick();$('skipTutorial').onclick();assert.deepEqual(state.quests.active,['neighbours']);
+{window.matchMedia=()=>({matches:true});state=restore(firstTutorial);globalThis.sessionStorage=storage();speed=.1;renderUI();
+ assert.equal(state.tutorialStep,'welcome');assert.equal(speed,1,'a phone has no tempo rail, so the tutorial runs at 1×');
+ assert.equal($('tutorialNext').textContent,'Начать обучение','a phone gets no keyboard hint');assert.equal($('tutorialNext').ariaKeyShortcuts,'Space');
+ ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'zoom','the tempo rail and the clocks are not introduced');
+ assert.ok(lesson().startsWith('<p>Карту можно приближать и отдалять двумя пальцами.')&&lesson().includes('Линейка слева внизу'));
+ assert.equal($('tutorialNext').textContent,'Далее');
+ ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'destination','mass, acceleration, speed and dilation readouts are not introduced');
+ for(const step of ExpeditionTutorial.desktopSteps){
+  ExpeditionTutorial.setStep(step);renderUI();
+  assert.equal(state.tutorialStep,step==='time'||step==='clocks'?'zoom':'destination',step+' moves on when the screen becomes a phone');
+ }
+ select('alpha');assert.equal(state.tutorialStep,'propulsion');ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'launch');
+ assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Нажмите «Лететь»'),'the launch button is named by its icon');
+ assert.ok(lesson().includes('над карточкой появятся два прибора')&&!lesson().includes('масса')&&!lesson().includes('темп'));
+ delete window.matchMedia;speed=.1;
+ ExpeditionTutorial.setStep('mass');renderUI();assert.equal(state.tutorialStep,'mass','a wide screen keeps every lesson');assert.equal(speed,.1);
+ assert.equal($('tutorialNext').textContent,'Далее [Пробел]');
+}
 const legacy=initial();delete legacy.tutorialStep;delete legacy.startYear;legacy.timeScale=.5;
 const migrated=restore(legacy);
 assert.equal(migrated.tutorialStep,null);assert.equal(migrated.timeScale,.1);

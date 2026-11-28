@@ -80,7 +80,7 @@ function routeViewport(avoidPanels = false) {
     // Leave room for the 18px waypoint rings around every visible panel.
     let spaces = [{ left: 20, top: 20, right: width - 20, bottom: viewportHeight - 20 }];
     const panels = document.querySelectorAll('.flight-card,.map-heading>.eyebrow,.map-heading h1,.ship-location,.map-actions,.map-controls,.map-scale,.catalog-drawer' +
-      (state.tutorialStep ? ',.telemetry' : '') + (state.tutorialStep === 'farewell' ? ',.tutorial-card' : ''));
+      (state.tutorialStep || FlightSetup.mobile() ? ',.telemetry' : '') + (state.tutorialStep === 'farewell' ? ',.tutorial-card' : ''));
     for (const panel of panels) {
       const r = panel.getBoundingClientRect();
       if (!r.width || !r.height) continue;
@@ -97,14 +97,16 @@ function routeViewport(avoidPanels = false) {
     if (spaces.length) return spaces.sort((a, b) => area(b) - area(a))[0];
   }
   // Keep the route clear of the HUD, target card, heading and map buttons.
-  const mobile = width < 700 || FlightSetup.mobile();
+  const mobile = width < 700 || FlightSetup.mobile(),
+    strip = mobile && document.querySelector('.telemetry')?.getBoundingClientRect(),
+    cardTop = strip?.height > 0 ? Math.min(card.top, strip.top) : card.top;
   const right =
     !mobile
       ? Math.min(width - pad, card.left > width * 0.45 ? card.left - pad : width - 350)
       : width - pad;
   const bottom =
     mobile
-      ? Math.min(viewportHeight - pad, card.top > 100 ? card.top - pad : viewportHeight * 0.43)
+      ? Math.min(viewportHeight - pad, cardTop > 100 ? cardTop - pad : viewportHeight * 0.43)
       : viewportHeight - pad;
   return { left: pad, top: mobile ? 64 : 112, right: Math.max(pad + 100, right), bottom: Math.max(180, bottom) };
 }
@@ -496,7 +498,7 @@ function resize() {
   width = r.width;
   height = r.height;
   $('filamentZoom').dataset.zoom = String(zoomStops[4].span);
-  hudHeight = state?.tutorialStep ? 0 : document.querySelector('.telemetry')?.getBoundingClientRect().height || 0;
+  hudHeight = state?.tutorialStep || FlightSetup.mobile() ? 0 : document.querySelector('.telemetry')?.getBoundingClientRect().height || 0;
   if (width > 0 && height > 0) {
     cam.span = clampCameraSpan(cam.span);
     if (cameraGoal) cameraGoal.span = clampCameraSpan(cameraGoal.span);
@@ -509,6 +511,9 @@ function resize() {
 
 }
 new ResizeObserver(resize).observe(canvas);
+new ResizeObserver(() => {
+  document.documentElement.style?.setProperty('--card-height', Math.round($('flightCard').getBoundingClientRect().height) + 'px');
+}).observe($('flightCard'));
 function mapContext(view) {
   const span = view.span;
   const nearSun = Math.hypot(view.x, view.y);

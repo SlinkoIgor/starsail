@@ -49,7 +49,22 @@ run(`{
   assert.equal(JSON.stringify(state.flightSetup),preference);
   window.matchMedia=()=>({matches:false});
   assert.ok(!FlightSetup.read().sail&&!FlightSetup.read().collector,'desktop regains its existing choices');
-  console.log('PASS mobile automatic propulsion, Solar and remnant fallback, queued setup, real arrival, exact reload and desktop preferences');
+  window.matchMedia=()=>({matches:true});
+  assert.equal(FlightSetup.auto(),true);QuickFlight.toggle('burst');
+  assert.equal(state.manualSetup,true,'the first manual switch on a phone ends the automatic preset');
+  {const c=FlightSetup.read();assert.ok(c.engine&&c.sail&&c.collector&&!c.burst,'only the switched drive changes');}
+  assert.ok(!MissionPlanner.legSetup(FlightSetup.preferred(),object('alpha')).burst,'later legs keep the manual choice');
+  state=restore(JSON.parse(JSON.stringify(state)));
+  assert.equal(state.manualSetup,true);assert.ok(FlightSetup.read().sail&&!FlightSetup.read().burst,'the manual choice survives a reload');
+  QuickFlight.toggle('sail');
+  {const c=FlightSetup.read();assert.ok(c.engine&&!c.sail&&!c.collector&&!c.burst,'the sail takes its optics along');}
+  QuickFlight.toggle('burst');
+  {const c=FlightSetup.read();assert.ok(c.sail&&c.burst&&!c.collector,'a manual setup follows the desktop dependencies');}
+  window.matchMedia=()=>({matches:false});
+  assert.ok(FlightSetup.read().sail&&FlightSetup.read().burst&&!FlightSetup.read().collector,'a wide screen reads the same manual setup');
+  window.matchMedia=()=>({matches:true});
+  assert.equal(FlightSetup.auto(initial()),true,'a new expedition returns to the automatic preset');
+  console.log('PASS mobile automatic propulsion, Solar and remnant fallback, queued setup, real arrival, exact reload, desktop preferences and manual switches');
  } finally { window.matchMedia=matchMedia; }
 }`);
 

@@ -39,11 +39,11 @@ const FlightQueue = {
   },
   context(id=state.selected) {
     const f=state.flight,future=Route.future(),selectedIndex=future.findLastIndex(n=>n.id===id),nodes=selectedIndex<0?future:future.slice(0,selectedIndex);
-    const key=JSON.stringify([id,f?.target,f?.legIndex,nodes,this.setupFor(id),FlightSetup.preferred(),FlightSetup.mobile(),state.expansion,state.destroyed,ArrivalStars.revision]);
+    const key=JSON.stringify([id,f?.target,f?.legIndex,nodes,this.setupFor(id),FlightSetup.preferred(),FlightSetup.auto(),state.expansion,state.destroyed,ArrivalStars.revision]);
     if(this.cache?.flight===f&&this.cache.key===key)return this.cache.value;
     let s={...state,flight:null,orbit:null,itinerary:[],nextTargets:[],selected:id,destroyed:[...state.destroyed],phase:'idle',beta:0};
     let issue='';
-    const baseKey=JSON.stringify([f?.target,f?.legIndex,FlightSetup.preferred(),FlightSetup.mobile(),state.expansion,state.destroyed,ArrivalStars.revision]);
+    const baseKey=JSON.stringify([f?.target,f?.legIndex,FlightSetup.preferred(),FlightSetup.auto(),state.expansion,state.destroyed,ArrivalStars.revision]);
     if(this.arrivals?.flight!==f||this.arrivals?.mission!==f?.mission||this.arrivals?.key!==baseKey)this.arrivals={flight:f,mission:f?.mission,key:baseKey,stops:new Map()};
     const stops=f?.mission?this.arrivals.stops:null,copy=value=>({...value,destroyed:[...value.destroyed]});
     if(stops?.has(''))s=copy(stops.get(''));
@@ -181,7 +181,9 @@ const QuickFlight = {
       if (issue) { showDialog('<h2>' + FlightQueue.escape(issue) + '</h2>'); return; }
     }
     if (key !== 'engine' && !star) return;
-    const c = FlightSetup.normalize(preferred), enabled = key === 'engine' ? setup.engine && !setup.dump : setup[key];
+    const manual = FlightSetup.auto(context) && !FlightSetup.guided(context);
+    const c = FlightSetup.normalize(manual ? FlightSetup.preset(preferred) : preferred),
+      enabled = key === 'engine' ? setup.engine && !setup.dump : setup[key];
     // Keep at least one source of acceleration, and keep optical dependencies coherent.
     if (key === 'engine' && enabled && !setup.sail) return;
     c[key] = !enabled;
@@ -191,6 +193,10 @@ const QuickFlight = {
       if (!c.engine || c.dump) { c.engine = true; c.dump = false; }
     }
     if ((key === 'collector' || key === 'burst') && c[key]) c.sail = true;
+    if (manual) {
+      state.flightSetup = FlightSetup.normalize(FlightSetup.preset(FlightSetup.preferred()));
+      state.manualSetup = true;
+    }
     if (FlightQueue.browsing()) FlightQueue.setSetup(state.selected, c);
     else { state.flightSetup = c; FlightSetup.sync(); persist(); }
     renderUI();

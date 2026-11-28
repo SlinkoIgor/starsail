@@ -721,17 +721,20 @@ const FlightSetup={
   if(!this.available(source,used))return{...c,engine:true,dump:false,sail:false,collector:false,burst:false};
   return{...c,collector:c.sail&&c.collector,burst:c.sail&&c.burst&&source.id!=='sol'};
  },
- departure(input,source,used=new Set(state.destroyed)){
+ preset(input){return{...input,engine:true,dump:false,sail:true,collector:true,burst:true,brakeEngine:true,brakeSail:true,collectGas:true};},
+ auto(s=state){return OrbitalArrival.enabled&&this.mobile()&&!s?.manualSetup;},
+ departure(input,source,used=new Set(state.destroyed),s=state){
   // Resolve the mobile preset at each departure, without rewriting preferences
   // or the setup of an executing (possibly restored desktop) trajectory.
-  if(OrbitalArrival.enabled&&this.mobile())input={...input,engine:true,dump:false,sail:true,collector:true,burst:true,brakeEngine:true,brakeSail:true,collectGas:true};
+  if(this.auto(s))input=this.preset(input);
   return this.resolve(input,source,used);
  },
+ guided(s=state){return s.tutorialStep&&typeof ExpeditionTutorial!=='undefined'?ExpeditionTutorial.setup(s):null;},
  read(s=state){
   if(s.flight||!OrbitalArrival.enabled)return this.legacy(s);
-  const guided = s.tutorialStep && typeof ExpeditionTutorial !== 'undefined' ? ExpeditionTutorial.setup(s) : null;
+  const guided = this.guided(s);
   if (guided) return guided;
-  return this.departure(this.preferred(s),s.planningSource||object(s.current),new Set(s.destroyed));
+  return this.departure(this.preferred(s),s.planningSource||object(s.current),new Set(s.destroyed),s);
  },
  sync(s=state){if(!s.flight&&OrbitalArrival.enabled){const c=this.read(s);s.departureMode=c.sail?(c.burst?'burst':'beam'):'engine';}},
  storeDraft(draft,preferred,source,changes=new Set()){

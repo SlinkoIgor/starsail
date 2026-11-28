@@ -767,7 +767,7 @@ function drawRouteDistance() {
   const legs=Route.legs();
   if(legs.length){for(const leg of legs)drawSegmentDistance(leg.from,leg.to,leg.distance);return;}
   const target=object(state.selected);
-  if(!target?.navigable||target.id===state.current)return;
+  if(!target?.navigable||target.id===state.current||ExpeditionTutorial.opensCard(target))return;
   drawSegmentDistance(state.ship,target,Cosmology.physicalDistance(state.ship,target));
 }
 function drawRoute() {
@@ -775,7 +775,7 @@ function drawRoute() {
   const f = state.flight;
   if (!f && state.itinerary.length) return;
   const target = object(f ? f.target : state.selected);
-  if (!target || target.id === state.current || !target.navigable) return;
+  if (!target || target.id === state.current || !target.navigable || ExpeditionTutorial.opensCard(target)) return;
   const from = f ? f.from : state.ship;
   if (f) {
     const t = Math.max(0, Math.min(1, f.covered / f.distance));
@@ -797,7 +797,8 @@ function drawShip(time) {
   const p = screen(state.ship),
     f = state.flight,
     target = f ? object(f.target) : Route.endpoint(state.itinerary[0]) || object(state.selected),
-    aimed = target && target.id !== state.current && (target.navigable || state.itinerary.length > 0),
+    aimed = target && target.id !== state.current && (target.navigable || state.itinerary.length > 0) &&
+      !ExpeditionTutorial.opensCard(target),
     ahead = f ? screen(FlightView.at(f, f.covered / f.distance + 1)) : aimed ? screen(target) : p,
     angle =
       Number.isFinite(ahead.x) && Number.isFinite(ahead.y)

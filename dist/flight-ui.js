@@ -171,6 +171,7 @@ function renderPanels() {
       ? sourceName + ' · ' + locationType
       : locationFrom);
   renderShipTelemetry();
+  UIPatch.toggle($('app'), 'is-flying', active);
   UIPatch.set($('flightCard'), 'hidden', !target);
   if (!target) return null;
   const boost = wantsBoost(), arrived = !active && state.current === target.id;

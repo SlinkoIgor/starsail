@@ -572,7 +572,7 @@ function showExpeditionReset(tutorial = false) {
     FlightQueue.reset();
     Quests.reset();
     paused = false;
-    speed = tutorial ? ExpeditionTutorial.startRate : 1;
+    speed = tutorial ? ExpeditionTutorial.rate() : 1;
     Simulation.clearClock();
     Route.cancelFeedback();
     lastFrame = performance.now();

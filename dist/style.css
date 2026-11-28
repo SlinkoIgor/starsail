@@ -820,6 +820,7 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
 .quick-options button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .quick-options button[aria-pressed="true"]::before{content:'✓'}
 .quick-options button[aria-pressed="true"]:disabled{opacity:1}
+.quick-options button svg{display:none}
 .flight-configuration.is-compact .configuration-lines{display:none}
 .flight-configuration.is-compact{min-height:24px}
 .flight-configuration.is-compact .configuration-edit{margin-left:auto}
@@ -1193,20 +1194,25 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
 
 /* Phones keep the map, the top actions and a compact, edge-to-edge target. */
 @media(max-width:700px),(max-height:500px) and (pointer:coarse){
- :root{--hud:0px}
- .telemetry,#app .map-sidebar,.map-heading{display:none}
+ :root{--hud:0px;--flight-strip:47px}
+ .telemetry,.map-heading,#app .map-rails{display:none}
+ #app .map-sidebar{display:contents}
+ #app .map-scale{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--card-height,0px) + 10px);z-index:3;order:0;margin:0;gap:4px;align-items:flex-start;background:none;font-size:10px}
+ #app.is-flying .map-scale{bottom:calc(var(--card-height,0px) + var(--flight-strip) + 10px)}
  .map-panel{bottom:0}
  .map-actions{top:0;left:0;right:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--paper);border-bottom:1px solid var(--line)}
- .map-actions .menu-button{width:100%;min-width:0;height:40px;padding:0;display:grid;place-items:center}
+ .map-actions .menu-button{width:100%;min-width:0;height:40px;padding:0;display:grid;place-items:center;border-width:0 0 0 1px}
+ .map-actions .menu-button:first-child{border-left-color:transparent}
+ .map-actions .map-filter-count{top:auto;right:3px;bottom:3px;min-width:13px;height:13px;padding:0 2px;font-size:8px;line-height:1}
  .map-actions .menu-button svg,.map-actions .map-filter-button svg{width:19px;height:19px}
  .zen-mode .map-actions{background:transparent;border-color:transparent}
  .menu-popover,.theme-picker{top:calc(env(safe-area-inset-top) + 44px);right:max(8px,env(safe-area-inset-right))}
  .catalog-drawer{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
- .flight-card,.flight-card.in-flight{left:0;right:0;bottom:0;width:100%;max-height:calc(100dvh - max(4px,env(safe-area-inset-top)) - 56px);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px 12px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-width:1px 0 0;z-index:7}
+ .flight-card,.flight-card.in-flight{left:0;right:0;bottom:0;width:100%;max-height:calc(100dvh - max(4px,env(safe-area-inset-top)) - 56px);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px 12px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-width:1px 0 0;border-color:var(--line);z-index:7}
  .flight-card{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
  .flight-card .card-scroll{display:contents}
  .flight-card .card-overview,.flight-card.is-planning .card-overview{grid-column:1/-1;grid-row:1;padding:0;border:0}
- .flight-card .card-topline,.flight-card .quick-flight,.flight-card .flight-details,.flight-card #configureFlight,.flight-card .quick-peak{display:none}
+ .flight-card .card-topline,.flight-card .quick-heading,.flight-card .flight-details,.flight-card #configureFlight,.flight-card .quick-peak{display:none}
  .flight-card .target-heading h2,.flight-card.in-flight .target-heading h2{font-size:18px;line-height:1.25;letter-spacing:-.25px;margin:0 0 4px;overflow-wrap:anywhere}
  .flight-card .target-heading h2{display:flex;align-items:flex-start;gap:8px}
  .flight-card #targetName{min-width:0;flex:1}
@@ -1220,13 +1226,24 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  .flight-card .distance-caption{display:none}
  .flight-card .distance-row strong{max-width:none;font:11px/1.5 var(--mono);letter-spacing:0;text-align:left}
  .flight-card .distance-row small{font-size:10px}
- .flight-card .card-content{grid-column:1;grid-row:2;padding:0}
+ .flight-card .card-content{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:0}
  .flight-card.in-flight .card-content{grid-column:1/-1}
- .flight-card .arrival-estimate,.flight-card.is-planning .arrival-estimate{display:flex;flex-wrap:wrap;gap:2px 16px;padding:5px 0 0;min-height:0}
+ .flight-card .card-content>*{grid-column:1/-1}
+ .flight-card .card-content>.arrival-estimate{grid-column:1;grid-row:2}
+ .flight-card .card-content>.quick-flight{grid-column:2;grid-row:2;padding:0}
+ .flight-card .card-content>.route-issue{grid-row:3}
+ .flight-card .arrival-estimate,.flight-card.is-planning .arrival-estimate{display:grid;grid-template-columns:minmax(0,max-content) max-content;justify-content:start;gap:1px 6px;padding:0;min-height:0}
  .flight-card .arrival-estimate>.eyebrow{display:none}
- .flight-card .arrival-estimate>div{display:flex;align-items:baseline;gap:5px;padding:0}
- .flight-card .arrival-estimate>div>span{font:10px/1.5 var(--sans)}
- .flight-card .arrival-estimate>div>b{max-width:none;font:11px/1.5 var(--mono);letter-spacing:0}
+ .flight-card .arrival-estimate>div,.flight-card.is-planning .arrival-estimate>div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;gap:0 6px;padding:0}
+ .flight-card .arrival-estimate>div>span{min-width:0;font:10px/1.6 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .flight-card .arrival-estimate>div>b{max-width:none;padding:0;font:11px/1.6 var(--mono);letter-spacing:0;white-space:nowrap;text-align:left}
+ .flight-card .quick-options{flex-wrap:nowrap;gap:3px}
+ .flight-card .quick-options button{flex:none;width:30px;height:44px;min-height:0;padding:0;color:var(--muted)}
+ .flight-card .quick-options button[aria-pressed="true"]{background:transparent;border-color:var(--ink);color:var(--ink)}
+ .flight-card .quick-options button::before{display:none}
+ .flight-card .quick-options button svg{display:block;width:20px;height:20px;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+ .flight-card .quick-options button span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ @media(max-width:374px){.flight-card .quick-options{gap:2px}.flight-card .quick-options button{width:26px}}
  .flight-card .card-plan-controls,.flight-card.is-planning .card-plan-controls{grid-column:1/-1;grid-row:3;padding:0;border:0}
  .flight-card .card-plan-controls:not(:has(#quickIssue:not([hidden]))){display:none}
  .flight-card.is-planning .card-plan-footer{display:block;min-height:0}
@@ -1503,31 +1520,30 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
   #app[data-tutorial-parts~="universe"] #questBtn[hidden] { display: grid !important; visibility: hidden; }
   #app[data-tutorial="objects"] .tutorial-legend { grid-template-rows: none; grid-auto-flow: row; grid-auto-rows: minmax(26px, auto); }
   #app[data-tutorial="quests"]:has(#quests:not([hidden])) .tutorial-pointer { display: none; }
-  #app[data-tutorial-parts~="time"] .map-sidebar {
-    display: flex; inset: calc(max(8px, env(safe-area-inset-top)) + 62px) 8px auto 8px;
+  #app[data-tutorial-parts~="welcome"]:not([data-tutorial-parts~="universe"]) .map-actions .menu-button { border-width: 1px; border-color: var(--line); }
+  #tutorialNext:hover { background: var(--tutorial-ink); border-color: var(--tutorial-ink); }
+
+  #app .telemetry { display: none; }
+  #app.is-flying .telemetry.telemetry--flight {
+    display: grid; position: fixed; inset: auto 0 var(--card-height, 0px); height: var(--flight-strip);
+    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; align-items: center; gap: 0 16px;
+    padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+    background: var(--paper); border: 0; border-top: 1px solid var(--line); box-shadow: none; pointer-events: none; z-index: 7;
   }
-  #app[data-tutorial-parts~="time"] .map-rails { width: 100%; overflow: visible; }
-  #app[data-tutorial-parts~="time"] .map-controls { width: 100%; max-width: none; padding: 5px 8px; }
-  #app[data-tutorial-parts~="time"] .map-controls-heading { font-size: 8px; height: auto; }
-  #app[data-tutorial-parts~="time"] #timeRate { display: none; }
-  #app[data-tutorial-parts~="time"] .zoom-panel { height: auto; min-height: 0; margin: 0; }
-  #app[data-tutorial-parts~="time"] .zoom-panel input { display: none; }
-  #app[data-tutorial-parts~="time"] .zoom-levels { position: static; display: flex; flex-direction: row-reverse; flex-wrap: wrap; }
-  #app[data-tutorial-parts~="time"] .zoom-levels button { position: static; width: auto; flex: 1; transform: none; padding: 5px 3px; min-height: 25px; }
-  #app[data-tutorial-parts~="time"] .zoom-levels button.active { text-decoration: underline; }
-  #app[data-tutorial-parts~="time"] .zoom-levels button::before { display: none; }
-  #app[data-tutorial-parts~="zoom"] .map-scale { position: fixed; inset: auto auto 12px 12px; }
-  #app[data-tutorial-parts~="mass"] .map-scale { bottom: 190px; }
-  #app[data-tutorial-parts~="clocks"] .telemetry {
-    display: grid; height: auto; padding: 8px 12px; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto auto auto;
-    gap: 5px 12px; align-items: end;
+  #app .telemetry.telemetry--flight > :not(.velocity-cell, .dilation-cell),
+  #app .telemetry.telemetry--flight :is(.velocity-ticks, .dilation-ticks, #dilationMarker) { display: none; }
+  #app .telemetry.telemetry--flight > .telemetry-cell {
+    grid-column: auto; grid-row: 1; grid-template-rows: auto auto 3px; gap: 1px; align-content: center;
+    padding: 0; border: 0; background: none; box-shadow: none; visibility: visible;
   }
-  #app[data-tutorial-parts~="clocks"] .telemetry > * { box-shadow: none; }
-  #app[data-tutorial-parts~="clocks"] .telemetry-cell { grid-template-rows: auto auto; }
-  #app[data-tutorial-parts~="clocks"] .telemetry-cell { gap: 1px; }
-  #app[data-tutorial-parts~="clocks"] .clocks { grid-column: 2; grid-row: 3; width: 100%; }
-  #app[data-tutorial-parts~="propulsion"] .flight-card { inset: auto 8px 190px auto; width: min(300px,calc(100vw - 16px)); }
-  #app[data-tutorial="propulsion"] #arrivalLabel { display: block; flex-basis: 100%; }
+  #app .telemetry.telemetry--flight .eyebrow { font-size: 7px; line-height: 1.4; letter-spacing: .4px; }
+  #app .telemetry.telemetry--flight .telemetry-cell #velocity,
+  #app .telemetry.telemetry--flight .telemetry-cell .dilation-reading { font-size: 13px; line-height: 1.35; margin: 0 0 3px; align-self: baseline; }
+  #app .telemetry.telemetry--flight #velocity small { font-size: 9px; margin-left: 4px; }
+  #app .telemetry.telemetry--flight #timeDilation { font-size: 13px; line-height: 1.35; }
+  #app .telemetry.telemetry--flight #dilationUnit { max-width: none; font-size: 9px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app .telemetry.telemetry--flight :is(.velocity-bar, .dilation-bar) { height: 3px; border: 0; background: var(--line); }
+  #app .telemetry.telemetry--flight :is(.velocity-bar, .dilation-bar) > i { background: var(--ink); }
 }
 
 .info-pop.planet-tooltip{position:fixed;z-index:30;inset:auto;width:max-content;max-width:min(260px,calc(100vw - 16px));margin:0;padding:7px 10px;pointer-events:none;white-space:pre-line;line-height:1.45}
@@ -1551,3 +1567,10 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 .exoplanets dt{color:var(--muted)}
 .exoplanets dd{margin:0;overflow-wrap:anywhere}
 .exoplanets dd a{text-underline-offset:2px}
+.planet-links{list-style:none;padding:0;margin:14px 0 0}
+.planet-links li{padding:0;border-top:1px solid var(--line)}
+.planet-link{display:block;width:100%;padding:11px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.planet-link strong{font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.planet-link:hover strong,.planet-link:focus-visible strong{text-decoration-color:currentColor}
+.exoplanets li>.planet-link{padding:0}
+.exoplanet-icon[data-planet-card]{cursor:pointer}

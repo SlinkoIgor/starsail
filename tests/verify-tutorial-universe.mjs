@@ -56,10 +56,12 @@ assert.ok(lesson().endsWith('<p>Для межгалактических пере
 assert.equal($('tutorialNext').hidden,true);assert.equal($('launchBtn').disabled,true,'the launch button waits for the supernova');assert.equal(ExpeditionTutorial.marksDistance(),true);
 {const flown=state.flight;$('launchBtn').onclick();assert.equal(state.flight,flown);assert.equal(state.tutorialStep,'supernova');}
 const beamTrip=FlightEstimate.get().proper;assert.ok(beamTrip>1000);
-window.matchMedia=()=>({matches:true});renderUI();
+{const rate=speed;window.matchMedia=()=>({matches:true});renderUI();speed=rate;}
 assert.ok(!FlightSetup.read().burst,'the mobile preset does not light the supernova by itself');
-assert.equal($('tutorialNext').textContent,'Включить сверхновую [Пробел]');
-$('tutorialNext').onclick();assert.equal(state.tutorialStep,'burst');delete window.matchMedia;
+assert.equal($('tutorialNext').hidden,true,'a phone lights the supernova with the button of the card');
+assert.ok(lesson().endsWith(' в карточке цели.</p>')&&lesson().includes('href="#burst-icon"')&&!lesson().includes('Включите «Сверхновая»'));
+QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'burst');assert.equal(state.manualSetup,undefined);
+assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Нажмите «Лететь»'));delete window.matchMedia;
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'supernova');
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'burst');
 assert.equal($('tutorialTitle').textContent,'Взрыв сверхновой');assert.equal($('launchBtn').disabled,false);assert.equal($('tutorialNext').hidden,true);
