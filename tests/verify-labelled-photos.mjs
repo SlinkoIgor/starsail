@@ -90,6 +90,6 @@ for(const id of ['astropix-eso-eso1629i','astropix-eso-potw2622a','astropix-eso-
 {const o=object('hyg-27253'),media=SkyGuide.media(o),twin=media.find(p=>p.id==='astropix-eso-eso1024e'),other=media.find(p=>p.id==='astropix-eso-eso1024a');
  assert.ok(twin&&other,'both clean frames of Beta Pictoris stay in the gallery');
  assert.ok(twin.clean&&/annotated/.test(twin.title)&&!other.clean,'one labelled frame replaces one clean frame, not both');}
-assert.ok(String(SkyGuide.mount).includes("const clean=photo.dataset?.photoClean;if(clean&&photo.getAttribute('src')!==clean){delete photo.dataset.photoClean;photo.src=clean;}else settled(true);"),'a labelled frame that fails to load falls back to the clean frame');
+assert.ok(String(SkyGuide.mount).includes("if(clean&&photo.getAttribute('src')!==clean){delete photo.dataset.photoClean;photo.src=clean;this.watchImage(photo);}\\n        else if(next)this.useFallback(photo,next);\\n        else{clearTimeout(photo.slowTimer);settled(true);}"),'a labelled frame that fails to load falls back to the clean frame before any mirror');
 `);
 console.log('PASS labelled photographs: '+registry.records.length+' publisher-labelled twins measured against their clean frames, '+attached+' shown by the archive gallery and '+wikiRecords.length+' through Wikipedia, rejected candidates recorded, clean fallback');

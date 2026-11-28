@@ -93,6 +93,8 @@ const detailedChecks = [
   'tests/verify-sky-photos.mjs',
   'tests/verify-labelled-photos.mjs',
   'tests/verify-sky-imaging.mjs',
+  'tests/verify-sky-videos.mjs',
+  'tests/verify-object-stories.mjs',
   'tests/verify-orbit-paths.mjs',
   'tests/verify-extended-geometry.mjs',
   'tests/verify-galaxy-structure.mjs',

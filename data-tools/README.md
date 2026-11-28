@@ -449,3 +449,42 @@ node data-tools/build-map-filter-index.mjs
 дали 19 связей с объектами. 88 конфликтов статей исключены из автоматического
 назначения; это пересечение проверенных категорий, а не утверждение о полном
 покрытии Википедии.
+
+## Солнце, научно-популярные видео и описания объектов
+
+Сетевые шаги (`SSL_CERT_FILE=/etc/ssl/cert.pem`, если Python не видит
+сертификаты); HTTP-кеш хранится во временном каталоге вне репозитория:
+
+```sh
+python3 data-tools/fetch-sun-media.py
+python3 data-tools/fetch-outreach-videos.py
+python3 data-tools/fetch-object-stories.py
+```
+
+Офлайн-сборка и проверки воспроизводимости:
+
+```sh
+python3 data-tools/build-sky-guide.py
+python3 data-tools/build-sky-videos.py
+python3 data-tools/build-object-stories.py
+node data-tools/build-map-filter-index.mjs
+python3 data-tools/build-sky-videos.py --check
+python3 data-tools/build-object-stories.py --check
+```
+
+- `fetch-sun-media.py` читает `sky-sources/media-sun-curation.json` и пишет
+  `media-sun.json`. `build-sky-guide.py` добавляет эти кадры к `media.json`.
+- `fetch-outreach-videos.py` пишет `sky-sources/media-videos.json`.
+  `build-sky-videos.py` пишет `dist/sky-videos-index.js` и
+  `dist/sky-videos-<издатель>.json`.
+- `fetch-object-stories.py` берёт статьи из `sky-sources/wikipedia.json` и
+  пишет `sky-sources/object-stories.json`. `build-object-stories.py` пишет
+  `dist/object-stories-index.js` и 64 файла `dist/object-stories-N.json`.
+  Ключ `--limit` нужен для пробного запуска.
+
+`build-standalone.py` включает все эти JSON в однофайловый экспорт. После
+пересборки обновить хеши `?v=` в `dist/index.html`. Изменение `media-sun.json`
+меняет `SKY_GUIDE_DATA.revision`, поэтому нужно пересобрать и индекс фильтров.
+Регрессии: `node tests/verify-sky-guide.mjs`,
+`node tests/verify-sky-videos.mjs` и `node tests/verify-object-stories.mjs`.
+Правила отбора описаны в `docs/sky-guide.md`.

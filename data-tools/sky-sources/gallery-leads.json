@@ -3,5 +3,10 @@
     "object": "andromeda",
     "photo": "astropix-esahubble-heic0512d",
     "note": "Editorial choice of the opening frame: the wide-field portrait shows the whole galaxy with M32 and M110. The record itself, with source, credit and rights, stays in the AstroPix import."
+  },
+  {
+    "object": "sol",
+    "photo": "sun-solo-eui-widest",
+    "note": "Editorial choice of the opening frame: the widest high-resolution Solar Orbiter mosaic shows the whole disc and corona. The record with source, credit and licence stays in media-sun.json."
   }
 ]

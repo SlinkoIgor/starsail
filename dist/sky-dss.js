@@ -68,7 +68,7 @@ const SkyDSS = {
       if(signal.aborted||!figure.isConnected)return;
       const p=record?{raDeg:record.position[0],decDeg:record.position[1]}:this.direction(o), url=this.url(p),
         note='Яркие звёзды бывают пересвечены, тесные компоненты могут сливаться. Орбитальное движение пары и годичный параллакс здесь не учитываются.';
-      image.src=url;link.href=url;
+      image.src=url;link.href=url;globalThis.SkyGuide?.watchImage(image);
       if(record?.date)date.textContent=new Date(record.date.slice(0,10)+'T12:00:00Z').toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
       const text=record?.status==='calibrated'
         ? 'Отметка — расчётное положение звезды на дату снимка с учётом собственного движения. '
@@ -83,7 +83,7 @@ const SkyDSS = {
         overlay.classList.add('stellar-photo-overlay');overlay.setAttribute('viewBox','0 0 '+record.size.join(' '));overlay.setAttribute('aria-hidden','true');
         overlay.innerHTML='<circle cx="'+record.marker[0]+'" cy="'+record.marker[1]+'" r="'+record.size[0]/35+'"/>';
         const reveal=()=>{
-          if(signal.aborted||!figure.isConnected||overlay.isConnected)return;
+          if(signal.aborted||!figure.isConnected||overlay.isConnected||image.dataset.photoFallback)return;
           if(image.naturalWidth!==record.size[0]||image.naturalHeight!==record.size[1]){
             description.textContent='Размер снимка не совпал с подготовленной координатной сеткой; точная отметка не показана. '+note;
             return;

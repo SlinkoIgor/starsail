@@ -169,7 +169,7 @@ assert.ok(orbitSlide.includes('почти двадцать лет')&&orbitSlide.
   const p=SKY_GUIDE_DATA.media.find(p=>p.id===id);assert.deepEqual(p.objects,['sgr'],'own frame of the Galactic Centre: '+id);
   assert.ok(p.url.startsWith('https://')&&p.source.startsWith('https://')&&p.credit&&p.description&&p.mediaType==='observation','source, credit and kind: '+id);
  }
- assert.deepEqual(SKY_GUIDE_DATA.leads,{andromeda:'astropix-esahubble-heic0512d'});
+ assert.deepEqual(SKY_GUIDE_DATA.leads,{andromeda:'astropix-esahubble-heic0512d',sol:'sun-solo-eui-widest'});
  for(const id of Object.keys(SKY_GUIDE_DATA.leads))assert.ok(object(id),'an opening frame is chosen for a catalogue object: '+id);
  const chosen={id:SKY_GUIDE_DATA.leads.andromeda},other={id:'other'};
  assert.equal(SkyGuide.lead(object('andromeda'),[other,chosen]),chosen);
@@ -225,6 +225,20 @@ for(const [id,visible] of [['barnard',true],['proxima',true],['andromeda',true],
  assert.ok(!card.includes('Где искать на небе'),id);
  assert.ok(card.includes('stellarMedia'),'photos remain available: '+id);
 }
+assert.equal(SkyGuide.fallback('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/1280px-X.jpg').url,'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/1280px-X.jpg','a throttled Commons thumbnail has the same path on the upload host');
+const dssFallback=SkyGuide.fallback('https://archive.stsci.edu/cgi-bin/dss_search?v=poss2ukstu_red&r=10.5&d=-5.25&e=J2000&h=20&w=20&f=gif&c=none');
+assert.ok(dssFallback.url.startsWith('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?')&&dssFallback.url.includes('&ra=10.5&dec=-5.25&')&&dssFallback.url.includes('fov='+(20/60))&&dssFallback.url.includes('width=1000'),'the same DSS2 field from CDS');
+assert.ok(dssFallback.note.includes('CDS')&&dssFallback.note.includes('не подтверждены'),'the substituted frame is labelled');
+assert.equal(SkyGuide.fallback('https://www.astropix.org/archive/esa/x.jpg'),null,'no invented mirror for other archives');
+assert.equal(SkyGuide.fallback('https://archive.stsci.edu/cgi-bin/dss_search?r=abc&d=1'),null);
+const sun=SkyGuide.media(object('sol'));
+assert.ok(sun.length>=20&&sun.filter(p=>p.format==='video').length>=8,'the Sun has a real gallery with videos');
+for(const p of sun){
+ assert.ok(p.credit&&(p.rights||!/^(?:sun|video)-/.test(p.id))&&p.source.startsWith('https://')&&p.url.startsWith('https://')&&p.description,p.id);
+ if(p.format==='video')assert.ok(/\\.(?:mp4|webm)$/.test(p.url)&&p.poster.startsWith('https://')&&!/^Видео/.test(p.band),p.id);
+}
+assert.equal(SkyGuide.lead(object('sol'),sun)?.id,'sun-solo-eui-widest','the widest Solar Orbiter view opens the Sun gallery');
+assert.ok(!SkyGuide.media(object('proxima')).some(p=>/^sun-/.test(p.id)),'solar frames are not inherited by other stars');
 console.log('PASS exact observed-image identities, no companion misassignment, visible credits/bands, preferred Hubble/Webb/ESO plus DSS gallery, distant objects, escaped labels and native card integration');
 console.log('PASS automatic DSS for all '+photographicStars.length+' eligible stars and streamed identities; one carousel with two chart scales and unique SVG clips');
 `);

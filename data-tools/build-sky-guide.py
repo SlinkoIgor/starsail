@@ -89,7 +89,7 @@ for dec_lo, dec_hi in zip(dec_edges, dec_edges[1:]):
 for con, limits in ranges.items():
     assert -90 <= limits[0] < limits[1] <= 90, con
     constellations[con]['decRangeDeg'] = [round(v, 6) for v in limits]
-media = read('media.json') + read('media-hubble.json') + read('media-cosmic.json') + read('media-quests.json')
+media = read('media.json') + read('media-hubble.json') + read('media-cosmic.json') + read('media-quests.json') + read('media-sun.json')['records']
 ids = set()
 for photo in media:
     assert photo['id'] not in ids
@@ -98,7 +98,7 @@ for photo in media:
     assert photo['url'].startswith('https://') and photo['source'].startswith('https://')
     assert photo.get('format', 'image') in ('image', 'video')
     if photo.get('format') == 'video':
-        assert photo['url'].endswith('.mp4') and photo['poster'].startswith('https://')
+        assert photo['url'].endswith(('.mp4', '.webm')) and photo['poster'].startswith('https://')
         assert photo['mediaType'] in ('observation', 'reconstruction', 'diagram', 'composite')
 leads = {}
 for lead in read('gallery-leads.json'):

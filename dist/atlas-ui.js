@@ -1077,6 +1077,7 @@ function showObject(id = state.selected) {
         explainer.text +
         '</p></section>'
       : '') +
+    '<section class="object-section object-stories" id="objectStories" hidden></section>' +
     (actions ? '<div class="object-actions">' + actions + '</div>' : '');
   html += globalThis.Exoplanets?.cardHTML(o) || '';
   const orbits = stellarOrbitFacts(system),
@@ -1259,6 +1260,7 @@ function showObject(id = state.selected) {
   showDialog(html);
   $('infoDialog').dataset.objectId = o.id;
   SkyGuide.mount(o);
+  globalThis.ObjectStories?.mount(o);
   Quests.mountStory(o);
   ExpeditionTutorial.cardOpened(o);
   if (o.id === 'sgr' || o.nuclearStar)

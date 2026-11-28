@@ -1149,6 +1149,16 @@ dialog .object-explainer p{margin:0;font-size:12px;line-height:1.75;color:var(--
 .object-section{margin:34px 0 0;padding:20px 0 0;border-top:1px solid var(--ink);border-bottom:0}
 dialog .object-section>h3{margin:0;font:500 17px/1.4 var(--sans);letter-spacing:-.3px}
 dialog .object-section>p{margin:10px 0 0}
+.object-stories[hidden]{display:none}
+dialog .object-stories p{font-size:12px;line-height:1.75;color:var(--ink)}
+.object-story-discovery b{font-weight:500}
+.object-story-part{margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+.object-story-part summary{cursor:pointer;width:fit-content;font:500 13px/1.5 var(--sans)}
+dialog .object-story-part p{margin:6px 0 0}
+dialog .object-stories .object-story-source{margin-top:14px;font-size:10px;color:var(--muted)}
+.object-story-source a{color:inherit}
+.object-story-links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:10px!important}
+.object-story-links span{color:var(--muted)}
 .object-section .object-facts{margin:8px 0 0;border-top:0}
 .object-section .object-facts .fact-row:last-child{border-bottom:0}
 .object-section .object-facts+.stellar-orbit-facts,.object-section>.object-system-note+.stellar-orbit-facts{margin-top:8px;border-top:1px solid var(--line)}

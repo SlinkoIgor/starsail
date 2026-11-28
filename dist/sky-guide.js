@@ -218,7 +218,11 @@ const SkyGuide = {
       .filter(p=>{if(seen.has(p.url))return false;seen.add(p.url);return true;})];
     // Keep the two finding charts in gallery() first; give Webb observations
     // the first photographic frames rather than burying them behind Hubble.
-    return media.sort((a,b)=>Number(/\b(?:Webb|JWST)\b/i.test(b.instrument))-Number(/\b(?:Webb|JWST)\b/i.test(a.instrument)));
+    media.sort((a,b)=>Number(/\b(?:Webb|JWST)\b/i.test(b.instrument))-Number(/\b(?:Webb|JWST)\b/i.test(a.instrument)));
+    const clips=typeof SkyVideos==='undefined'?[]:SkyVideos.media(o).filter(p=>{if(seen.has(p.url))return false;seen.add(p.url);return true;}),
+      at=media.findIndex(p=>p.mediaKind==='survey'||/^wiki-/.test(p.id));
+    media.splice(Math.min(at<0?media.length:at,2),0,...clips);
+    return media;
   },
   survey(o) {
     if (!this.hasDirection(o)) return null;
@@ -280,7 +284,8 @@ const SkyGuide = {
     this.preloadTarget=o.id;
     clearTimeout(this.preloadTimer);
     this.preloadTimer=setTimeout(async()=>{
-      await Promise.all([SkyPhotos.ensure(o),typeof SkyImaging==='undefined'?false:SkyImaging.ensure(o),typeof Wikipedia==='undefined'?false:Wikipedia.ensure(o)]);
+      await Promise.all([SkyPhotos.ensure(o),typeof SkyImaging==='undefined'?false:SkyImaging.ensure(o),typeof Wikipedia==='undefined'?false:Wikipedia.ensure(o),
+        typeof SkyVideos==='undefined'?false:SkyVideos.ensure(o),globalThis.ObjectStories?.ensure(o)]);
       if(this.preloadTarget!==o.id)return;
       const photos=this.media(o),lead=this.lead(o,photos),frames=[...(lead?[lead]:[]),...photos.filter(p=>p!==lead)].slice(0,this.preloadFrames),
         clip=frames.find(p=>p.format==='video');
@@ -301,9 +306,10 @@ const SkyGuide = {
   },
   gallery(o) {
     const photos=this.photos(o), chartable=this.canChart(o), diagram=this.epochDiagram(o),missing=SkyPhotos.missing(o),imagingMissing=typeof SkyImaging==='undefined'?[]:SkyImaging.missing(o),wikiMissing=typeof Wikipedia==='undefined'?[]:Wikipedia.missing(o),
+      videoMissing=typeof SkyVideos==='undefined'?[]:SkyVideos.missing(o),
       heading=o.cosmicEpoch||['structure','wall','void','ring','arc'].includes(o.kind)?'Снимки и визуализации':'Небо и снимки',
       types={observation:'Наблюдение',map:'Карта по данным наблюдений',reconstruction:'Реконструкция по данным',diagram:'Иллюстрация / схема',illustration:'Изображение из статьи',composite:'Наблюдение и иллюстрация'};
-    if(!photos.length&&!chartable&&!diagram&&!missing.length&&!imagingMissing.length&&!wikiMissing.length)return '';
+    if(!photos.length&&!chartable&&!diagram&&!missing.length&&!imagingMissing.length&&!wikiMissing.length&&!videoMissing.length)return '';
     const esc=this.escape, chart=close=>
       '<figure class="stellar-photo stellar-chart" data-photo="'+(close?'chart-close':'chart-wide')+'"><div class="stellar-photo-field stellar-chart-field">'+this.chart(o,close)+'</div>'+
       '<figcaption><strong>'+(close?'Ближе к объекту':'Положение на ночном небе')+'</strong><span>Поисковая схема · вид с Земли · J2000</span><p>'+
@@ -319,14 +325,55 @@ const SkyGuide = {
         '<figcaption><strong>'+esc(p.title)+'</strong><span>'+(p.format==='video'?'Видео · ':'')+(types[p.mediaType]?esc(types[p.mediaType])+' · ':'')+esc(p.instrument)+' · '+esc(p.band)+' · <span class="stellar-photo-date">'+esc(p.date)+'</span></span><p'+(p.id==='dss'?' class="stellar-dss-description"':'')+'>'+esc(p.description)+'</p>'+
         '<a class="stellar-photo-source" href="'+esc(p.source)+'" target="_blank" rel="noopener">Источник и '+(p.format==='video'?'полное видео':'полное изображение')+' ↗</a><small>'+(p.format==='video'?'Видео: ':'Изображение: ')+(p.creditUrl?'<a href="'+esc(p.creditUrl)+'" target="_blank" rel="noopener">'+esc(p.credit)+'</a>':esc(p.credit))+'</small>'+
         (p.rights?'<small>Права: '+esc(p.rights)+' · <a href="'+esc(p.archive)+'" target="_blank" rel="noopener">'+esc(p.archiveLabel||'AstroPix')+' ↗</a></small>':'')+'</figcaption></figure>',
-      failed=missing.some(p=>SkyPhotos.failed.has(p))||imagingMissing.some(p=>SkyImaging.failed.has(p))||wikiMissing.some(p=>Wikipedia.failed.has(p)),
-      pending=missing.length||imagingMissing.length||wikiMissing.length?'<figure class="stellar-photo" data-photo="archive-pending"><div class="stellar-photo-field"><p class="'+(failed?'stellar-photo-error':'stellar-photo-loading')+'" role="status">'+(failed?'Архив сейчас недоступен. <button data-photo-retry>Повторить загрузку</button>':'Загрузка изображений…')+'</p></div><figcaption><strong>Изображения объекта</strong><span>Обсерватории и Wikimedia Commons</span><p>Снимки, карты и иллюстрации с подписями и источниками.</p></figcaption></figure>':'',
+      failed=missing.some(p=>SkyPhotos.failed.has(p))||imagingMissing.some(p=>SkyImaging.failed.has(p))||wikiMissing.some(p=>Wikipedia.failed.has(p))||videoMissing.some(p=>SkyVideos.failed.has(p)),
+      pending=missing.length||imagingMissing.length||wikiMissing.length||videoMissing.length?'<figure class="stellar-photo" data-photo="archive-pending"><div class="stellar-photo-field"><p class="'+(failed?'stellar-photo-error':'stellar-photo-loading')+'" role="status">'+(failed?'Архив сейчас недоступен. <button data-photo-retry>Повторить загрузку</button>':'Загрузка изображений…')+'</p></div><figcaption><strong>Изображения объекта</strong><span>Обсерватории и Wikimedia Commons</span><p>Снимки, карты и иллюстрации с подписями и источниками.</p></figcaption></figure>':'',
       // Keep both available finding charts together before any photographs.
       lead=this.lead(o,photos),rest=photos.filter(p=>p!==lead),
       slides=[...(lead?[photo(lead)]:[]),...(chartable?[chart(false),chart(true)]:[]),...(diagram?[diagram]:[]),...rest.filter(p=>!['dss','survey'].includes(p.id)).map(photo),...(pending?[pending]:[]),...rest.filter(p=>['dss','survey'].includes(p.id)).map(photo)];
     return '<section class="stellar-gallery" id="stellarMedia" aria-label="'+heading+'" aria-roledescription="карусель">'+
       '<div class="stellar-gallery-viewport"><div class="stellar-gallery-track" id="stellarGallery" tabindex="0" role="region" aria-label="Карты неба и фотографии. Листайте горизонтально">'+slides.join('')+'</div>'+
       '<div class="stellar-gallery-nav"><button id="stellarGalleryPrev" aria-label="Предыдущий кадр" aria-controls="stellarGallery" disabled>←</button><button id="stellarGalleryNext" aria-label="Следующий кадр" aria-controls="stellarGallery">→</button></div></div><div class="stellar-gallery-heading"><h3 id="stellarGalleryTitle">'+heading+'</h3><span id="stellarGalleryPosition" aria-live="polite" aria-atomic="true">1 / '+slides.length+'</span></div></section>';
+  },
+  // Commons answers bursts of thumbnail requests with HTTP 429, and the STScI
+  // cutout service can stall. Both have an equivalent second origin.
+  slowImageMs:12000,
+  fallback(url) {
+    let u;
+    try{u=new URL(url);}catch{return null;}
+    if(u.hostname==='thumb.wikimedia.org'){u.hostname='upload.wikimedia.org';return {url:u.href,note:''};}
+    if(u.hostname==='archive.stsci.edu'&&u.pathname==='/cgi-bin/dss_search'){
+      const q=u.searchParams,ra=Number(q.get('r')),dec=Number(q.get('d')),arcmin=Number(q.get('h'))||10;
+      if(!Number.isFinite(ra)||!Number.isFinite(dec))return null;
+      const pixels=Math.round(Math.min(1000,Math.max(400,arcmin*60)));
+      return {url:'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips='+encodeURIComponent('CDS/P/DSS2/red')+'&width='+pixels+'&height='+pixels+
+        '&fov='+(arcmin/60)+'&projection=TAN&coordsys=icrs&ra='+ra+'&dec='+dec+'&format=jpg',
+        note:'Архив STScI не ответил; показано то же поле DSS2 в красной полосе через CDS hips2fits (Страсбург). Дата пластинки и точная отметка для этого кадра не подтверждены.'};
+    }
+    return null;
+  },
+  watchImage(photo) {
+    clearTimeout(photo.slowTimer);
+    photo.slowTimer=setTimeout(()=>{
+      if(!photo.isConnected||photo.complete&&photo.naturalWidth||!photo.getAttribute('src'))return;
+      const loading=photo.parentElement?.querySelector('.stellar-photo-loading');
+      if(loading&&!loading.hidden)loading.textContent='Источник отвечает медленно — снимок ещё загружается…';
+      const next=!photo.dataset.photoFallback&&this.fallback(photo.getAttribute('src'));
+      if(!next)return;
+      const probe=new Image();probe.referrerPolicy='no-referrer';
+      probe.onload=()=>{if(photo.isConnected&&!(photo.complete&&photo.naturalWidth))this.useFallback(photo,next);};
+      probe.src=next.url;
+    },this.slowImageMs);
+  },
+  useFallback(photo,next) {
+    photo.dataset.photoFallback='1';
+    const figure=photo.closest('figure');
+    if(next.note&&figure){
+      const small=figure.querySelector('figcaption small');
+      if(small&&!figure.querySelector('.stellar-photo-fallback')){const p=document.createElement('small');p.className='stellar-photo-fallback';p.textContent=next.note;small.before(p);}
+      figure.querySelector('.stellar-photo-overlay')?.remove();figure.querySelector('.stellar-photo-north')?.remove();
+    }
+    photo.src=next.url;
+    this.watchImage(photo);
   },
   pauseVideos() {
     for(const video of this.photoVideos||[])video.pause();
@@ -351,7 +398,7 @@ const SkyGuide = {
           card.inert=j!==i;card.setAttribute('aria-hidden',String(j!==i));card.setAttribute('aria-label',(j+1)+' из '+cards.length);card.querySelector('figcaption').hidden=j!==i;
           const video=card.querySelector('video');
           if(j===i){
-            const img=card.querySelector('img[data-photo-src]');if(img&&!img.getAttribute('src'))img.src=img.dataset.photoSrc;
+            const img=card.querySelector('img[data-photo-src]');if(img&&!img.getAttribute('src')){img.src=img.dataset.photoSrc;this.watchImage(img);}
             if(video&&!video.getAttribute('src')){video.poster=video.dataset.videoPoster;video.src=video.dataset.videoSrc;}
             if(video&&opening&&i===0)this.autoplay(video);
           }else if(video)video.pause();
@@ -362,8 +409,13 @@ const SkyGuide = {
     for(const photo of track.querySelectorAll('img')) {
       const settled=failed=>{photo.hidden=failed;const p=photo.parentElement;p.querySelector('.stellar-photo-loading').hidden=true;p.querySelector('.stellar-photo-error').hidden=!failed;p.classList.toggle('unavailable',failed);
         const marks=p.querySelector('.stellar-photo-marks');if(marks)marks.hidden=failed||Math.abs(photo.naturalWidth/photo.naturalHeight-Number(marks.dataset.ratio))>.01;};
-      photo.onload=()=>settled(false);
-      photo.onerror=()=>{const clean=photo.dataset?.photoClean;if(clean&&photo.getAttribute('src')!==clean){delete photo.dataset.photoClean;photo.src=clean;}else settled(true);};if(photo.getAttribute?.('src')&&photo.complete)settled(!photo.naturalWidth);
+      photo.onload=()=>{clearTimeout(photo.slowTimer);settled(false);};
+      photo.onerror=()=>{
+        const clean=photo.dataset?.photoClean,next=!photo.dataset?.photoFallback&&this.fallback(photo.getAttribute('src'));
+        if(clean&&photo.getAttribute('src')!==clean){delete photo.dataset.photoClean;photo.src=clean;this.watchImage(photo);}
+        else if(next)this.useFallback(photo,next);
+        else{clearTimeout(photo.slowTimer);settled(true);}
+      };if(photo.getAttribute?.('src')&&photo.complete)settled(!photo.naturalWidth);
     }
     this.photoVideos=[...track.querySelectorAll('video')];
     for(const video of this.photoVideos){
@@ -383,15 +435,15 @@ const SkyGuide = {
     }
     if(cards.length)update();
     const refresh=async retry=>{
-      if(retry){for(const p of SkyPhotos.missing(o))SkyPhotos.failed.delete(p);if(typeof SkyImaging!=='undefined')for(const p of SkyImaging.missing(o))SkyImaging.failed.delete(p);if(typeof Wikipedia!=='undefined')for(const p of Wikipedia.missing(o))Wikipedia.failed.delete(p);}
-      const changed=(await Promise.all([SkyPhotos.ensure(o),typeof SkyImaging==='undefined'?false:SkyImaging.ensure(o),typeof Wikipedia==='undefined'?false:Wikipedia.ensure(o)])).some(Boolean);
+      if(retry){for(const p of SkyPhotos.missing(o))SkyPhotos.failed.delete(p);if(typeof SkyImaging!=='undefined')for(const p of SkyImaging.missing(o))SkyImaging.failed.delete(p);if(typeof Wikipedia!=='undefined')for(const p of Wikipedia.missing(o))Wikipedia.failed.delete(p);if(typeof SkyVideos!=='undefined')for(const p of SkyVideos.missing(o))SkyVideos.failed.delete(p);}
+      const changed=(await Promise.all([SkyPhotos.ensure(o),typeof SkyImaging==='undefined'?false:SkyImaging.ensure(o),typeof Wikipedia==='undefined'?false:Wikipedia.ensure(o),typeof SkyVideos==='undefined'?false:SkyVideos.ensure(o)])).some(Boolean);
       // Closing/switching cards during a request must not reopen an old card.
       if(!changed||document.getElementById('stellarGallery')!==track||!track.isConnected)return;
       const at=current(),selected=cards[at]?.dataset.photo;
       document.getElementById('stellarMedia').outerHTML=this.gallery(o);
       const replacement=document.getElementById('stellarGallery'),figures=[...replacement.querySelectorAll('figure')],
         target=(at>0&&figures.find(c=>c.dataset.photo===selected))||
-          (selected==='archive-pending'&&figures.find(c=>/^(?:astropix-|sga-grz-|wiki-)/.test(c.dataset.photo)))||figures[0];
+          (selected==='archive-pending'&&figures.find(c=>/^(?:astropix-|esawebb-|sga-grz-|wiki-|video-)/.test(c.dataset.photo)))||figures[0];
       replacement.scrollLeft=target.offsetLeft;
       this.mount(o);
     };
