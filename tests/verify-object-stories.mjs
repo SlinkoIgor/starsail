@@ -41,26 +41,30 @@ const science=JSON.stringify(OBJECTS.map(o=>[o.id,o.p3,o.d,o.facts,o.source]));
 assert.equal(ObjectStories.article({id:'arrival-star:test',synthetic:true}),null);
 assert.equal(ObjectStories.article({id:'not-a-real-id',name:'Туманность Ориона'}),null,'no description guessed from a display label');
 for(const [file,text] of Object.entries(storyShards)){const n=file.match(/-(\\d+)\\.json$/)[1];ObjectStories.cache.set(n,JSON.parse(text).stories);}
-for(const id of ['orion','andromeda','sol','proxima','sirius']){
+const narratedCards=[];
+for(const id of ['orion','andromeda','sol','proxima','sirius','centaurus','milkyway','3c273','lalande']){
  const o=object(id),story=ObjectStories.story(o);assert.ok(story&&story.lead,'description for '+id);
  assert.equal(ObjectStories.story(JSON.parse(JSON.stringify(o))),story,'restored identity: '+id);
- showObject(id);const box=$('objectStories');
+ $('objectStories').innerHTML='';
+ showObject(id);const box=$('objectStories'),card=$('dialogContent').innerHTML,narrated=card.includes('quest-lead');
+ assert.equal(card.includes('id="objectStories"'),!narrated,'a quest narrative replaces the description: '+id);
+ if(narrated){narratedCards.push(id);$('infoDialog').close();continue;}
  assert.equal(box.hidden,false,id);
  assert.ok(box.innerHTML.includes('object-story-lead')&&box.innerHTML.includes('CC BY-SA 4.0'),'attributed lead: '+id);
  assert.ok(box.innerHTML.includes('https://ru.wikipedia.org/wiki/'),'source link to the same article: '+id);
  assert.ok(!box.innerHTML.includes('lang="en"')&&!box.innerHTML.includes('на английском'),'no English text: '+id);
- const card=$('dialogContent').innerHTML;
- assert.ok(card.indexOf('stellarMedia')<card.indexOf('objectStories')&&card.indexOf('objectStories')<card.indexOf('>Данные<'),'description between gallery and data: '+id);
+ assert.ok(card.indexOf('</h2>')<card.indexOf('objectStories')&&card.indexOf('objectStories')<card.indexOf('stellarMedia'),'description sits between the title and the gallery: '+id);
+ if(card.includes('quest-story'))assert.ok(card.indexOf('quest-story')<card.indexOf('objectStories'),'quest membership stays above the description: '+id);
  $('infoDialog').close();
 }
+assert.deepEqual([...narratedCards],['orion','andromeda','proxima','sirius'],'cards with a quest narrative carry no separate description');
 const orion=ObjectStories.story(object('orion'));
 assert.ok(orion.sections.some(s=>s.kind==='observing'),'observing notes for the Orion Nebula');
-showObject('orion');
-assert.ok($('objectStories').innerHTML.includes('data-kind="observing" open>'),'observing notes are expanded');
-assert.ok(/data-kind="history">/.test($('objectStories').innerHTML),'other sections stay collapsed');
-assert.ok($('objectStories').innerHTML.includes('https://telescopius.com/deep-sky-objects/m-42/'));
-assert.ok($('objectStories').innerHTML.includes('https://stellarium-web.org/skysource/M42'));
-$('infoDialog').close();
+{const html=ObjectStories.html(object('orion'));
+ assert.ok(html.includes('data-kind="observing" open>'),'observing notes are expanded');
+ assert.ok(/data-kind="history">/.test(html),'other sections stay collapsed');
+ assert.ok(html.includes('https://telescopius.com/deep-sky-objects/m-42/'));
+ assert.ok(html.includes('https://stellarium-web.org/skysource/M42'));}
 assert.ok(ObjectStories.links(object('betelgeuse'),null).includes('astrobin.com/search/?q=Betelgeuse'),'stars are searched on AstroBin by their English name');
 assert.ok(!ObjectStories.links(object('betelgeuse'),null).includes('telescopius'),'Telescopius only for deep-sky designations');
 showObject('sol');{const box=$('objectStories').innerHTML;

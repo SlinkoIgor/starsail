@@ -189,7 +189,7 @@ function objectTypeText(o) {
 const distance = (a, b) => Space.distance(a, b);
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const INITIAL_UNIVERSE_AGE = 13.8e9;
-const TIME_RATES = [0, 0.1, 1, 10, 100, 1000];
+const TIME_RATES = [0, 0.01, 0.1, 1, 10, 100, 1000];
 const SPEED_TICKS = [
   0, 0.09, 0.99, 0.999, 0.9999, 0.99999, 0.999999, 0.9999999, 0.99999999, 0.999999999,
 ];

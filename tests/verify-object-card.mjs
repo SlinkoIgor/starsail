@@ -71,7 +71,7 @@ for(const [id,title] of [['vela','Что такое пульсар'],['crab','Ч
  const found=MapDetails.explainer(object(id));assert.equal(found?.title,title,id);
  assert.ok(found.text.length>60&&found.text.length<420,'short explanation: '+id);
  const html=card(id);assert.equal(count(html,'<section class="object-explainer"><h3>'+title+'</h3>'),1,id);
- assert.ok(html.indexOf('object-key-facts')<html.indexOf('object-explainer')&&html.indexOf('object-explainer')<html.indexOf('object-section'),'explanation sits right under the tiles: '+id);
+ assert.ok(html.indexOf('object-key-facts')<html.indexOf('object-explainer')&&!html.slice(html.indexOf('object-key-facts'),html.indexOf('object-explainer')).includes('object-section'),'explanation sits right under the tiles: '+id);
 }
 for(const id of ['alpha','sol','andromeda'])assert.equal(MapDetails.explainer(object(id)),null,'familiar classes need no explanation: '+id);
 assert.equal(MapDetails.explainer({synthetic:true,kind:'pulsar',facts:{}}),null);

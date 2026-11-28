@@ -430,3 +430,38 @@ converted to Myr and never averaged across catalogues; the frozen input with
 request URLs and checksums is `data-tools/star-ages.json`. Credit belongs to
 the original authors and CDS; original data rights apply. The solar age is
 from Connelly et al. 2012, Science 338, 651.
+
+## Planet cards · 28 November 2026
+
+Solar System planet cards use NASA/JPL Solar System Dynamics data retrieved on
+28 November 2026: *Planetary Physical Parameters*
+(https://ssd.jpl.nasa.gov/planets/phys_par.html) with the uncertainties and
+primary references printed in that table, the Horizons object data sheets
+(https://ssd.jpl.nasa.gov/horizons/) and *Planetary Satellites*
+(https://ssd.jpl.nasa.gov/sats/, https://ssd.jpl.nasa.gov/sats/discovery.html).
+The frozen responses with URLs and checksums are in
+`data-tools/planet-sources/solar-system.json`.
+
+The 33 gallery frames are listed in
+`data-tools/planet-sources/solar-curation.json`. 31 come from the NASA Image and
+Video Library (https://images.nasa.gov/) and follow the NASA media usage
+guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/); each
+card shows the publisher credit line. PIA22946 (Jupiter) was processed by
+Kevin M. Gill and is published under CC BY. PIA21641 (Jupiter's south pole) was
+processed by Betsy Asher Hall and Gervasio Robles. Two Webb NIRCam images of
+Uranus and Neptune come from Wikimedia Commons with the credit NASA, ESA, CSA,
+STScI. Media are served from the publishers; no image is copied into the game.
+
+Planet descriptions quote the Russian Wikipedia (https://ru.wikipedia.org/)
+under CC BY-SA 4.0. Every card names the article and links to it; revision IDs
+are frozen with the text. Exoplanet articles are matched through Wikidata
+property P5667 (CC0). Their lead images keep the Commons file page, author and
+licence of each file, as described in the Wikipedia section above.
+
+The exoplanet supplement (discovery year and facility, equilibrium temperature,
+insolation and density) is a `pscomppars` query of the NASA Exoplanet Archive
+for the planets of the frozen snapshot, kept in
+`data-tools/planet-sources/nasa-pscomppars-extra.csv.gz`. This research has made
+use of the NASA Exoplanet Archive, which is operated by the California Institute
+of Technology, under contract with the National Aeronautics and Space
+Administration under the Exoplanet Exploration Program.

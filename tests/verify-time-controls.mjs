@@ -64,7 +64,7 @@ for(let phase=0;phase<=64;phase++){
 tutorialCard.getBoundingClientRect=originalRect;tutorialCard.hidden=false;
 state=restore(firstTutorial);assertOnEarth();
 assert.equal(speed,.1);assert.equal(paused,false);
-assert.equal($('timeSlider').value,'1');
+assert.equal($('timeSlider').value,'2');
 assert.equal(state.startYear,new Date().getFullYear());
 assert.equal($('shipClock').textContent,String(state.startYear));
 assert.equal($('earthClock').textContent,String(state.startYear));
@@ -458,17 +458,19 @@ state=restore({...initial(),startYear:1999,proper:3.4,earth:5.8,universeElapsed:
 assert.equal($('shipClock').textContent,'2002');assert.equal($('earthClock').textContent,'2004');
 assert.equal($('universeClock').textContent,fmt(INITIAL_UNIVERSE_AGE+5,0));
 state=initial();paused=true;speed=100;Simulation.debt=0;Simulation.wallDebt=0;
-for(const rate of [.1,1,10,100,1000]){
+for(const rate of [.01,.1,1,10,100,1000]){
  setTimeRate(rate);assert.equal(speed,rate);assert.equal(paused,false);assert.equal($('timeSlider').value,String(TIME_RATES.indexOf(rate)));
  const start=state.proper;Simulation.advance(.1);assert.ok(Math.abs(state.proper-start-rate*.1)<1e-8);
  setTimeRate(0);assert.equal(paused,true);assert.equal(speed,rate);assert.equal($('timeSlider').value,'0');
  const stopped=state.proper;Simulation.advance(10);assert.equal(state.proper,stopped);assert.equal(state.paused,true);assert.equal(state.timeScale,rate);
 }
 const saved=JSON.parse(JSON.stringify(state));state=restore(saved);paused=!!state.paused;speed=state.timeScale;updateTimeControl();assert.equal(paused,true);assert.equal(speed,1000);assert.equal($('timeSlider').value,'0');
-setTimeRate(10);assert.equal(paused,false);assert.equal(speed,10);assert.equal($('timeSlider').value,'3');
+setTimeRate(10);assert.equal(paused,false);assert.equal(speed,10);assert.equal($('timeSlider').value,'4');
 setTimeRate(123);assert.equal(speed,10);assert.equal(paused,false);
 setTimeRate(0);assert.equal(paused,true);assert.equal(speed,10);
-setTimeRate(.1);assert.equal($('timeSlider').value,'1');assert.equal($('timeRate').textContent,'1 с = 0,1 года на борту');assert.equal(state.timeScale,.1);
+setTimeRate(.1);assert.equal($('timeSlider').value,'2');assert.equal($('timeRate').textContent,'1 с = 0,1 года на борту');assert.equal(state.timeScale,.1);
+setTimeRate(.01);assert.equal($('timeSlider').value,'1');assert.equal($('timeRate').textContent,'1 с = 0,01 года на борту');assert.equal(state.timeScale,.01);
+setTimeRate(.1);
 setTimeRate(0);assert.equal(speed,.1);assert.equal(state.timeScale,.1);assert.equal(state.paused,true);
 console.log('PASS time rail: 0 pauses, positive rates resume, clocks follow selected tempo, previous rate persists and invalid rates are ignored');
 `);

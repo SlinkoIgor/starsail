@@ -247,7 +247,7 @@ const Exoplanets = {
       key, name: planet.name, p: mark, priority: 19, level: 0,
     });
   },
-  hit(x, y) {
+  exoplanetHit(x, y) {
     if (!this.hits.length) return;
     let closest, distance = Infinity;
     for (const hit of this.hits) {
@@ -262,14 +262,11 @@ const Exoplanets = {
       x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
     return label && this.hits.find(hit => hit.key === label.key);
   },
-  show({ host, planet }) {
-    const escape = SkyGuide.escape, href = this.archive + '/overview/' + encodeURIComponent(planet.name);
-    showDialog('<article class="object-card"><div class="modal-eyebrow">ЭКЗОПЛАНЕТА</div>' +
-      '<h2>' + escape(planet.name) + '</h2><p class="object-designation">' + escape(host.name) + '</p>' +
-      '<section class="object-section exoplanets"><h3>Орбита и параметры</h3>' +
-      '<p class="exoplanet-type">' + this.types[planet.type] + '</p>' + this.factsHTML(planet) +
-      '<p class="object-sources"><a href="' + href + '" target="_blank" rel="noopener">NASA Exoplanet Archive ↗</a></p>' +
-      '</section></article>');
+  hit(x, y) {
+    return this.exoplanetHit(x, y) || Planets.hit(x, y);
+  },
+  show(hit) {
+    Planets.show(hit);
   },
 
   systemURL(row) {
@@ -287,7 +284,7 @@ const Exoplanets = {
     const link = this.reference(p);
     return link ? '<a href="' + SkyGuide.escape(link) + '" target="_blank" rel="noopener">' + text + '</a>' : text;
   },
-  factsHTML({raw, orbit}) {
+  factsHTML({raw, orbit}, extra = []) {
     const [, discovery, massKind, period, axis, eccentricity, mass, radius] = raw;
     const massLabel = {'Msini':'M sin(i)', 'M-R relationship':'расчёт NASA', 'Msin(i)/sin(i)':'из M sin(i) и наклонения'}[massKind];
     const projected = this.projectedSeparation(discovery, eccentricity);
@@ -306,6 +303,7 @@ const Exoplanets = {
       [projected && !orbit?.derived ? 'Расстояние в проекции' : 'Большая полуось', axisHTML],
       ['Эксцентриситет', eHTML], ['Масса', this.measurement(mass, 'M⊕', massLabel)],
       ['Радиус планеты', this.measurement(radius, 'R⊕', this.calculated(radius) ? 'расчёт NASA' : '')],
+      ...extra,
     ];
     return '<dl>' + values.map(([label, value]) =>
       '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('') + '</dl>';
@@ -315,30 +313,31 @@ const Exoplanets = {
     const count = planets.filter(p => (p.typeGroup || this.typeGroups[p.type]) === group).length;
     return planet.name + '\n' + group + ' · ' + count;
   },
-  hoverTitle({planet, host}) {
-    return this.planetTitle(planet, this.planets(this.system(host)));
+  hoverTitle({planet, host, solar}) {
+    return solar ? Planets.hoverTitle(planet) : this.planetTitle(planet, this.planets(this.system(host)));
   },
-  iconsHTML(planets) {
+  iconsHTML(planets, host) {
+    const escape = SkyGuide.escape;
     return planets.map(p => '<span class="exoplanet-icon ' + p.type + '" aria-hidden="true" data-planet-tooltip="' +
-      SkyGuide.escape(this.planetTitle(p, planets)) + '"></span>').join('');
+      escape(this.planetTitle(p, planets)) + '"' + (host ? ' data-planet-card="' + escape(p.solar || p.name) + '"' +
+        (p.solar ? ' data-planet-solar' : ' data-planet-host="' + escape(host.id) + '"') : '') + '></span>').join('');
   },
   renderTargetIcons(o) {
     const node = $('targetPlanets'), system = this.system(o);
-    const planets = o.id === 'sol' ? OrbitalMotion.planets.map((p, i) => ({
-      name: p.name, type: i < 4 ? 'rocky' : 'giant',
-      typeGroup: i < 4 ? 'Каменистые планеты' : i < 6 ? 'Газовые гиганты' : 'Ледяные гиганты',
-    })) : system ? this.planets(system) : [];
+    const planets = o.id === 'sol' ? Planets.icons() : system ? this.planets(system) : [];
     UIPatch.set(node, 'hidden', !planets.length);
     UIPatch.attr(node, 'aria-label', 'Планеты · ' + planets.length);
-    UIContent.html(node, this.iconsHTML(planets));
+    UIContent.html(node, this.iconsHTML(planets, o));
   },
   cardHTML(o) {
+    if (o.id === 'sol') return state.destroyed.includes('sol') ? '' : Planets.sunSectionHTML();
     const system = this.system(o);
     if (!system) return '';
-    const planets = this.planets(system), canFocus = this.orbits(o).length > 0;
-    const icons = this.iconsHTML(planets);
-    const content = planets.map(p => '<li><strong>' + SkyGuide.escape(p.name) +
-      '</strong><span class="exoplanet-type">' + this.types[p.type] + '</span>' + this.factsHTML(p) + '</li>').join('');
+    const planets = this.planets(system), canFocus = this.orbits(o).length > 0, escape = SkyGuide.escape;
+    const icons = this.iconsHTML(planets, o);
+    const content = planets.map(p => '<li><button class="planet-link" data-planet-card="' + escape(p.name) +
+      '" data-planet-host="' + escape(o.id) + '"><strong>' + escape(p.name) +
+      '</strong><span class="exoplanet-type">' + this.types[p.type] + '</span></button>' + this.factsHTML(p) + '</li>').join('');
     return '<section class="object-section exoplanets"><h3>Подтверждённые экзопланеты <span>' + planets.length +
       '</span></h3><div class="exoplanet-icons" aria-hidden="true">' + icons + '</div>' +
       (canFocus ? '<button class="map-size-action" id="viewExoplanets">Показать орбиты ↗</button>' : '') +

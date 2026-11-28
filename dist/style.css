@@ -603,7 +603,7 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
 .map-controls{top:139px;max-height:calc(100dvh - var(--hud) - 164px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .map-controls .zoom-panel{height:clamp(110px,20dvh,170px);margin:14px 0 18px}
 .map-controls .time-heading{display:flex;margin-top:12px}
-.map-controls .time-panel{height:clamp(96px,17dvh,128px);margin:14px 0 18px}
+.map-controls .time-panel{height:clamp(112px,20dvh,148px);margin:14px 0 18px}
 .time-levels button{padding:3px 0;font-size:10px;line-height:12px}
 .map-controls .time-rate{position:static;display:block;font:9px/1.6 var(--mono);white-space:normal;color:var(--muted);padding:0;margin:0 0 2px}
 @media(min-width:701px){.telemetry{grid-template-columns:minmax(120px,1fr) minmax(90px,.8fr) minmax(260px,2.1fr) minmax(265px,1.8fr)}}
@@ -615,7 +615,7 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
  .map-controls[open] .map-controls-heading{display:flex}
  .map-controls[open]{max-height:calc(100dvh - var(--hud) - 160px);overflow-y:auto;overflow-x:hidden}
  .map-controls .zoom-panel{height:clamp(110px,18dvh,145px)}
- .map-controls .time-panel{height:clamp(96px,16dvh,120px)}
+ .map-controls .time-panel{height:clamp(112px,18dvh,138px)}
 }
 @media(max-width:700px) and (max-height:740px){
  .flight-card,.flight-card.in-flight{max-height:min(max(180px,calc(100dvh - var(--hud) - 155px)),calc(100dvh - var(--hud) - 24px))}
@@ -657,7 +657,7 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
 
 
 @media(min-width:701px){.map-controls{max-height:calc(100dvh - var(--hud) - 215px)}}
-@media(min-width:701px) and (max-height:780px){.map-controls .zoom-panel{height:110px;margin:10px 0 14px}.map-controls .time-panel{height:96px}}
+@media(min-width:701px) and (max-height:780px){.map-controls .zoom-panel{height:110px;margin:10px 0 14px}.map-controls .time-panel{height:112px}}
 
 /* Keep filled actions readable on hover in both themes. */
 :root{
@@ -868,7 +868,7 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
 .map-sidebar .map-controls,.map-sidebar .map-controls[open]{position:static;flex:none;max-height:none;overflow:visible;pointer-events:auto}
 .map-sidebar .map-scale{position:static;flex:none;margin-top:auto;background:var(--paper)}
 .map-controls .zoom-panel{height:clamp(110px,calc((100dvh - var(--hud) - 430px)*.55),170px);margin:10px 0 14px}
-.map-controls .time-panel{height:clamp(96px,calc((100dvh - var(--hud) - 430px)*.45),128px)}
+.map-controls .time-panel{height:clamp(112px,calc((100dvh - var(--hud) - 430px)*.5),148px)}
 .map-controls .time-heading{margin-top:8px}
 @media(max-width:700px),(max-height:779px){
  .map-controls[open]{width:min(360px,calc(100vw - 36px));padding:10px;z-index:8}
@@ -1152,6 +1152,7 @@ dialog .object-explainer p{margin:0;font-size:12px;line-height:1.75;color:var(--
 dialog .object-section>h3{margin:0;font:500 17px/1.4 var(--sans);letter-spacing:-.3px}
 dialog .object-section>p{margin:10px 0 0}
 .object-stories[hidden]{display:none}
+.object-card>.object-stories{margin:0 0 30px}
 dialog .object-stories p{font-size:12px;line-height:1.75;color:var(--ink)}
 .object-story-discovery b{font-weight:500}
 .object-story-part{margin:12px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
@@ -1273,7 +1274,7 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
 .map-rails .map-controls { width: 171px; padding: 10px 12px; }
 .map-rails .map-controls-heading { display: flex; margin: 0; text-transform: uppercase; }
 .map-rails .zoom-panel { min-height: 138px; }
-.map-rails .time-panel { min-height: 96px; }
+.map-rails .time-panel { min-height: 112px; }
 @media (min-width:701px) and (max-height:650px) {
   .map-rails { flex-direction: row; align-items: flex-start; }
   .map-rails .map-controls { width: 143px; }
@@ -1567,10 +1568,10 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 .exoplanets dt{color:var(--muted)}
 .exoplanets dd{margin:0;overflow-wrap:anywhere}
 .exoplanets dd a{text-underline-offset:2px}
-.planet-links{list-style:none;padding:0;margin:14px 0 0}
-.planet-links li{padding:0;border-top:1px solid var(--line)}
+.exoplanets .planet-links{margin:16px 0 0}
+.exoplanets .planet-links li{padding:0}
 .planet-link{display:block;width:100%;padding:11px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .planet-link strong{font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .planet-link:hover strong,.planet-link:focus-visible strong{text-decoration-color:currentColor}
-.exoplanets li>.planet-link{padding:0}
+.exoplanets details li>.planet-link{padding:0}
 .exoplanet-icon[data-planet-card]{cursor:pointer}

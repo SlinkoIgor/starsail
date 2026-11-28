@@ -1013,6 +1013,7 @@ function showObject(id = state.selected) {
     age = ObjectCard.age(o),
     lead = MapDetails.lead(o),
     story = Quests.storyHTML(o),
+    narrated = story.includes('quest-lead'),
     media = stellarSkyPhoto(o),
     explainer = MapDetails.explainer(o);
   sentences(lead);
@@ -1073,8 +1074,9 @@ function showObject(id = state.selected) {
     '</h2>' +
     (typeof Wikipedia==='undefined' ? '' : Wikipedia.link(o)) +
     (designations ? '<p class="object-designation">' + designations + '</p>' : '') +
-    (lead && !story.includes('quest-lead') ? '<p class="object-lead">' + lead + '</p>' : '') +
+    (lead && !narrated ? '<p class="object-lead">' + lead + '</p>' : '') +
     story +
+    (narrated ? '' : '<section class="object-section object-stories" id="objectStories" hidden></section>') +
     media +
     ObjectCard.keysHTML(keys) +
     (explainer
@@ -1084,7 +1086,6 @@ function showObject(id = state.selected) {
         explainer.text +
         '</p></section>'
       : '') +
-    '<section class="object-section object-stories" id="objectStories" hidden></section>' +
     (actions ? '<div class="object-actions">' + actions + '</div>' : '');
   html += globalThis.Exoplanets?.cardHTML(o) || '';
   const orbits = stellarOrbitFacts(system),

@@ -1,0 +1,2087 @@
+{
+  "version": 1,
+  "fetched": "2026-11-28",
+  "curation": "solar-curation.json",
+  "sources": {
+    "physical": {
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "sha256": "e49a487947295c389ba6e5833dd8fb04b63e826d39f70c123881882096e5e68b",
+      "references": {
+        "*": "Value and uncertainty derived from other referenced values and uncertainties in this table . Bulk Density computed based on the volume of a sphere with the published mean radius.",
+        "B": "Explanatory Supplement to the Astronomical Almanac . 1992. K. P. Seidelmann, Ed., p.706 (Table 15.8) and p.316 (Table 5.8.1), University Science Books, Mill Valley, California.",
+        "C": "Seidelmann, P.K. et al. 2007. \"Report of the IAU/IAG Working Group on cartographic coordinates and rotational elements: 2006\" Celestial Mech. Dyn. Astr. 98 :155-180.",
+        "D": "Archinal, B.A. et al. 2018. \"Report of the IAU/IAG Working Group on cartographic coordinates and rotational elements: 2015\" Celestial Mech. Dyn. Astr. 130 :22.",
+        "E": "Hilton, J.L. 2005. \"Improving the Visual Magnitudes of the Planets in The Astronomical Almanac. I. Mercury and Venus\" Astron. J 129 :2902-2906.",
+        "F": "Anderson, J.D., et al. 1987. \"The mass, gravity field, and ephemeris of Mercury\" Icarus 71 :337-349.",
+        "G": "Konopliv, A.S., et al. 1999. \"Venus gravity: 180th degree and order model\" Icarus 139 :3-18.",
+        "H": "Folkner, W.M. and Williams, J.G. 2008. \"Mass parameters and uncertainties in planetary ephemeris DE421.\" Interoffice Memo. 343R-08-004 (internal document), Jet Propulsion Laboratory, Pasadena, CA.",
+        "I": "Jacobson, R.A. 2008. \"Ephemerides of the Martian Satellites - MAR080\" Interoffice Memo. 343R-08-006 (internal document), Jet Propulsion Laboratory, Pasadena, CA.",
+        "J": "Jacobson, R.A. 2013. \"Jovian Satellite ephemeris - JUP310\" private communication.",
+        "K": "Jacobson, R.A., et al. 2006. \"The gravity field of the Saturnian system from satellite observations and spacecraft tracking data\" AJ 132 (6):2520-2526.",
+        "L": "Jacobson, R.A. 2014. \"The Orbits of the Uranian Satellites and Rings, the Gravity Field of the Uranian System, and the Orientation of the Pole of Uranus\" AJ 148 :76-88.",
+        "M": "Jacobson, R.A. 2009. \"The orbits of the Neptunian satellites and the orientation of the pole of Neptune\" AJ 137 :4322."
+      }
+    },
+    "satellites": {
+      "url": "https://ssd.jpl.nasa.gov/sats/",
+      "sha256": "59873ee6d09395c47782f26880e57dc33cbeb926a1464433357fab28a64e6c09"
+    },
+    "discovery": {
+      "url": "https://ssd.jpl.nasa.gov/sats/discovery.html",
+      "sha256": "4836d801269036704bcc685000d198d92a3eb36dc9622b298b3e7c94d8c0daa5"
+    },
+    "wikipedia": {
+      "license": "CC BY-SA 4.0",
+      "url": "https://ru.wikipedia.org/"
+    }
+  },
+  "planets": [
+    {
+      "id": "mercury",
+      "key": "МЕРКУРИЙ",
+      "name": "Меркурий",
+      "english": "Mercury",
+      "group": "rocky",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 2440.53,
+          "text": "2440.53",
+          "reference": "D",
+          "uncertainty": 0.04,
+          "uncertaintyText": "0.04"
+        },
+        "meanRadiusKm": {
+          "value": 2439.4,
+          "text": "2439.4",
+          "reference": "D",
+          "uncertainty": 0.1,
+          "uncertaintyText": "0.1"
+        },
+        "mass1e24Kg": {
+          "value": 0.330103,
+          "text": "0.330103",
+          "reference": "F",
+          "uncertainty": 2.1e-05,
+          "uncertaintyText": "0.000021"
+        },
+        "densityGCm3": {
+          "value": 5.4289,
+          "text": "5.4289",
+          "reference": "*",
+          "uncertainty": 0.0007,
+          "uncertaintyText": "0.0007"
+        },
+        "rotationDays": {
+          "value": 58.6462,
+          "text": "58.6462",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 0.2408467,
+          "text": "0.2408467",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -0.6,
+          "text": "-0.60",
+          "reference": "E",
+          "uncertainty": 0.1,
+          "uncertaintyText": "0.10"
+        },
+        "geometricAlbedo": {
+          "value": 0.106,
+          "text": "0.106",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 3.7,
+          "text": "3.70",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 4.25,
+          "text": "4.25",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27199%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "4db9bfe53ba78b50a808434b7054cc78bc1034ba8deecff22e417be125f5b812",
+        "revised": "April 12, 2021",
+        "values": {
+          "obliquityDeg": {
+            "value": 0.035167,
+            "text": "Obliquity to orbit[1] =  2.11'"
+          },
+          "solarDayHours": {
+            "value": 4222.6104,
+            "text": "Mean solar day        =   175.9421 d"
+          },
+          "orbitalSpeedKmS": {
+            "value": 47.362,
+            "text": "Mean Orbit vel.  km/s = 47.362"
+          },
+          "surfaceTemperatureK": {
+            "value": 440.0,
+            "text": "Mean Temperature (K)  = 440"
+          }
+        },
+        "sheet": " Revised: April 12, 2021             Mercury                            199 / 1\n PHYSICAL DATA (updated 2024-Mar-04):\n  Vol. Mean Radius (km) =  2439.4+-0.1    Density (g cm^-3)     = 5.427\n  Mass x10^23 (kg)      =     3.302       Volume (x10^10 km^3)  = 6.085\n  Sidereal rot. period  =    58.6463 d    Sid. rot. rate (rad/s)= 0.00000124001\n  Mean solar day        =   175.9421 d    Core radius (km)      = ~1600\n  Geometric Albedo      =     0.106       Surface emissivity    = 0.77+-0.06\n  GM (km^3/s^2)         = 22031.86855     Equatorial radius, Re = 2440.53 km\n  GM 1-sigma (km^3/s^2) =                 Mass ratio (Sun/plnt) = 6023682\n  Mom. of Inertia       =     0.33        Equ. gravity  m/s^2   = 3.701\n  Atmos. pressure (bar) = < 5x10^-15      Max. angular diam.    = 11.0\"\n  Mean Temperature (K)  = 440             Visual mag. V(1,0)    = -0.42\n  Obliquity to orbit[1] =  2.11' +/- 0.1' Hill's sphere rad. Rp = 94.4\n  Sidereal orb. per.    =  0.2408467 y    Mean Orbit vel.  km/s = 47.362\n  Sidereal orb. per.    = 87.969257  d    Escape vel. km/s      =  4.435\n                                 Perihelion  Aphelion    Mean\n  Solar Constant (W/m^2)         14462       6278        9126\n  Maximum Planetary IR (W/m^2)   12700       5500        8000\n  Minimum Planetary IR (W/m^2)   6           6           6"
+      },
+      "moons": {
+        "count": 0,
+        "source": "https://ssd.jpl.nasa.gov/sats/",
+        "statement": "Currently, we know of no planetary satellites in orbit around Mercury or Venus."
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Меркурий",
+        "english": "Mercury (planet)",
+        "wikidata": "Q308",
+        "revision": 156333044,
+        "timestamp": "2026-11-23T08:36:51Z",
+        "lead": "Мерку́рий — наименьшая планета Солнечной системы и самая близкая к Солнцу. Названа в честь древнеримского бога торговли — быстрого Меркурия, поскольку она движется по небу быстрее других планет. Оборот Меркурия вокруг своей оси — 58,646 земных суток (2 земных месяца). Период обращения вокруг Солнца составляет всего 87,97 земных суток (3 земных месяца) — самый быстрый облёт Солнца среди всех планет Солнечной системы. Синодический период обращения Меркурия (116 земных суток) по совпадению примерно равен солнечным суткам на соседней Венере (и 1/5 её синодического периода обращения). Солнечные сутки на самом Меркурии примерно равны двум его годам (176 земных суток или земное полугодие). У Меркурия наибольший эксцентриситет орбиты (0,206) среди планет Солнечной системы. В перигелии расстояние от Солнца до Меркурия составляет всего около 2/3 от набранной планетой «высоты» в афелии.",
+        "leadTruncated": true,
+        "sections": []
+      }
+    },
+    {
+      "id": "venus",
+      "key": "ВЕНЕРА",
+      "name": "Венера",
+      "english": "Venus",
+      "group": "rocky",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 6051.8,
+          "text": "6051.8",
+          "reference": "D",
+          "uncertainty": 1.0,
+          "uncertaintyText": "1.0"
+        },
+        "meanRadiusKm": {
+          "value": 6051.8,
+          "text": "6051.8",
+          "reference": "D",
+          "uncertainty": 1.0,
+          "uncertaintyText": "1.0"
+        },
+        "mass1e24Kg": {
+          "value": 4.86731,
+          "text": "4.86731",
+          "reference": "G",
+          "uncertainty": 0.00023,
+          "uncertaintyText": "0.00023"
+        },
+        "densityGCm3": {
+          "value": 5.243,
+          "text": "5.243",
+          "reference": "*",
+          "uncertainty": 0.003,
+          "uncertaintyText": "0.003"
+        },
+        "rotationDays": {
+          "value": -243.018,
+          "text": "-243.018",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 0.61519726,
+          "text": "0.61519726",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -4.47,
+          "text": "-4.47",
+          "reference": "E",
+          "uncertainty": 0.07,
+          "uncertaintyText": "0.07"
+        },
+        "geometricAlbedo": {
+          "value": 0.65,
+          "text": "0.65",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 8.87,
+          "text": "8.87",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 10.36,
+          "text": "10.36",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27299%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "1363cdef1b5a3ec90b072ab4932fef42c51c18703334c7335398d564883a48d1",
+        "revised": "April 12, 2021",
+        "values": {
+          "obliquityDeg": {
+            "value": 177.3,
+            "text": "Obliquity to orbit    = 177.3 deg"
+          },
+          "solarDayHours": {
+            "value": 2801.976,
+            "text": "Mean solar day        =   116.7490 d"
+          },
+          "orbitalSpeedKmS": {
+            "value": 35.021,
+            "text": "Orbit speed, km/s     =   35.021"
+          },
+          "surfaceTemperatureK": {
+            "value": 735.0,
+            "text": "Mean Temperature (K)  = 735"
+          },
+          "pressureBar": {
+            "value": 90.0,
+            "text": "Atmos. pressure (bar) =  90"
+          }
+        },
+        "sheet": " Revised: April 12, 2021                Venus                           299 / 2\n PHYSICAL DATA (updated 2020-Oct-19):\n  Vol. Mean Radius (km) =  6051.84+-0.01 Density (g/cm^3)      =  5.204\n  Mass x10^23 (kg)      =    48.685      Volume (x10^10 km^3)  = 92.843\n  Sidereal rot. period  =   243.018484 d Sid. Rot. Rate (rad/s)= -0.00000029924\n  Mean solar day        =   116.7490 d   Equ. gravity  m/s^2   =  8.870\n  Mom. of Inertia       =     0.33       Core radius (km)      = ~3200\n  Geometric Albedo      =     0.65       Potential Love # k2   = ~0.25\n  GM (km^3/s^2)         = 324858.592     Equatorial Radius, Re = 6051.893 km\n  GM 1-sigma (km^3/s^2) =    +-0.006     Mass ratio (Sun/Venus)= 408523.72\n  Atmos. pressure (bar) =  90            Max. angular diam.    =   60.2\"\n  Mean Temperature (K)  = 735            Visual mag. V(1,0)    =   -4.40\n  Obliquity to orbit    = 177.3 deg      Hill's sphere rad.,Rp =  167.1\n  Sidereal orb. per., y =   0.61519726   Orbit speed, km/s     =   35.021\n  Sidereal orb. per., d = 224.70079922   Escape speed, km/s    =   10.361\n                                 Perihelion  Aphelion    Mean\n  Solar Constant (W/m^2)         2759         2614       2650\n  Maximum Planetary IR (W/m^2)    153         153         153\n  Minimum Planetary IR (W/m^2)    153         153         153"
+      },
+      "moons": {
+        "count": 0,
+        "source": "https://ssd.jpl.nasa.gov/sats/",
+        "statement": "Currently, we know of no planetary satellites in orbit around Mercury or Venus."
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Венера",
+        "english": "Venus",
+        "wikidata": "Q313",
+        "revision": 156169084,
+        "timestamp": "2026-11-12T18:50:24Z",
+        "lead": "Вене́ра — вторая по удалённости от Солнца и шестая по размеру планета Солнечной системы, наряду с Меркурием, Землёй и Марсом принадлежащая к семейству планет земной группы. Названа в честь древнеримской богини любви Венеры. По ряду характеристик — например, по массе и размерам — Венера считается «сестрой» Земли. Венерианский год составляет 224,7 земных суток. Она имеет самый длинный период вращения вокруг своей оси (около 243 земных суток, в среднем 243,0212 ± 0,00006 сут) среди всех планет Солнечной системы и вращается в направлении, противоположном направлению вращения большинства планет. Венера не имеет естественных спутников. На земном небе Венера является третьим по яркости светилом после Солнца и Луны. Её яркость достигает видимой звёздной величины −4,6m и является достаточной, чтобы ночью отбрасывать различимые тени.",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "culture",
+            "heading": "В культуре",
+            "text": "Планета Венера у целого ряда народов воспринималась как два разных небесных тела: один — Венера утром, второй — вечером. Объясняется это тем, что различима планета лишь в утренних и вечерних сумерках, из-за своей всегдашней близости к Солнцу будучи «засвечена» днём, и вне земного видения ночью. Из-за разной орбитальной динамики для земного наблюдателя Венера дольше остаётся «утренней звездой» (после западной элонгации), чем «вечерней» (после восточной). По пути от восточной элонгации к западной у планеты наблюдается т. н. «нижнее соединение» с Солнцем (Венера ближе Солнца), а также её ретроградное движение относительно видимого годичного движения Солнца по небосводу. С планетой Венера связано одно из главных открытий классической древнегреческой астрономии — «Геспер есть Фосфор». Всегдашнее расположение этой «нижней» планеты рядом с Солнцем делает её видимой, самой яркой, звездой незадолго перед восходом Солнца (как «Звезду Утреннюю» — «Фосфор»/«Эосфор»), либо недолго после заката (как «Звезду Вечернюю» — «Геспер»).",
+            "truncated": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth",
+      "key": "ЗЕМЛЯ",
+      "name": "Земля",
+      "english": "Earth",
+      "group": "rocky",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 6378.1366,
+          "text": "6378.1366",
+          "reference": "D",
+          "uncertainty": 0.0001,
+          "uncertaintyText": "0.0001"
+        },
+        "meanRadiusKm": {
+          "value": 6371.0084,
+          "text": "6371.0084",
+          "reference": "D",
+          "uncertainty": 0.0001,
+          "uncertaintyText": "0.0001"
+        },
+        "mass1e24Kg": {
+          "value": 5.97217,
+          "text": "5.97217",
+          "reference": "H",
+          "uncertainty": 0.00028,
+          "uncertaintyText": "0.00028"
+        },
+        "densityGCm3": {
+          "value": 5.5134,
+          "text": "5.5134",
+          "reference": "*",
+          "uncertainty": 0.0003,
+          "uncertaintyText": "0.0003"
+        },
+        "rotationDays": {
+          "value": 0.99726968,
+          "text": "0.99726968",
+          "reference": "B"
+        },
+        "orbitYears": {
+          "value": 1.0000174,
+          "text": "1.0000174",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -3.86,
+          "text": "-3.86",
+          "reference": "B"
+        },
+        "geometricAlbedo": {
+          "value": 0.367,
+          "text": "0.367",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 9.8,
+          "text": "9.80",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 11.19,
+          "text": "11.19",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27399%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "f71dc55efb88c85b5e30a298e298649264669fdd5562f3123b84214e91077a6d",
+        "revised": "April 12, 2021",
+        "values": {
+          "obliquityDeg": {
+            "value": 23.439291,
+            "text": "Obliquity to orbit, deg  = 23.4392911"
+          },
+          "solarDayHours": {
+            "value": 24.000001,
+            "text": "Mean solar day 2000.0, s = 86400.002"
+          },
+          "orbitalSpeedKmS": {
+            "value": 29.79,
+            "text": "Orbital speed, km/s      = 29.79"
+          },
+          "surfaceTemperatureK": {
+            "value": 287.6,
+            "text": "Mean surface temp (Ts), K= 287.6"
+          },
+          "pressureBar": {
+            "value": 1.0,
+            "text": "Atm. pressure   = 1.0"
+          }
+        },
+        "sheet": " Revised: April 12, 2021                 Earth                              399\n GEOPHYSICAL PROPERTIES (revised May 9, 2022):\n  Vol. Mean Radius (km)    = 6371.01+-0.02   Mass x10^24 (kg)= 5.97219+-0.0006\n  Equ. radius, km          = 6378.137        Mass layers:\n  Polar axis, km           = 6356.752          Atmos         = 5.1   x 10^18 kg\n  Flattening               = 1/298.257223563   oceans        = 1.4   x 10^21 kg\n  Density, g/cm^3          = 5.51              crust         = 2.6   x 10^22 kg\n  J2 (IERS 2010)           = 0.00108262545     mantle        = 4.043 x 10^24 kg\n  g_p, m/s^2  (polar)      = 9.8321863685      outer core    = 1.835 x 10^24 kg\n  g_e, m/s^2  (equatorial) = 9.7803267715      inner core    = 9.675 x 10^22 kg\n  g_o, m/s^2               = 9.82022         Fluid core rad  = 3480 km\n  GM, km^3/s^2             = 398600.435436   Inner core rad  = 1215 km\n  GM 1-sigma, km^3/s^2     =      0.0014     Escape velocity = 11.186 km/s\n  Rot. Rate (rad/s)        = 0.00007292115   Surface area:\n  Mean sidereal day, hr    = 23.9344695944     land          = 1.48 x 10^8 km\n  Mean solar day 2000.0, s = 86400.002         sea           = 3.62 x 10^8 km\n  Mean solar day 1820.0, s = 86400.0         Love no., k2    = 0.299\n  Moment of inertia        = 0.3308          Atm. pressure   = 1.0 bar\n  Mean surface temp (Ts), K= 287.6           Volume, km^3    = 1.08321 x 10^12\n  Mean effect. temp (Te), K= 255             Magnetic moment = 0.61 gauss Rp^3\n  Geometric albedo         = 0.367           Vis. mag. V(1,0)= -3.86\n  Solar Constant (W/m^2)   = 1367.6 (mean), 1414 (perihelion), 1322 (aphelion)\n HELIOCENTRIC ORBIT CHARACTERISTICS:\n  Obliquity to orbit, deg  = 23.4392911  Sidereal orb period  = 1.0000174 y\n  Orbital speed, km/s      = 29.79       Sidereal orb period  = 365.25636 d\n  Mean daily motion, deg/d = 0.9856474   Hill's sphere radius = 234.9"
+      },
+      "moons": {
+        "count": 1,
+        "source": "https://ssd.jpl.nasa.gov/sats/",
+        "statement": "The best-known planetary satellite is, of course, Earth’s moon, … “the Moon”."
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Земля",
+        "english": "Earth",
+        "wikidata": "Q2",
+        "revision": 156359900,
+        "timestamp": "2026-11-24T18:28:11Z",
+        "lead": "Земля́ — третья по удалённости от Солнца планета Солнечной системы. Самая плотная, пятая по диаметру и массе среди всех планет Солнечной системы и крупнейшая среди планет земной группы, в которую входят также Меркурий, Венера и Марс. Единственное известное человеку в настоящее время тело во Вселенной, населённое живыми организмами. В публицистике и научно-популярной литературе могут использоваться синонимические термины — мир, голубая планета, Терра (от лат. Terra). Научные данные указывают на то, что Земля образовалась из солнечной туманности около 4,54 миллиарда лет назад и вскоре после этого обрела свой единственный естественный спутник — Луну. Жизнь, предположительно, появилась на Земле около 4,25 млрд лет назад, то есть вскоре после её возникновения.",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "observing",
+            "heading": "Наблюдение из космоса",
+            "text": "Впервые Земля была сфотографирована из космоса в 1959 году аппаратом Эксплорер-6. Первым человеком, увидевшим Землю из космоса, стал в 1961 году Юрий Гагарин. Экипаж Аполлона-8 в 1968 году первым наблюдал восход Земли с лунной орбиты. В 1972 году экипаж Аполлона-17 сделал знаменитый снимок Земли — «The Blue Marble». Из открытого космоса и с «внешних» планет (расположенных за орбитой Земли) можно наблюдать прохождение Земли через фазы, подобные лунным, так же, как земной наблюдатель может видеть фазы Венеры (открытые Галилео Галилеем).",
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "mars",
+      "key": "МАРС",
+      "name": "Марс",
+      "english": "Mars",
+      "group": "rocky",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 3396.19,
+          "text": "3396.19",
+          "reference": "D",
+          "uncertainty": 0.1,
+          "uncertaintyText": "0.1"
+        },
+        "meanRadiusKm": {
+          "value": 3389.5,
+          "text": "3389.50",
+          "reference": "D",
+          "uncertainty": 0.2,
+          "uncertaintyText": "0.2"
+        },
+        "mass1e24Kg": {
+          "value": 0.641691,
+          "text": "0.641691",
+          "reference": "I",
+          "uncertainty": 3e-05,
+          "uncertaintyText": "0.000030"
+        },
+        "densityGCm3": {
+          "value": 3.934,
+          "text": "3.9340",
+          "reference": "*",
+          "uncertainty": 0.0007,
+          "uncertaintyText": "0.0007"
+        },
+        "rotationDays": {
+          "value": 1.02595676,
+          "text": "1.02595676",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 1.8808476,
+          "text": "1.8808476",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -1.52,
+          "text": "-1.52",
+          "reference": "B"
+        },
+        "geometricAlbedo": {
+          "value": 0.15,
+          "text": "0.150",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 3.71,
+          "text": "3.71",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 5.03,
+          "text": "5.03",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27499%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "30936b0ee69782ac0bb8018387aac13e481b160966df487d979d0a034274d3e2",
+        "revised": "June 02, 2025",
+        "values": {
+          "obliquityDeg": {
+            "value": 25.19,
+            "text": "Obliquity to orbit    =   25.19 deg"
+          },
+          "solarDayHours": {
+            "value": 24.65979,
+            "text": "Mean solar day (sol)  =   88775.24415 s"
+          },
+          "orbitalSpeedKmS": {
+            "value": 24.13,
+            "text": "Orbital speed,  km/s  =  24.13"
+          },
+          "surfaceTemperatureK": {
+            "value": 210.0,
+            "text": "Mean temperature (K)  =  210"
+          },
+          "pressureBar": {
+            "value": 0.0056,
+            "text": "Atmos. pressure (bar) =    0.0056"
+          }
+        },
+        "sheet": " Revised: June 02, 2025                 Mars                            499 / 4\n PHYSICAL DATA (updated 2025-Jun-02):\n  Vol. mean radius (km) = 3389.92+-0.04   Density (g/cm^3)      =  3.933(5+-4)\n  Mass x10^23 (kg)      =    6.4171       Flattening, f         =  1/169.779\n  Volume (x10^10 km^3)  =   16.318        Equatorial radius (km)=  3396.19\n  Sidereal rot. period  =   24.622962 hr  Sid. rot. rate, rad/s =  0.0000708822\n  Mean solar day (sol)  =   88775.24415 s Polar gravity m/s^2   =  3.758\n  Core radius (km)      = ~1700           Equ. gravity  m/s^2   =  3.71\n  Geometric Albedo      =    0.150\n  GM (km^3/s^2)         = 42828.375662    Mass ratio (Sun/Mars) = 3098703.59\n  GM 1-sigma (km^3/s^2) = +- 0.00028      Mass of atmosphere, kg= ~ 2.5 x 10^16\n  Mean temperature (K)  =  210            Atmos. pressure (bar) =    0.0056\n  Obliquity to orbit    =   25.19 deg     Max. angular diam.    =  17.9\"\n  Mean sidereal orb per =    1.88081578 y Visual mag. V(1,0)    =  -1.52\n  Mean sidereal orb per =  686.98 d       Orbital speed,  km/s  =  24.13\n  Hill's sphere rad. Rp =  319.8          Escape speed, km/s    =   5.027\n                                 Perihelion  Aphelion    Mean\n  Solar Constant (W/m^2)         717         493         589\n  Maximum Planetary IR (W/m^2)   470         315         390\n  Minimum Planetary IR (W/m^2)    30          30          30"
+      },
+      "moons": {
+        "count": 2,
+        "source": "https://ssd.jpl.nasa.gov/sats/discovery.html"
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Марс",
+        "english": "Mars",
+        "wikidata": "Q111",
+        "revision": 155788757,
+        "timestamp": "2026-10-24T16:24:51Z",
+        "lead": "Марс — четвёртая по удалённости от Солнца и седьмая по размеру планета Солнечной системы. Наряду с Меркурием, Венерой и Землёй принадлежит к семейству планет земной группы. Названа в честь Марса — древнеримского бога войны, соответствующего древнегреческому Аресу. Из-за красноватого оттенка поверхности, придаваемого ей минералом маггемитом — γ-оксидом железа(III), Марс называют Красной планетой. Марс хорошо виден с Земли невооружённым глазом. Его видимая звёздная величина достигает −2,94m (при максимальном сближении с Землёй). Марс уступает по яркости лишь Юпитеру (во время великого противостояния Марса он может превзойти Юпитер), Венере, Луне и Солнцу. Противостояние Марса можно наблюдать каждые два года.",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "history",
+            "heading": "История изучения",
+            "text": "Первые наблюдения Марса проводились задолго до изобретения телескопа. Это были позиционные наблюдения с целью определения положения планеты по отношению к звёздам. Первое дошедшее до нас упоминание существования Марса как блуждающего объекта в ночном небе было письменно засвидетельствовано древнеегипетскими астрономами в 1534 году до н. э. Ими же было установлено ретроградное движение планеты и рассчитана траектория движения вместе с точкой, где планета меняет своё движение относительно Земли с прямого на попятное. Марс был известен астрономам майя, однако точно определить особенности планетарного знания у майя сложно из-за расхождения у учёных во мнениях. Неизвестно знали ли о Марсе астрономы инков, точной информации об этом до нас не дошло. Вавилонскими астрономами были впервые получены временны́е измерения планетарного движения Марса и уточнено положение планеты на ночном небе. Пользуясь данными египтян и вавилонян, древнегреческие астрономы и философы разработали подробную геоцентрическую модель для объяснения движения планет.",
+            "truncated": true
+          },
+          {
+            "kind": "culture",
+            "heading": "В культуре",
+            "text": "Марс известен людям тысячи лет и постоянно вызывал интерес не только у астрономов, но и у философов, мистиков и деятелей искусства. В Вавилонии Красная планета ассоциировалась с Нергалом, богом подземного царства. Есть также указания на то, что планету связывали со хтоническим божеством Нингишзидой, также выполнявшим функцию властелина подземного мира. Олмстед сообщает, что в древнем Вавилоне планету называли Салбатану. Греки именовали Марс (звезду Марса) Πυρόεις (Пироэйс, Пироент — «пламенный»). В римской мифологии Марс первоначально был богом плодородия. Затем Марс был отождествлён с греческим Аресом и стал богом войны, а также стал олицетворять планету Марс. Гигин (в переводе А. И. Рубана) называет эту же планету звездой Геркулеса.",
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "jupiter",
+      "key": "ЮПИТЕР",
+      "name": "Юпитер",
+      "english": "Jupiter",
+      "group": "gas",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 71492.0,
+          "text": "71492",
+          "reference": "D",
+          "uncertainty": 4.0,
+          "uncertaintyText": "4"
+        },
+        "meanRadiusKm": {
+          "value": 69911.0,
+          "text": "69911",
+          "reference": "D",
+          "uncertainty": 6.0,
+          "uncertaintyText": "6"
+        },
+        "mass1e24Kg": {
+          "value": 1898.125,
+          "text": "1898.125",
+          "reference": "J",
+          "uncertainty": 0.088,
+          "uncertaintyText": "0.088"
+        },
+        "densityGCm3": {
+          "value": 1.3262,
+          "text": "1.3262",
+          "reference": "*",
+          "uncertainty": 0.0003,
+          "uncertaintyText": "0.0003"
+        },
+        "rotationDays": {
+          "value": 0.41354,
+          "text": "0.41354",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 11.862615,
+          "text": "11.862615",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -9.4,
+          "text": "-9.40",
+          "reference": "B"
+        },
+        "geometricAlbedo": {
+          "value": 0.52,
+          "text": "0.52",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 24.79,
+          "text": "24.79",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 60.2,
+          "text": "60.20",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27599%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "706c5a5e14297951269a32f7498f076549d49370f707816f9021caa82b0beacc",
+        "revised": "April 12, 2021",
+        "values": {
+          "obliquityDeg": {
+            "value": 3.13,
+            "text": "Obliquity to orbit    =  3.13 deg"
+          },
+          "solarDayHours": {
+            "value": 9.9259,
+            "text": "Mean solar day, hrs   = ~9.9259"
+          },
+          "orbitalSpeedKmS": {
+            "value": 13.0697,
+            "text": "Mean orbit speed, km/s= 13.0697"
+          },
+          "oneBarTemperatureK": {
+            "value": 165.0,
+            "text": "Atmos. temp. (1 bar)  = 165"
+          }
+        },
+        "sheet": " Revised: April 12, 2021               Jupiter                              599\n PHYSICAL DATA (revised 2025-Jan-30):\n  Mass x 10^26 (kg)     = 18.9819           Density (g/cm^3)  = 1.3262 +- .0003\n  Equat. radius (1 bar) = 71492+-4 km       Polar radius (km)     = 66854+-10\n  Vol. Mean Radius (km) = 69911+-6          Flattening            = 0.06487\n  Geometric Albedo      = 0.52              Rocky core mass (Mc/M)= 0.0261\n  Sid. rot. period (III)= 9h 55m 29.711 s   Sid. rot. rate (rad/s)= 0.00017585\n  Mean solar day, hrs   = ~9.9259\n  GM (km^3/s^2)         = 126686531.900     GM 1-sigma (km^3/s^2) =  +- 1.2732\n  Equ. grav, ge (m/s^2) = 24.79             Pol. grav, gp (m/s^2) =  28.34\n  Vis. magnitude V(1,0) = -9.40\n  Vis. mag. (opposition)= -2.70             Obliquity to orbit    =  3.13 deg\n  Sidereal orbit period = 11.861982204 y    Sidereal orbit period = 4332.589 d\n  Mean daily motion     = 0.0831294 deg/d   Mean orbit speed, km/s= 13.0697\n  Atmos. temp. (1 bar)  = 165+-5 K          Escape speed, km/s    =  59.5\n  A_roche(ice)/Rp       =  2.76             Hill's sphere rad. Rp = 740\n                                 Perihelion   Aphelion     Mean\n  Solar Constant (W/m^2)         56           46           51\n  Maximum Planetary IR (W/m^2)   13.7         13.4         13.6\n  Minimum Planetary IR (W/m^2)   13.7         13.4         13.6"
+      },
+      "moons": {
+        "count": 115,
+        "source": "https://ssd.jpl.nasa.gov/sats/discovery.html"
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Юпитер",
+        "english": "Jupiter",
+        "wikidata": "Q319",
+        "revision": 156327948,
+        "timestamp": "2026-11-22T21:54:09Z",
+        "lead": "Юпи́тер — самая большая планета в Солнечной системе, пятая по отдалённости от Солнца. Наряду с Сатурном Юпитер классифицируется как газовый гигант. Планета была известна людям с глубокой древности, что нашло своё отражение в мифологии и религиозных верованиях различных культур: месопотамской, вавилонской, греческой и других. Современное название Юпитера происходит от имени древнеримского верховного бога-громовержца. Ряд атмосферных явлений на Юпитере — штормы, молнии, полярные сияния, — имеют масштабы, на порядки превосходящие земные. Примечательным образованием в атмосфере является Большое красное пятно — гигантский шторм, известный с XIX (а возможно, и с XVII) века. Юпитер имеет по крайней мере 101 спутник, первые и самые крупные из которых — Ио, Европа, Ганимед и Каллисто — были открыты Галилео Галилеем в 1610 году.",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "observing",
+            "heading": "Наблюдения и их особенности",
+            "text": "В инфракрасной области спектра лежат линии молекул H2 и He, а также линии множества других элементов. Количество первых двух несёт информацию о происхождении планеты, а количественный и качественный состав остальных — о её внутренней эволюции. Однако молекулы водорода и гелия не имеют дипольного момента, а значит, абсорбционные линии этих элементов незаметны до того момента, пока поглощение за счёт ударной ионизации не станет доминировать. Это с одной стороны, с другой — эти линии образуются в самых верхних слоях атмосферы и не несут информацию о более глубоких слоях. Поэтому самые надёжные данные по обилию гелия и водорода на Юпитере получены со спускаемого аппарата «Галилео». Что же касается остальных элементов, то при их анализе и интерпретации тоже возникают трудности. Пока что нельзя с полной уверенностью сказать, какие процессы происходят в атмосфере Юпитера и насколько сильно они влияют на химический состав — как во внутренних областях, так и во внешних слоях. Это создаёт определённые трудности при более детальной интерпретации спектра.",
+            "truncated": true
+          },
+          {
+            "kind": "culture",
+            "heading": "В культуре",
+            "text": "Как яркое небесное тело, Юпитер привлекал внимание наблюдателей с древности и, соответственно, становился объектом поклонения. Например, с ним связан культ семитского божества Гада, индийский религиозный праздник Кумбха-мела, китайское божество Тай-Суй (см. также Три звёздных старца). Своё современное название планета несёт со времён Древнего Рима, жители которого так называли своего верховного бога. Юпитер играет одну из ключевых ролей в астрологии, символизируя собой мощь, процветание, удачу. Символ — ♃ (U+2643 в Юникоде). Согласно представлениям астрологов, Юпитер является царём планет. В китайской философии, в рамках учения о пяти стихиях, планета именуется «древесной звездой». Древние тюрки и монголы полагали, что эта планета способна влиять на природные и общественные процессы. Планета также широко присутствует в целом ряде современных художественных произведений, книг, фильмов, компьютерных игр, комиксов и др.",
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "saturn",
+      "key": "САТУРН",
+      "name": "Сатурн",
+      "english": "Saturn",
+      "group": "gas",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 60268.0,
+          "text": "60268",
+          "reference": "D",
+          "uncertainty": 4.0,
+          "uncertaintyText": "4"
+        },
+        "meanRadiusKm": {
+          "value": 58232.0,
+          "text": "58232",
+          "reference": "D",
+          "uncertainty": 6.0,
+          "uncertaintyText": "6"
+        },
+        "mass1e24Kg": {
+          "value": 568.317,
+          "text": "568.317",
+          "reference": "K",
+          "uncertainty": 0.026,
+          "uncertaintyText": "0.026"
+        },
+        "densityGCm3": {
+          "value": 0.6871,
+          "text": "0.6871",
+          "reference": "*",
+          "uncertainty": 0.0002,
+          "uncertaintyText": "0.0002"
+        },
+        "rotationDays": {
+          "value": 0.44401,
+          "text": "0.44401",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 29.447498,
+          "text": "29.447498",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -8.88,
+          "text": "-8.88",
+          "reference": "B"
+        },
+        "geometricAlbedo": {
+          "value": 0.47,
+          "text": "0.47",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 10.44,
+          "text": "10.44",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 36.09,
+          "text": "36.09",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27699%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "14a293f7a034279a27589d05bd4e9ade4e32a574070f2b1c6c2b54b5afd21ee0",
+        "revised": "January 26, 2022",
+        "values": {
+          "obliquityDeg": {
+            "value": 26.73,
+            "text": "Obliquity to orbit     = 26.73 deg"
+          },
+          "solarDayHours": {
+            "value": 10.656,
+            "text": "Mean solar day, hrs   =~10.656"
+          },
+          "orbitalSpeedKmS": {
+            "value": 9.68,
+            "text": "Mean orbit velocity    =  9.68 km/s"
+          },
+          "oneBarTemperatureK": {
+            "value": 134.0,
+            "text": "Atmos. temp. (1 bar)  = 134"
+          }
+        },
+        "sheet": " Revised: January 26, 2022             Saturn                               699\n PHYSICAL DATA:\n  Mass x10^26 (kg)      = 5.6834          Density (g/cm^3)       =  0.687+-.001\n  Equat. radius (1 bar) = 60268+-4 km     Polar radius (km)      = 54364+-10\n  Vol. Mean Radius (km) = 58232+-6        Flattening             =  0.09796\n  Geometric Albedo      = 0.47            Rocky core mass (Mc/M) =  0.1027\n  Sid. rot. period (III)= 10h 39m 22.4s   Sid. rot. rate (rad/s) =  0.000163785\n  Mean solar day, hrs   =~10.656\n  GM (km^3/s^2)         = 37931206.234    GM 1-sigma (km^3/s^2)  = +- 98\n  Equ. grav, ge (m/s^2) = 10.44           Pol. grav, gp (m/s^2)  = 12.14+-0.01\n  Vis. magnitude V(1,0) = -8.88\n  Vis. mag. (opposition)= +0.67           Obliquity to orbit     = 26.73 deg\n  Sidereal orbit period = 29.447498 yr    Sidereal orbit period  = 10755.698 d\n  Mean daily motion     = 0.0334979 deg/d Mean orbit velocity    =  9.68 km/s\n  Atmos. temp. (1 bar)  = 134+-4 K        Escape speed, km/s    =  35.5\n  Aroche(ice)/Rp        =  2.71           Hill's sphere rad. Rp  = 1100\n                                 Perihelion  Aphelion    Mean\n  Solar Constant (W/m^2)         16.8        13.6        15.1\n  Maximum Planetary IR (W/m^2)    4.7         4.5         4.6\n  Minimum Planetary IR (W/m^2)    4.7         4.5         4.6"
+      },
+      "moons": {
+        "count": 293,
+        "source": "https://ssd.jpl.nasa.gov/sats/discovery.html"
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Сатурн",
+        "english": "Saturn",
+        "wikidata": "Q193",
+        "revision": 156221083,
+        "timestamp": "2026-11-16T01:23:07Z",
+        "lead": "Сату́рн — шестая планета по удалённости от Солнца и вторая по размерам планета в Солнечной системе после Юпитера. Сатурн классифицируется как газовый гигант. Планета названа в честь римского бога земледелия. Астрономический символ Сатурна —. В основном Сатурн состоит из водорода, с примесями гелия и следами воды, метана, аммиака и тяжёлых элементов. Внутренняя область представляет собой относительно небольшое ядро из железа, никеля и ряда других веществ («льдов»), покрытое тонким слоем металлического водорода и газообразным внешним слоем. Внешняя атмосфера планеты кажется из космоса спокойной и однородной, хотя иногда на ней появляются долговременные образования. Скорость ветра на Сатурне может достигать местами 1800 км/ч, что значительно больше, чем на Юпитере.",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "culture",
+            "heading": "В культуре",
+            "text": "Сатурн известен людям тысячи лет и постоянно вызывал интерес не только у астрономов, но и у философов, мистиков и деятелей искусства. Сатурн был одним из главных персонажей в различных мифологиях. В древнем Вавилоне планету называли Кайману и сопоставляли с богом Ниниб (Нинурта). По Цицерону, древние греки называли Сатурн (звезду Сатурна) Φαίνων (Фенон / Фаэнон / Фэйнон Фоцифер («сияющий»), Файнон). Гигин сообщает, что также называлась звездой Солнца.",
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "uranus",
+      "key": "УРАН",
+      "name": "Уран",
+      "english": "Uranus",
+      "group": "ice",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 25559.0,
+          "text": "25559",
+          "reference": "D",
+          "uncertainty": 4.0,
+          "uncertaintyText": "4"
+        },
+        "meanRadiusKm": {
+          "value": 25362.0,
+          "text": "25362",
+          "reference": "D",
+          "uncertainty": 7.0,
+          "uncertaintyText": "7"
+        },
+        "mass1e24Kg": {
+          "value": 86.8099,
+          "text": "86.8099",
+          "reference": "L",
+          "uncertainty": 0.004,
+          "uncertaintyText": "0.0040"
+        },
+        "densityGCm3": {
+          "value": 1.27,
+          "text": "1.270",
+          "reference": "*",
+          "uncertainty": 0.001,
+          "uncertaintyText": "0.001"
+        },
+        "rotationDays": {
+          "value": -0.71833,
+          "text": "-0.71833",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 84.016846,
+          "text": "84.016846",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -7.19,
+          "text": "-7.19",
+          "reference": "B"
+        },
+        "geometricAlbedo": {
+          "value": 0.51,
+          "text": "0.51",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 8.87,
+          "text": "8.87",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 21.38,
+          "text": "21.38",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27799%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "adf88773a95ee3c1802cf54663d25306bf9a0619ed7e7e5d185659b4fa7ae1b6",
+        "revised": "September 25, 2025",
+        "values": {
+          "obliquityDeg": {
+            "value": 97.77,
+            "text": "Obliquity to orbit     = 97.77 deg"
+          },
+          "solarDayHours": {
+            "value": 17.24,
+            "text": "Mean solar day, h     =~17.24"
+          },
+          "orbitalSpeedKmS": {
+            "value": 6.8,
+            "text": "Mean orbit velocity    =  6.8 km/s"
+          },
+          "oneBarTemperatureK": {
+            "value": 76.0,
+            "text": "Atmos. temp. (1 bar)  =  76"
+          }
+        },
+        "sheet": " Revised: September 25, 2025           Uranus                               799\n PHYSICAL DATA:\n  Mass x10^24 (kg)      = 86.813          Density (g/cm^3)       =  1.271\n  Equat. radius (1 bar) = 25559+-4 km     Polar radius (km)      = 24973+-20\n  Vol. Mean Radius (km) = 25362+-12       Flattening             =  0.02293\n  Geometric Albedo      = 0.51\n  Sid. rot. period (III)= 17.24+-0.01 h   Sid. rot. rate (rad/s) = -0.000101237\n  Mean solar day, h     =~17.24           Rocky core mass (Mc/M) =  0.0012\n  GM (km^3/s^2)         = 5793950.6103    GM 1-sigma (km^3/s^2)  = +-4.3\n  Equ. grav, ge (m/s^2) =  8.87           Pol. grav, gp (m/s^2)  =   9.19+-0.02\n  Visual magnitude V(1,0)= -7.11\n  Vis. mag. (opposition)=  +5.52          Obliquity to orbit     = 97.77 deg\n  Sidereal orbit period = 84.0120465 y    Sidereal orbit period  = 30685.4 d\n  Mean daily motion     = 0.01176904 dg/d Mean orbit velocity    =  6.8 km/s\n  Atmos. temp. (1 bar)  =  76+-2 K        Escape speed, km/s     =  21.3\n  Aroche(ice)/Rp        =  2.20           Hill's sphere rad., Rp = 2700\n                                 Perihelion   Aphelion    Mean\n  Solar Constant (W/m^2)         4.09         3.39        3.71\n  Maximum Planetary IR (W/m^2)   0.72         0.55        0.63\n  Minimum Planetary IR (W/m^2)   0.72         0.55        0.63"
+      },
+      "moons": {
+        "count": 29,
+        "source": "https://ssd.jpl.nasa.gov/sats/discovery.html"
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Уран (планета)",
+        "english": "Uranus",
+        "wikidata": "Q324",
+        "revision": 154353114,
+        "timestamp": "2026-08-09T18:05:00Z",
+        "lead": "Ура́н — планета Солнечной системы, седьмая по удалённости от Солнца, третья по диаметру и четвёртая по массе. Была открыта в 1781 году английским астрономом Уильямом Гершелем и названа в честь греческого бога неба Урана. Уран стал первой планетой, обнаруженной в Новое время и при помощи телескопа. Его открыл Уильям Гершель 13 марта 1781 года, тем самым впервые со времён античности расширив границы Солнечной системы в глазах человека. Несмотря на то, что порой Уран различим невооружённым глазом, более ранние наблюдатели принимали его за тусклую звезду. В отличие от газовых гигантов — Сатурна и Юпитера, состоящих в основном из водорода и гелия, в недрах Урана и схожего с ним Нептуна отсутствует металлический водород, но зато много льда в его высокотемпературных модификациях. По этой причине специалисты выделили эти две планеты в отдельную категорию «ледяных гигантов».",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "culture",
+            "heading": "В культуре",
+            "text": "Уже через 3 года после открытия Уран стал местом действия сатирического памфлета. С тех пор в сюжетную линию своих научно-фантастических произведений его включали Стенли Вейнбаум, Рэмси Кэмпбелл, Ларри Нивен, Сергей Павлов, Георгий Гуревич и другие. Уран был выбран в качестве места действия фильма «Путешествие к седьмой планете», а также отдельных эпизодов сериалов «Космический патруль» и «Генеральный план далеков» (эпизод телесериала «Доктор Кто»). Также планета упоминается в нескольких комиксах, аниме и компьютерных играх. В астрологии Уран (символ — ) считается управителем знака Водолея. См. Уран в астрологии.",
+            "truncated": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "neptune",
+      "key": "НЕПТУН",
+      "name": "Нептун",
+      "english": "Neptune",
+      "group": "ice",
+      "physical": {
+        "equatorialRadiusKm": {
+          "value": 24764.0,
+          "text": "24764",
+          "reference": "D",
+          "uncertainty": 15.0,
+          "uncertaintyText": "15"
+        },
+        "meanRadiusKm": {
+          "value": 24622.0,
+          "text": "24622",
+          "reference": "D",
+          "uncertainty": 19.0,
+          "uncertaintyText": "19"
+        },
+        "mass1e24Kg": {
+          "value": 102.4092,
+          "text": "102.4092",
+          "reference": "M",
+          "uncertainty": 0.0048,
+          "uncertaintyText": "0.0048"
+        },
+        "densityGCm3": {
+          "value": 1.638,
+          "text": "1.638",
+          "reference": "*",
+          "uncertainty": 0.004,
+          "uncertaintyText": "0.004"
+        },
+        "rotationDays": {
+          "value": 0.67125,
+          "text": "0.67125",
+          "reference": "C"
+        },
+        "orbitYears": {
+          "value": 164.79132,
+          "text": "164.79132",
+          "reference": "B"
+        },
+        "magnitudeV10": {
+          "value": -6.87,
+          "text": "-6.87",
+          "reference": "B"
+        },
+        "geometricAlbedo": {
+          "value": 0.41,
+          "text": "0.41",
+          "reference": "B"
+        },
+        "gravityMS2": {
+          "value": 11.15,
+          "text": "11.15",
+          "reference": "*"
+        },
+        "escapeKmS": {
+          "value": 23.56,
+          "text": "23.56",
+          "reference": "*"
+        }
+      },
+      "horizons": {
+        "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27899%27&MAKE_EPHEM=NO&OBJ_DATA=YES",
+        "sha256": "bdc15eac4a72eb61c65bf2c09929535fdd07dfa951bb116aa7ef7baa2df2f18b",
+        "revised": "July 08, 2026",
+        "values": {
+          "obliquityDeg": {
+            "value": 28.32,
+            "text": "Obliquity to orbit     = 28.32 deg"
+          },
+          "solarDayHours": {
+            "value": 16.11,
+            "text": "Mean solar day, h     =~16.11"
+          },
+          "orbitalSpeedKmS": {
+            "value": 5.43,
+            "text": "Mean orbit velocity    =  5.43 km/s"
+          },
+          "oneBarTemperatureK": {
+            "value": 72.0,
+            "text": "Atmos. temp. (1 bar)  =  72"
+          }
+        },
+        "sheet": " Revised: July 08, 2026               Neptune                               899\n PHYSICAL DATA:\n  Mass x10^24 (kg)      = 102.409         Density (g/cm^3)       =  1.638\n  Equat. radius (1 bar) = 24766+-15 km    Volume, 10^10 km^3     = 6254\n  Vol. mean radius (km) = 24624+-21       Polar radius (km)      = 24342+-30\n  Geometric Albedo      = 0.41            Flattening             =  0.0171\n  Sid. rot. period (III)= 16.11+-0.01 hr  Sid. rot. rate (rad/s) =  0.000108338\n  Mean solar day, h     =~16.11 h\n  GM (km^3/s^2)         = 6835099.97      GM 1-sigma (km^3/s^2)  = +-10\n  Equ. grav, ge (m/s^2) = 11.15           Pol. grav, gp (m/s^2)  = 11.41+-0.03\n  Visual magnitude V(1,0)= -6.87\n  Vis. mag. (opposition)=  +7.84          Obliquity to orbit     = 28.32 deg\n  Sidereal orbit period = 164.788501027 y Sidereal orbit period  = 60189 d\n  Mean daily motion     = 0.006020076dg/d Mean orbit velocity    =  5.43 km/s\n  Atmos. temp. (1 bar)  =  72+-2 K        Escape speed (1 bar)  =  23.5 km/s\n  Aroche(ice)/Rp        =  2.98           Hill's sphere rad., Rp = 4700\n                                 Perihelion  Aphelion    Mean\n  Solar Constant (W/m^2)         1.54        1.49        1.51\n  Maximum Planetary IR (W/m^2)   0.52        0.52        0.52\n  Minimum Planetary IR (W/m^2)   0.52        0.52        0.52"
+      },
+      "moons": {
+        "count": 16,
+        "source": "https://ssd.jpl.nasa.gov/sats/discovery.html"
+      },
+      "wikipedia": {
+        "language": "ru",
+        "title": "Нептун",
+        "english": "Neptune",
+        "wikidata": "Q332",
+        "revision": 156248570,
+        "timestamp": "2026-11-17T21:58:19Z",
+        "lead": "Непту́н — восьмая и самая дальняя от Солнца планета Солнечной системы. Его масса превышает массу Земли в 17,2 раза и является третьей среди планет Солнечной системы, а по экваториальному диаметру Нептун занимает четвёртое место, превосходя Землю в 3,9 раза. Планета названа в честь Нептуна — римского бога морей. Обнаружен 23 сентября 1846 года, став первой планетой, открытой благодаря математическим расчётам. Обнаружение непредсказуемых изменений орбиты Урана породило гипотезу о неизвестной планете, гравитационным возмущающим влиянием которой они и обусловлены. Нептун был найден в пределах предсказанной орбиты. Вскоре был открыт его крупнейший спутник Тритон, а в 1949 году — Нереида. Нептун посещался лишь одним космическим аппаратом, «Вояджером-2», который пролетел вблизи планеты 24—25 августа 1989 года. С его помощью были открыты кольца Нептуна и шесть его спутников.",
+        "leadTruncated": true,
+        "sections": [
+          {
+            "kind": "observing",
+            "heading": "Наблюдения",
+            "text": "Нептун не виден невооружённым глазом, так как его звёздная величина находится между +7,7 и +8,0. Таким образом, Галилеевы спутники Юпитера, карликовая планета Церера и астероиды (4) Веста, (2) Паллада, (7) Ирида, (3) Юнона и (6) Геба ярче него на небе. Для уверенного наблюдения планеты необходим телескоп c увеличением от 200× и выше и диаметром не менее 200—250 мм. В этом случае можно увидеть Нептун как небольшой голубоватый диск, похожий на Уран. В бинокль 7×50 его можно заметить как слабую звезду. Из-за большой отдалённости Нептуна от Земли его угловой диаметр меняется лишь в пределах 2,2—2,4 угловых секунд. Это наименьшее значение среди планет Солнечной системы, поэтому визуальное наблюдение деталей поверхности Нептуна затруднено. Поэтому телескопических данных о нём было очень мало до появления космического телескопа «Хаббл» и крупных наземных телескопов с адаптивной оптикой. В 1977 году, к примеру, не был достоверно известен даже период вращения Нептуна.",
+            "truncated": true
+          },
+          {
+            "kind": "history",
+            "heading": "История открытия",
+            "text": "Согласно зарисовкам, Галилео Галилей наблюдал Нептун 27 и 28 декабря 1612 года, а затем 28 января 1613 года. Однако в обоих случаях Галилей принял планету за неподвижную звезду в соединении с Юпитером на ночном небе. Поэтому Галилей не считается первооткрывателем Нептуна. Во время первого периода наблюдений в декабре 1612 года Нептун был в точке стояния, как раз в день наблюдений он перешёл к попятному движению. Видимое попятное движение наблюдается, когда Земля обгоняет по своей орбите внешнюю планету. Поскольку Нептун был вблизи точки стояния, движение планеты было слишком слабым, чтобы быть замеченным с помощью маленького телескопа Галилея. В 1821 году Алексис Бувар опубликовал астрономические таблицы орбиты Урана. Более поздние наблюдения показали существенные отклонения реального движения Урана от таблиц. В частности, английский астроном Томас Джон Хасси на основе собственных наблюдений обнаружил аномалии в орбите Урана и предположил, что они могут быть вызваны наличием внешней планеты. В 1834 году Хасси посетил Бувара в Париже и обсудил с ним вопрос об этих аномалиях.",
+            "truncated": true
+          }
+        ]
+      }
+    }
+  ],
+  "media": [
+    {
+      "id": "mercury-messenger-globe",
+      "planet": "mercury",
+      "title": "Меркурий: глобальная мозаика MESSENGER",
+      "instrument": "NASA · MESSENGER / MDIS",
+      "band": "Мозаика · ортографическая проекция",
+      "date": "публикация 29 ноября 2011",
+      "mediaType": "observation",
+      "description": "Глобальная мозаика снимков камер MDIS в ортографической проекции с центром в точке 0° широты и 0° долготы, разрешение 2,5 км на пиксель. Внизу виден кратер Дебюсси с системой лучей, у восточного края — бассейн Рахманинов с кольцом пиков. MESSENGER — первый аппарат, вышедший на орбиту вокруг Меркурия.",
+      "url": "https://images-assets.nasa.gov/image/PIA15160/PIA15160~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA15160",
+      "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mercury",
+        "nasaId": "PIA15160",
+        "sourceTitle": "Mercury Globe: 0°N, 0°E",
+        "center": "JPL",
+        "created": "2011-11-29T17:10:55Z",
+        "caption": "The above image shows an orthographic projection of this global mosaic centered at 0°N, 0°E. The rayed crater Debussy can be seen towards the bottom of the globe and the peak-ring basin Rachmaninoff can be seen towards the eastern edge. The MESSENGER spacecraft is the first ever to orbit the planet Mercury, and the spacecraft's seven scientific instruments and radio science investigation are unraveling the history and evolution of the Solar System's innermost planet. Visit the Why Mercury? section of this website to learn more about the key science questions that the MESSENGER mission is addressing. During the one-year primary mission, MDIS is scheduled to acquire more than 75,000 images in support of MESSENGER's science goals. Instrument: Narrow Angle Camera (NAC) and Wide Angle Camera (WAC) of the Mercury Dual Imaging System (MDIS) Resolution: 2.5 km/pixel Scale: Mercury's diameter is 4880 kilometers (3030 miles) Map Projection: orthographic Center Latitude: 0° Center Longitude: 0° These images are from MESSENGER, a NASA Discovery mission to conduct the first orbital study of the innermost planet, Mercury. For information regarding the use of images, see the MESSENGER image use policy .",
+        "recordSha256": "8da1ba707efe6d3bc5e2d27e3bc60b27802cb77cb19caeff5b15ecbd7bfd0800",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA15160"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 666458
+        }
+      }
+    },
+    {
+      "id": "mercury-caloris-mosaic",
+      "planet": "mercury",
+      "title": "Бассейн Калорис",
+      "instrument": "NASA · MESSENGER / MDIS",
+      "band": "Цветная мозаика",
+      "date": "публикация 23 февраля 2015",
+      "mediaType": "observation",
+      "description": "Мозаика MDIS: Калорис — самый молодой из крупных ударных бассейнов Меркурия. Его заполнили вулканические равнины, по цвету отличающиеся от окружающей местности. Более поздние кратеры вскрыли под ними материал с низкой отражательной способностью — возможно, он подскажет состав дна бассейна.",
+      "url": "https://images-assets.nasa.gov/image/PIA19213/PIA19213~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA19213",
+      "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mercury",
+        "nasaId": "PIA19213",
+        "sourceTitle": "The Mighty Caloris",
+        "center": "JPL",
+        "created": "2015-02-23T20:37:27Z",
+        "caption": "This is an MDIS mosaic of the mighty Caloris basin, Mercury's youngest large impact basin. Caloris has been filled by volcanic plains that are distinctive in color from the surrounding terrain. Subsequent craters have excavated low-reflectance material from beneath these volcanic plains, possibly giving clues to the composition of the basin floor. The basin interior has a complex tectonic history. The interior smooth plains have an area approximately the area of Alaska! Over 640 Rhode Islands would fit inside of this massive basin. http://photojournal.jpl.nasa.gov/catalog/PIA19213",
+        "recordSha256": "2e74e4c21ea064630f19c65ea6e8f6789fd3b287e5bc8f7a889d682e9c6abd40"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 991896
+        }
+      }
+    },
+    {
+      "id": "mercury-caloris-false-color",
+      "planet": "mercury",
+      "title": "Бассейн Калорис в условных цветах",
+      "instrument": "NASA · MESSENGER",
+      "band": "Условные цвета",
+      "date": "публикация 15 июля 2008",
+      "mediaType": "observation",
+      "description": "Снимок MESSENGER в условных цветах: огромный ударный бассейн Калорис виден как большое круглое оранжевое пятно в центре кадра.",
+      "url": "https://images-assets.nasa.gov/image/PIA10359/PIA10359~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA10359",
+      "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Arizona State University/Carnegie Institution of Washington. Image reproduced courtesy of Science/AAAS",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mercury",
+        "nasaId": "PIA10359",
+        "sourceTitle": "Caloris Basin - in Color!",
+        "center": "JPL",
+        "created": "2008-07-15T22:08:21Z",
+        "caption": "This false-color image of Mercury captured by NASA MESSENGER spacecraft shows the great Caloris impact basin, visible here as a large, circular, orange feature in the center of the picture.",
+        "recordSha256": "bd3aaeb1b14d46e1252b51ba7c181cd8489134c1902795ccee04d4af863cb267"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 125503
+        }
+      }
+    },
+    {
+      "id": "mercury-pantheon-fossae",
+      "planet": "mercury",
+      "title": "Калорис и борозды Пантеон: перспективный вид",
+      "instrument": "NASA · MESSENGER / MDIS и MLA",
+      "band": "Снимки и высоты · условные цвета",
+      "date": "публикация 1 мая 2015",
+      "mediaType": "reconstruction",
+      "description": "Вид на северо-запад через бассейн Калорис — впадину диаметром около 1500 км, возникшую несколько миллиардов лет назад при ударе крупного тела. На переднем плане — тектонические борозды Пантеон, расходящиеся от центра бассейна; на них наложен 41-километровый кратер Аполлодор. Цвет показывает высоту по данным лазерного альтиметра: белый и красный — возвышенности, зелёный и синий — низины, перепад около 4 км.",
+      "url": "https://images-assets.nasa.gov/image/PIA19450/PIA19450~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA19450",
+      "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mercury",
+        "nasaId": "PIA19450",
+        "sourceTitle": "In Tribute",
+        "center": "JPL",
+        "created": "2015-05-01T18:33:16Z",
+        "caption": "In this perspective view, NASA MESSENGER spacecraft looked northwest over the Caloris Basin, a depression about 1500 km in diameter formed several billion years ago by the impact of a large projectile into the surface of Mercury. The mountain range at the edge of the basin can be seen as an arc in the background. In the foreground, we see a set of tectonic troughs, known as Pantheon Fossae, radiating from the center of the basin outward toward the edge of the basin interior. A 41-km-diameter impact crater, Apollodorus, is superposed just slightly off from the center of Pantheon Fossae. White and red are high topography, and greens and blues are low topography, with a total height differences of roughly 4 km. The MESSENGER spacecraft was launched in 2004 and ended it's orbital operations yesterday, April 30, 2015, by impacting Mercury's surface. Background image texture is provided by the Mercury Dual Imaging System (MDIS) instrument while color corresponds to surface elevation data obtained from the Mercury Laser Altimeter (MLA) experiment, with both draped over a digital elevation model derived from MLA altimetric data. Instrument: Mercury Dual Imaging System (MDIS) and Mercury Laser Altimeter (MLA) Approximate Center Latitude: 33.7° N Approximate Center Longitude: 158.7° E Scale: Apollodorus crater is approximately 41 km (25 miles) in diameter http://photojournal.jpl.nasa.gov/catalog/PIA19450",
+        "recordSha256": "c42794d3eac87e94d6d8c08dca8cc2bbabf52f6904f5cee053222c3b06712cf2"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 746184
+        }
+      }
+    },
+    {
+      "id": "venus-mariner10",
+      "planet": "venus",
+      "title": "Венера с борта «Маринера-10»",
+      "instrument": "NASA · Mariner 10",
+      "band": "Современная обработка исходных данных",
+      "date": "публикация 8 июня 2020",
+      "mediaType": "observation",
+      "description": "Удаляясь от Венеры, «Маринер-10» снял планету размером с Землю, закутанную в плотный сплошной слой облаков. Облака находятся примерно в 60 км над поверхностью и состоят из частиц серной кислоты, а не из капель воды или кристаллов льда, как на Земле. Изображение заново обработано по исходным данным современными программами.",
+      "url": "https://images-assets.nasa.gov/image/PIA23791/PIA23791~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA23791",
+      "credit": "NASA/JPL-Caltech",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Venus",
+        "nasaId": "PIA23791",
+        "sourceTitle": "Venus from Mariner 10",
+        "center": "JPL",
+        "created": "2020-06-08T00:00:00Z",
+        "caption": "As it sped away from Venus, NASA's Mariner 10 spacecraft captured this seemingly peaceful view of a planet the size of Earth, wrapped in a dense, global cloud layer. But, contrary to its serene appearance, the clouded globe of Venus is a world of intense heat, crushing atmospheric pressure and clouds of corrosive acid. This newly processed image revisits the original data with modern image processing software. A contrast-enhanced version of this view, also provided here, makes features in the planet's thick cloud cover visible in greater detail. The clouds seen here are located about 40 miles (60 kilometers) above the planet's surface, at altitudes where Earth-like atmospheric pressures and temperatures exist. They are comprised of sulfuric acid particles, as opposed to water droplets or ice crystals, as on Earth. These cloud particles are mostly white in appearance; however, patches of red-tinted clouds also can be seen. This is due to the presence of a mysterious material that absorbs light at blue and ultraviolet wavelengths. Many chemicals have been suggested for this mystery component, from sulfur compounds to even biological materials, but a consensus has yet to be reached among researchers. The clouds of Venus whip around the planet at nearly over 200 miles per hour (100 meters per second), circling the globe in about four and a half days. That these hurricane-force winds cover nearly the entire planet is another unexplained mystery, especially given that the solid planet itself rotates at a very slow 4 mph (less than 2 meters per second) — much slower than Earth's rotation rate of about 1,000 mph (450 meters per second). The winds and clouds also blow to the west, not to the east as on the Earth. This is because the planet itself rotates to the west, backward compared to Earth and most of the other planets. As the clouds travel westward, they also typically progress toward the poles; this can be seen in the Mariner 10 view as a curved spiral pattern at mid latitudes. Near the equator, instead of long streaks, areas of more clumpy, discrete clouds can be seen, indicating enhanced upwelling and cloud formation in the equatorial region, spurred on by the enhanced power of sunlight there. This view is a false color composite created by combining images taken using orange and ultraviolet spectral filters on the spacecraft's imaging camera. These were used for the red and blue channels of the color image, respectively, with the green channel synthesized by combining the other two images. Flying past Venus en route to the first-ever flyby of Mercury, Mariner 10 became the first spacecraft to use a gravity assist to change its flight path in order to reach another planet. The images used to create this view were acquired by Mariner 10 on Feb. 7 and 8, 1974, a couple of days after the spacecraft's closest approach to Venus on Feb. 5. Despite their many differences, comparisons between Earth and Venus are valuable for helping to understand their distinct climate histories. Nearly 50 years after this view was obtained, many fundamental questions about Venus remain unanswered. Did Venus have oceans long ago? How has its atmosphere evolved over time, and when did its runaway greenhouse effect begin? How does Venus lose its heat? How volcanically and tectonically active has Venus been over the last billion years? This image was processed from archived Mariner 10 data by JPL engineer Kevin M. Gill. The Mariner 10 mission was managed by NASA's Jet Propulsion Laboratory. https://photojournal.jpl.nasa.gov/catalog/PIA23791",
+        "recordSha256": "14e487f8e7493dce068809af601f62e1b203e798ee350a2616dbb6b67dc523ba"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 94315
+        }
+      }
+    },
+    {
+      "id": "venus-magellan-globe",
+      "planet": "venus",
+      "title": "Поверхность Венеры по радарным данным «Магеллана»",
+      "instrument": "NASA · Magellan",
+      "band": "Радар с синтезированной апертурой · условные цвета",
+      "date": "29 октября 1991",
+      "mediaType": "reconstruction",
+      "description": "Глобальный вид поверхности с центром на 180° восточной долготы. Радарные мозаики первого цикла съёмки «Магеллана» наложены на компьютерную модель шара; пропуски заполнены данными Pioneer Venus Orbiter или средним значением. Цвета условные: оттенки подобраны по цветным снимкам советских станций «Венера-13» и «Венера-14».",
+      "url": "https://images-assets.nasa.gov/image/PIA00104/PIA00104~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA00104",
+      "credit": "NASA/JPL",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Venus",
+        "nasaId": "PIA00104",
+        "sourceTitle": "Venus - Computer Simulated Global View Centered at 180 Degrees East Longitude",
+        "center": "JPL",
+        "created": "1996-11-12T15:00:22Z",
+        "caption": "This global view of the surface of Venus is centered at 180 degrees east longitude. Magellan synthetic aperture radar mosaics from the first cycle of Magellan mapping are mapped onto a computer-simulated globe to create this image. Data gaps are filled with Pioneer Venus Orbiter data, or a constant mid-range value. Simulated color is used to enhance small-scale structure. The simulated hues are based on color images recorded by the Soviet Venera 13 and 14 spacecraft. The image was produced by the Solar System Visualization project and the Magellan science team at the JPL Multimission Image Processing Laboratory and is a single frame from a video released at the October 29, 1991, JPL news conference.",
+        "recordSha256": "ce46c9584f8eab4d7be371dbbc81dc21f1854290860dccdb4a6f5821262e4d56",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA00104"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 433768
+        }
+      }
+    },
+    {
+      "id": "venus-maat-mons",
+      "planet": "venus",
+      "title": "Гора Маат: трёхмерный вид",
+      "instrument": "NASA · Magellan",
+      "band": "Компьютерная перспектива",
+      "date": "22 апреля 1992",
+      "mediaType": "reconstruction",
+      "description": "Гора Маат на компьютерной трёхмерной перспективе поверхности Венеры, построенной по данным «Магеллана». Изображение опубликовано 22 апреля 1992 года.",
+      "url": "https://images-assets.nasa.gov/image/PIA00106/PIA00106~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA00106",
+      "credit": "NASA/JPL",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Venus",
+        "nasaId": "PIA00106",
+        "sourceTitle": "Venus - 3-D Perspective View of Maat Mons",
+        "center": "JPL",
+        "created": "1996-08-01T14:30:44Z",
+        "caption": "Maat Mons is displayed in this computer generated three-dimensional perspective of the surface of Venus. This NASA's Magellan image was released on April 22, 1992. http://photojournal.jpl.nasa.gov/catalog/PIA00106",
+        "recordSha256": "471d7e65244f2550956eb689ea70d3dda87e6c99dbdb88534ac5b91d94041a6b"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 317511
+        }
+      }
+    },
+    {
+      "id": "earth-apollo17",
+      "planet": "earth",
+      "title": "Земля с борта «Аполлона-17»",
+      "instrument": "NASA · Apollo 17",
+      "band": "Фотография экипажа",
+      "date": "7 декабря 1972",
+      "mediaType": "observation",
+      "description": "Землю сфотографировал экипаж «Аполлона-17» на пути к Луне. Кадр охватывает пространство от Средиземного моря до ледяной шапки Антарктиды; хорошо видны почти всё побережье Африки и Аравийский полуостров, над Южным полушарием — плотная облачность.",
+      "url": "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~large.jpg",
+      "source": "https://images.nasa.gov/details/as17-148-22727",
+      "credit": "NASA/JSC",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Earth",
+        "nasaId": "as17-148-22727",
+        "sourceTitle": "View of the Earth seen by the Apollo 17 crew traveling toward the moon",
+        "center": "JSC",
+        "created": "1972-12-07T00:00:00Z",
+        "caption": "AS17-148-22727 (7 Dec. 1972) --- This view of Earth was seen by the Apollo 17 crew as they traveled toward the moon on their NASA lunar landing mission. This outstanding trans-lunar coast photograph extends from the Mediterranean Sea area to the Antarctica south polar ice cap. This is the first time the Apollo trajectory made it possible to photograph the south polar ice cap. Note the heavy cloud cover in the Southern Hemisphere. Almost the entire coastline of Africa is clearly visible. The Arabian Peninsula can be seen at the northeastern edge of Africa. The large island off the coast of Africa is the Malagasy Republic. The Asian mainland is on the horizon toward the northeast. The Apollo 17 crew consisted of astronauts Eugene A. Cernan, mission commander; Ronald E. Evans, command module pilot; and Harrison H. Schmitt, lunar module pilot. While astronauts Cernan and Schmitt descended in the Lunar Module (LM) to explore the moon, astronaut Evans remained with the Command and Service Modules (CSM) in lunar orbit.",
+        "recordSha256": "847927f4fc1fa52225a8286e94a275dc94ed59e4f5fcffdc6a005c8b7dadb319"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 350623
+        }
+      }
+    },
+    {
+      "id": "earth-apollo8-earthrise",
+      "planet": "earth",
+      "title": "Восход Земли над Луной: «Аполлон-8»",
+      "instrument": "NASA · Apollo 8",
+      "band": "Фотография экипажа · телеобъектив",
+      "date": "24 декабря 1968",
+      "mediaType": "observation",
+      "description": "Земля поднялась примерно на пять градусов над лунным горизонтом; кадр снят телеобъективом с борта «Аполлона-8». До Земли 240 000 миль (около 386 тысяч км); линия заката пересекает Африку.",
+      "url": "https://images-assets.nasa.gov/image/as08-14-2383/as08-14-2383~large.jpg",
+      "source": "https://images.nasa.gov/details/as08-14-2383",
+      "credit": "NASA/JSC",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Earth",
+        "nasaId": "as08-14-2383",
+        "sourceTitle": "Apollo 8 Mission image, Earth over the horizon of the moon",
+        "center": "JSC",
+        "created": "1968-12-24T00:00:00Z",
+        "caption": "AS08-14-2383 (24 Dec. 1968) --- The rising Earth is about five degrees above the lunar horizon in this telephoto view taken from the Apollo 8 spacecraft near 110 degrees east longitude. The horizon, about 570 kilometers (350 statute miles) from the spacecraft, is near the eastern limb of the moon as viewed from Earth. Width of the view at the horizon is about 150 kilometers (95 statute miles). On Earth 240,000 statute miles away the sunset terminator crosses Africa. The crew took the photo around 10:40 a.m. Houston time on the morning of Dec. 24, and that would make it 15:40 GMT on the same day. The South Pole is in the white area near the left end of the terminator. North and South America are under the clouds.",
+        "recordSha256": "37b1ee3aafa80d2eb0d4014eb88334b6497618d40e3beb3f3b0e4c04400b5c21"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 139142
+        }
+      }
+    },
+    {
+      "id": "earth-dscovr-epic",
+      "planet": "earth",
+      "title": "Освещённая сторона Земли: камера EPIC",
+      "instrument": "NASA · DSCOVR / EPIC",
+      "band": "Красный, зелёный и синий каналы",
+      "date": "6 июля 2015",
+      "mediaType": "observation",
+      "description": "Первый снимок всей освещённой стороны Земли, переданный камерой EPIC спутника DSCOVR с расстояния в миллион миль (около 1,6 млн км). Цветной кадр собран из трёх снимков в красном, зелёном и синем каналах; видны Северная и Центральная Америка, бирюзовые области в центре — мелководья вокруг островов Карибского моря. Голубоватый оттенок даёт солнечный свет, рассеянный молекулами воздуха.",
+      "url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000678/GSFC_20171208_Archive_e000678~large.jpg",
+      "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000678",
+      "credit": "NASA/GSFC",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Earth",
+        "nasaId": "GSFC_20171208_Archive_e000678",
+        "sourceTitle": "NASA Captures 'EPIC' Earth Image",
+        "center": "GSFC",
+        "created": "2017-12-08T00:00:00Z",
+        "caption": "A NASA camera on the Deep Space Climate Observatory satellite has returned its first view of the entire sunlit side of Earth from one million miles away. This color image of Earth was taken by NASA’s Earth Polychromatic Imaging Camera (EPIC), a four megapixel CCD camera and telescope. The image was generated by combining three separate images to create a photographic-quality image. The camera takes a series of 10 images using different narrowband filters -- from ultraviolet to near infrared -- to produce a variety of science products. The red, green and blue channel images are used in these color images. The image was taken July 6, 2015, showing North and Central America. The central turquoise areas are shallow seas around the Caribbean islands. This Earth image shows the effects of sunlight scattered by air molecules, giving the image a characteristic bluish tint. The EPIC team is working to remove this atmospheric effect from subsequent images. Once the instrument begins regular data acquisition, EPIC will provide a daily series of Earth images allowing for the first time study of daily variations over the entire globe. These images, available 12 to 36 hours after they are acquired, will be posted to a dedicated web page by September 2015. The primary objective of DSCOVR, a partnership between NASA, the National Oceanic and Atmospheric Administration (NOAA) and the U.S. Air Force, is to maintain the nation’s real-time solar wind monitoring capabilities, which are critical to the accuracy and lead time of space weather alerts and forecasts from NOAA. For more information about DSCOVR, visit: www.nesdis.noaa.gov/DSCOVR/",
+        "recordSha256": "c2a7f279da5cdd0432ac9be71a26fb9e9400ed1745dd875ca3614208cfac0222"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 301030
+        }
+      }
+    },
+    {
+      "id": "earth-moon-galileo",
+      "planet": "earth",
+      "title": "Земля и Луна: снимки «Галилео»",
+      "instrument": "NASA · Galileo",
+      "band": "Условные цвета · 1 мкм, 727 нм и фиолетовый фильтр",
+      "date": "1992",
+      "mediaType": "observation",
+      "description": "Отдельные снимки Земли и Луны, сделанные «Галилео» в 1992 году по пути к Юпитеру, объединены в один вид в одинаковом масштабе. Земля показана со стороны Тихого океана; видны западное побережье Южной Америки и Карибский бассейн. Яркий кратер с лучами в нижней части Луны — Тихо.",
+      "url": "https://images-assets.nasa.gov/image/PIA00342/PIA00342~medium.jpg",
+      "source": "https://images.nasa.gov/details/PIA00342",
+      "credit": "NASA/JPL/USGS",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Earth",
+        "nasaId": "PIA00342",
+        "sourceTitle": "The Earth & Moon",
+        "center": "JPL",
+        "created": "1998-06-04T18:10:28Z",
+        "caption": "During its flight, the Galileo spacecraft returned images of the Earth and Moon. Separate images of the Earth and Moon were combined to generate this view. The Galileo spacecraft took the images in 1992 on its way to explore the Jupiter system in 1995-97. The image shows a partial view of the Earth centered on the Pacific Ocean about latitude 20 degrees south. The west coast of South America can be observed as well as the Caribbean; swirling white cloud patterns indicate storms in the southeast Pacific. The distinct bright ray crater at the bottom of the Moon is the Tycho impact basin. The lunar dark areas are lava rock filled impact basins. This picture contains same scale and relative color/albedo images of the Earth and Moon. False colors via use of the 1-micron filter as red, 727-nm filter as green, and violet filter as blue. The Galileo project is managed for NASA's Office of Space Science by the Jet Propulsion Laboratory.",
+        "recordSha256": "06fa6fd125a735f665cc65fc4cb4229ba91dfb17ad37cb63319bce81a7963f69",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA00342"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 122699
+        }
+      }
+    },
+    {
+      "id": "earth-pale-blue-dot",
+      "planet": "earth",
+      "title": "«Бледно-голубая точка»: Земля с «Вояджера-1»",
+      "instrument": "NASA · Voyager 1",
+      "band": "Современная обработка снимка 1990 года",
+      "date": "14 февраля 1990",
+      "mediaType": "observation",
+      "description": "Земля — яркая голубоватая точка в солнечном луче чуть правее центра. Кадр входит в серию из 60 снимков «Семейный портрет Солнечной системы», сделанную 14 февраля 1990 года перед отключением камер «Вояджера-1». К 30-летию снимка его обработали заново современными методами.",
+      "url": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA23645",
+      "credit": "NASA/JPL-Caltech",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Earth",
+        "nasaId": "PIA23645",
+        "sourceTitle": "Pale Blue Dot Revisited",
+        "center": "JPL",
+        "created": "2020-02-12T00:00:00Z",
+        "caption": "For the 30th anniversary of one of the most iconic images taken by NASA's Voyager mission, a new version of the image known as \"the Pale Blue Dot.\" Planet Earth is visible as a bright speck within the sunbeam just right of center and appears softly blue, as in the original version published in 1990 (see PIA00452). This updated version uses modern image-processing software and techniques to revisit the well-known Voyager view while attempting to respect the original data and intent of those who planned the images. In 1990, the Voyager project planned to shut off the Voyager 1 spacecraft's imaging cameras to conserve power and because the probe, along with its sibling Voyager 2, would not fly close enough to any other objects to take pictures. Before the shutdown, the mission commanded the probe to take a series of 60 images designed to produce what they termed the \"Family Portrait of the Solar System.\" Executed on Valentine's Day 1990, this sequence returned images for making color views of six of the solar system's planets and also imaged the Sun in monochrome. The popular name of this view is traced to the title of the 1994 book by Voyager imaging scientist Carl Sagan, who originated the idea of using Voyager's cameras to image the distant Earth and played a critical role in enabling the family portrait images to be taken. The image of Earth was originally published by NASA in 1990. It is republished here to commemorate the 30th anniversary of the Family Portrait of the Solar System (see PIA00451) and the Pale Blue Dot image in particular. The planet occupies less than a single pixel in the image and thus is not fully resolved. (The actual width of the planet on the sky was less than one pixel in Voyager's camera.) By contrast, Jupiter and Saturn were large enough to fill a full pixel in their family portrait images. The direction of the Sun is toward the bottom of the view (where the image is brightest). Rays of sunlight scattered within the camera optics stretch across the scene. One of those light rays happens to have intersected dramatically with Earth. From Voyager 1's vantage point — a distance of approximately 3.8 billion miles (6 billion kilometers) — Earth was separated from the Sun by only a few degrees. The close proximity of the inner planets to the Sun was a key factor preventing these images from being taken earlier in the mission, as our star was still close and bright enough to damage the cameras with its blinding glare. The view is a color composite created by combining images taken using green, blue and violet spectral filters by the Voyager 1 Narrow-Angle Camera. They were taken at 4:48 GMT on Feb. 14, 1990, just 34 minutes before Voyager 1 powered off its cameras forever. Like the original version, this is technically a \"false-color\" view, as the color-filter images used were mapped to red, green and blue, respectively. The brightness of each color channel was balanced relative to the others, which is likely why the scene appears brighter but less grainy than the original. In addition, the color was balanced so that the main sunbeam (which overlays Earth) appears white, like the white light of the Sun. At its original resolution, the newly processed color image is 666 by 659 pixels in size; this is Figure A. The main image is an enlarged version. The image was processed by JPL engineer and image processing enthusiast Kevin M. Gill with input from two of the image's original planners, Candy Hansen and William Kosmann. https://photojournal.jpl.nasa.gov/catalog/PIA23645",
+        "recordSha256": "562a399097bcecf65a83be23e6f784b89efc69979d403e5a1c2ae13f258b4b3a"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 122966
+        }
+      }
+    },
+    {
+      "id": "mars-valles-marineris",
+      "planet": "mars",
+      "title": "Марс: полушарие долин Маринер",
+      "instrument": "NASA · Viking Orbiter 1",
+      "band": "Мозаика · усиленные цвета",
+      "date": "1980",
+      "mediaType": "observation",
+      "description": "Мозаика из 102 снимков «Викинг Орбитер-1» охватывает почти целое полушарие. В центре — система каньонов долин Маринер длиной более 3000 км и глубиной до 8 км. На западе видны три вулкана Фарсиды (тёмно-красные пятна), каждый высотой около 25 км. Цветовые различия усилены примерно вдвое.",
+      "url": "https://images-assets.nasa.gov/image/PIA00003/PIA00003~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA00003",
+      "credit": "NASA/JPL/USGS",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mars",
+        "nasaId": "PIA00003",
+        "sourceTitle": "Valles Marineris Hemisphere",
+        "center": "JPL",
+        "created": "1996-06-03T15:41:09Z",
+        "caption": "Mosaic composed of 102 Viking Orbiter images of Mars, covering nearly a full hemisphere of the planet (approximate latitude -55 to 60 degrees, longitude 30 to 130 degrees). The mosaic is in a point-perspective projection with a scale of about 1 km/pixel. The color variations have been enhanced by a factor of about two, and the large-scale brightness variations (mostly due to sun-angle variations) have been normalized by large-scale filtering. The center of the scene shows the entire Valles Marineris canyon system, over 3,000 km long and up to 8 km deep, extending from Noctis Labyrinthus, the arcuate system of graben to the west, to the chaotic terrain to the east. Bright white layers of material in the eastern canyons may consist of carbonates deposited in ancient lakes. Huge ancient river channels begin from the chaotic terrain and from north-central canyons and run north. Many of the channels flowed into a basin called Acidalia Planitia, which is the dark area in the extreme north of this picture. The Viking 1 landing site (Mutch Memorial Station) is located in Chryse Planitia, south of Acidalia Planitia. The three Tharsis volcanoes (dark red spots), each about 25 km high, are visible to the west. The large crater with two prominent rings located at the bottom of this image is named Lowell, after the Flagstaff astronomer. The images were acquired by Viking Orbiter 1 in 1980 during early northern summer on Mars (Ls = 70 degrees); the atmosphere was relatively dust-free. A variety of clouds appear as bright blue streaks and hazes, and probably consist of water ice. Long, linear clouds north of central Valles Marineris appear to emanate from impact craters. http://photojournal.jpl.nasa.gov/catalog/PIA00003",
+        "recordSha256": "846fd63a7a314edc4d4ebaafe5ad30e53c6fdc411bc949972a48599843ea83a3"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 226235
+        }
+      }
+    },
+    {
+      "id": "mars-hubble-2016",
+      "planet": "mars",
+      "title": "Марс вблизи противостояния: снимок «Хаббла»",
+      "instrument": "NASA · Hubble Space Telescope",
+      "band": "",
+      "date": "12 мая 2016",
+      "mediaType": "observation",
+      "description": "Снимок сделан, когда до Марса было 50 млн миль (около 80 млн км). Видны яркие полярные шапки и облака над ржаво-красной поверхностью. Большая тёмная область справа — Большой Сирт, древний потухший щитовой вулкан; светлый овал южнее — бассейн Эллада. Оранжевая область в центре — Аравийская земля.",
+      "url": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000333/GSFC_20171208_Archive_e000333~large.jpg",
+      "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000333",
+      "credit": "NASA/GSFC",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mars",
+        "nasaId": "GSFC_20171208_Archive_e000333",
+        "sourceTitle": "Hubble Takes Mars Portrait Near Close Approach",
+        "center": "GSFC",
+        "created": "2017-12-08T00:00:00Z",
+        "caption": "Mars is looking mighty fine in this portrait nabbed by the Hubble Space Telescope on a near close approach! Read more: go.nasa.gov/1rWYiBT The Hubble Space Telescope is more well known for its picturesque views of nebulae and galaxies, but it's also useful for studying our own planets, including Mars. Hubble imaged Mars on May 12, 2016 - ten days before Mars would be on the exact opposite side of the Earth from the Sun. Bright, frosty polar caps, and clouds above a vivid, rust-colored landscape reveal Mars as a dynamic seasonal planet in this NASA Hubble Space Telescope view taken on May 12, 2016, when Mars was 50 million miles from Earth. The Hubble image reveals details as small as 20 to 30 miles across. The large, dark region at far right is Syrtis Major Planitia, one of the first features identified on the surface of the planet by seventeenth-century observers. Christiaan Huygens used this feature to measure the rotation rate of Mars. (A Martian day is about 24 hours and 37 minutes.) Today we know that Syrtis Major is an ancient, inactive shield volcano. Late-afternoon clouds surround its summit in this view. A large oval feature to the south of Syrtis Major is the bright Hellas Planitia basin. About 1,100 miles across and nearly five miles deep, it was formed about 3.5 billion years ago by an asteroid impact. The orange area in the center of the image is Arabia Terra, a vast upland region in northern Mars that covers about 2,800 miles. The landscape is densely cratered and heavily eroded, indicating that it could be among the oldest terrains on the planet. Dried river canyons (too small to be seen here) wind through the region and empty into the large northern lowlands. Credit: NASA, ESA, the Hubble Heritage Team (STScI/AURA), J. Bell (ASU), and M. Wolff (Space Science Institute) #nasagoddard #mars #hubble #space NASA image use policy. NASA Goddard Space Flight Center enables NASA’s mission through four scientific endeavors: Earth Science, Heliophysics, Solar System Exploration, and Astrophysics. Goddard plays a leading role in NASA’s accomplishments by contributing compelling scientific knowledge to advance the Agency’s mission. Follow us on Twitter Like us on Facebook Find us on Instagram",
+        "recordSha256": "0bc185905cf1ce90f9b195d20c27dc00c6931d38a8d20f1e94cb6366491e64c8"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 147598
+        }
+      }
+    },
+    {
+      "id": "mars-olympus-mons",
+      "planet": "mars",
+      "title": "Гора Олимп",
+      "instrument": "NASA/JPL/USGS",
+      "band": "Цифровая мозаика",
+      "date": "публикация 4 июня 1998",
+      "mediaType": "observation",
+      "description": "Цифровая мозаика горы Олимп — крупнейшего известного вулкана Солнечной системы. Его высота 27 км, поперечник основания больше 600 км; вулкан окружён уступом высотой до 6 км. Кальдера на вершине почти 3 км глубиной и 25 км в поперечнике.",
+      "url": "https://images-assets.nasa.gov/image/PIA00300/PIA00300~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA00300",
+      "credit": "NASA/JPL/USGS",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mars",
+        "nasaId": "PIA00300",
+        "sourceTitle": "Olympus Mons",
+        "center": "JPL",
+        "created": "1998-06-04T17:00:22Z",
+        "caption": "Shown here is a digital mosaic of Olympus Mons, the largest known volcano in the Solar System. It is 27 kilometers high, over 600 kilometers at the base, and is surrounded by a well-defined scarp that is up to 6 km high. Lava flows drape over the scarp in places. Much of the plains surrounding the volcano are covered by the ridged and grooved 'aureole' of Olympus Mons. The origin of the aureole is controversial, but may be related to gravity sliding off of the flanks of an ancestral volcano. The summit caldera (central depression) is almost 3 km deep and 25 km across. It probably formed from recurrent collapse following drainage of magma resulting from flank eruptions. http://photojournal.jpl.nasa.gov/catalog/PIA00300",
+        "recordSha256": "4d5edad59e5f260ae6fe0f414e41fc11d6a373181e7411e70696e356e9207feb"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 404524
+        }
+      }
+    },
+    {
+      "id": "mars-curiosity-selfie",
+      "planet": "mars",
+      "title": "Автопортрет Curiosity у скалы Мон-Мерку",
+      "instrument": "NASA · Curiosity / MAHLI и Mastcam",
+      "band": "Панорама из 71 кадра",
+      "date": "16 и 26 марта 2021",
+      "mediaType": "observation",
+      "description": "Марсоход Curiosity перед Мон-Мерку — скальным выступом высотой 6 метров. Панорама собрана из 60 снимков камеры MAHLI на роботизированной руке (26 марта 2021 года, 3070-й сол миссии) и 11 снимков мачтовой камеры Mastcam (16 марта). Слева от марсохода — отверстие, где бур взял образец породы.",
+      "url": "https://images-assets.nasa.gov/image/PIA24543/PIA24543~medium.jpg",
+      "source": "https://images.nasa.gov/details/PIA24543",
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mars",
+        "nasaId": "PIA24543",
+        "sourceTitle": "Curiosity's Selfie at Mont Mercou",
+        "center": "JPL",
+        "created": "2021-03-30T00:00:00Z",
+        "caption": "NASA's Curiosity Mars rover used two different cameras to create this selfie in front of Mont Mercou, a rock outcrop that stands 20 feet (6 meters) tall. The panorama is made up of 60 images taken by the Mars Hand Lens Imager (MAHLI) on the rover's robotic arm on March 26, 2021, the 3070th Martian day, or sol, of the mission. These were combined with 11 images taken by the Mastcam on the mast, or \"head,\" of the rover on March 16, 2021, the 3,060th Martian day of the mission. The hole visible to the left of the rover is where its robotic drill sampled a rock nicknamed \"Nontron.\" The Curiosity team is nicknaming features in this part of Mars using names from the region around the village of Nontron in southwestern France. https://photojournal.jpl.nasa.gov/catalog/PIA24543",
+        "recordSha256": "ca1633f89941885e33ec7a3dfca5f287fd37a61345514adf1471ceaa2446ec99"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 151008
+        }
+      }
+    },
+    {
+      "id": "mars-perseverance-ingenuity",
+      "planet": "mars",
+      "title": "Perseverance и вертолёт Ingenuity",
+      "instrument": "NASA · Perseverance / WATSON",
+      "band": "Мозаика из 62 кадров",
+      "date": "6 апреля 2021",
+      "mediaType": "observation",
+      "description": "Автопортрет марсохода Perseverance с вертолётом Ingenuity, стоящим примерно в 3,9 метра от него. Снято на 46-й сол миссии камерой WATSON на конце роботизированной руки; изображение сшито из 62 отдельных кадров.",
+      "url": "https://images-assets.nasa.gov/image/PIA24542/PIA24542~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA24542",
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Mars",
+        "nasaId": "PIA24542",
+        "sourceTitle": "Perseverance's Selfie with Ingenuity",
+        "center": "JPL",
+        "created": "2021-04-07T00:00:00Z",
+        "caption": "NASA's Perseverance Mars rover took a selfie with the Ingenuity helicopter, seen here about 13 feet (3.9 meters) from the rover in this image taken April 6, 2021, the 46th Martian day, or sol, of the mission by the WATSON (Wide Angle Topographic Sensor for Operations and eNgineering) camera on the SHERLOC (Scanning Habitable Environments with Raman and Luminescence for Organics and Chemicals) instrument, located at the end of the rover's long robotic arm. Perseverance's selfie with Ingenuity is made up of 62 individual images stitched together once they are sent back to Earth; they were taken in sequence while the rover was looking at the helicopter, then again while it was looking at the WATSON camera. The Curiosity rover takes similar selfies using a camera on its robotic arm. Movie available at https://photojournal.jpl.nasa.gov/catalog/PIA24542",
+        "recordSha256": "5ae4f2c7761f9ee49ff57a7046680aea19ee17b5d8d41455bdb5271511cc055c"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 370840
+        }
+      }
+    },
+    {
+      "id": "jupiter-cassini-portrait",
+      "planet": "jupiter",
+      "title": "Юпитер: портрет «Кассини»",
+      "instrument": "NASA · Cassini / узкоугольная камера",
+      "band": "Естественные цвета · мозаика из 27 снимков",
+      "date": "29 декабря 2000",
+      "mediaType": "observation",
+      "description": "Мозаика в естественных цветах собрана из снимков, сделанных при наибольшем сближении «Кассини» с Юпитером, с расстояния около 10 млн км. Самые мелкие различимые детали — около 60 км. Всё, что видно на планете, — облака: красно-коричневые и белые полосы, белые овалы и Большое красное пятно.",
+      "url": "https://images-assets.nasa.gov/image/PIA04866/PIA04866~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA04866",
+      "credit": "NASA/JPL/Space Science Institute",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Jupiter",
+        "nasaId": "PIA04866",
+        "sourceTitle": "Cassini Jupiter Portrait",
+        "center": "JPL",
+        "created": "2003-11-13T18:43:42Z",
+        "caption": "This true color mosaic of Jupiter was constructed from images taken by the narrow angle camera onboard NASA's Cassini spacecraft on December 29, 2000, during its closest approach to the giant planet at a distance of approximately 10 million kilometers (6.2 million miles). It is the most detailed global color portrait of Jupiter ever produced; the smallest visible features are approximately 60 kilometers (37 miles) across. The mosaic is composed of 27 images: nine images were required to cover the entire planet in a tic-tac-toe pattern, and each of those locations was imaged in red, green, and blue to provide true color. Although Cassini's camera can see more colors than humans can, Jupiter's colors in this new view look very close to the way the human eye would see them. Everything visible on the planet is a cloud. The parallel reddish-brown and white bands, the white ovals, and the large Great Red Spot persist over many years despite the intense turbulence visible in the atmosphere. The most energetic features are the small, bright clouds to the left of the Great Red Spot and in similar locations in the northern half of the planet. These clouds grow and disappear over a few days and generate lightning. Streaks form as clouds are sheared apart by Jupiter's intense jet streams that run parallel to the colored bands. The prominent dark band in the northern half of the planet is the location of Jupiter's fastest jet stream, with eastward winds of 480 kilometers (300 miles) per hour. Jupiter's diameter is eleven times that of Earth, so the smallest storms on this mosaic are comparable in size to the largest hurricanes on Earth. Unlike Earth, where only water condenses to form clouds, Jupiter's clouds are made of ammonia, hydrogen sulfide, and water. The updrafts and downdrafts bring different mixtures of these substances up from below, leading to clouds at different heights. The brown and orange colors may be due to trace chemicals dredged up from deeper levels of the atmosphere, or they may be byproducts of chemical reactions driven by ultraviolet light from the Sun. Bluish areas, such as the small features just north and south of the equator, are areas of reduced cloud cover, where one can see deeper. For more information, see the Cassini Project home page, http://saturn.jpl.nasa.gov and the Cassini imaging team home page, http://ciclops.org . The imaging team is based at the Space Science Institute, Boulder, Colo. The Cassini-Huygens mission is a cooperative project of NASA, the European Space Agency and the Italian Space Agency. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the Cassini mission for NASA's Office of Space Science, Washington, D.C.",
+        "recordSha256": "7eeca4504969bec0387a85d7df1a086da497e28e094243cfa11aed6cb5a36dbb",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA04866"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 128165
+        }
+      }
+    },
+    {
+      "id": "jupiter-juno-marble",
+      "planet": "jupiter",
+      "title": "Большое красное пятно и южное полушарие: Juno",
+      "instrument": "NASA · Juno / JunoCam",
+      "band": "Усиленные цвета",
+      "date": "12 февраля 2019",
+      "mediaType": "observation",
+      "description": "Большое красное пятно и бурное южное полушарие Юпитера. Три снимка для этого вида в усиленных цветах Juno сделал во время 17-го научного пролёта, с высоты от 26 900 до 95 400 км над верхушками облаков.",
+      "url": "https://images-assets.nasa.gov/image/PIA22946/PIA22946~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA22946",
+      "credit": "NASA/JPL-Caltech/SwRI/MSSS · обработка: Kevin M. Gill",
+      "rights": "CC BY · обработка Кевина Гилла по снимкам NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Jupiter",
+        "nasaId": "PIA22946",
+        "sourceTitle": "Jupiter Marble",
+        "center": "JPL",
+        "created": "2019-03-21T00:00:00Z",
+        "caption": "This striking view of Jupiter's Great Red Spot and turbulent southern hemisphere was captured by NASA's Juno spacecraft as it performed a close pass of the gas giant planet. Juno took the three images used to produce this color-enhanced view on Feb. 12, 2019, between 9:59 a.m. PST (12:59 p.m. EST) and 10:39 p.m. PST (1:39 p.m. EST), as the spacecraft performed its 17th science pass of Jupiter. At the time the images were taken, the spacecraft was between 16,700 miles (26,900 kilometers) and 59,300 miles (95,400 kilometers) above Jupiter's cloud tops, above a southern latitude spanning from about 40 to 74 degrees. https://photojournal.jpl.nasa.gov/catalog/PIA22946 Enhanced image by Kevin M. Gill (CC-BY) based on images provided courtesy of NASA/JPL-Caltech/SwRI/MSSS",
+        "recordSha256": "ccf44c0e7a46bab5f241541147a8b20d104aed8b5d95fbc76bb634baa35e8d26",
+        "publisherCredit": "NASA/JPL",
+        "publisherRights": "Public domain · NASA"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 196969
+        }
+      }
+    },
+    {
+      "id": "jupiter-juno-south-pole",
+      "planet": "jupiter",
+      "title": "Южный полюс Юпитера: циклоны",
+      "instrument": "NASA · Juno / JunoCam",
+      "band": "Усиленные цвета · стереографическая проекция",
+      "date": "публикация 25 мая 2017",
+      "mediaType": "observation",
+      "description": "Южный полюс Юпитера с высоты 52 000 км. Овальные образования — циклоны поперечником до 1000 км. Чтобы показать все области при дневном освещении, объединены снимки камеры JunoCam с трёх витков; цвета усилены.",
+      "url": "https://images-assets.nasa.gov/image/PIA21641/PIA21641~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA21641",
+      "credit": "NASA/JPL-Caltech/SwRI/MSSS · обработка: Betsy Asher Hall, Gervasio Robles",
+      "rights": "Правила использования материалов NASA · с указанием авторов обработки",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Jupiter",
+        "nasaId": "PIA21641",
+        "sourceTitle": "Southern Storms",
+        "center": "JPL",
+        "created": "2017-05-25T00:00:00Z",
+        "caption": "This image shows Jupiter's south pole, as seen by NASA's Juno spacecraft from an altitude of 32,000 miles (52,000 kilometers). The oval features are cyclones, up to 600 miles (1,000 kilometers) in diameter. Multiple images taken with the JunoCam instrument on three separate orbits were combined to show all areas in daylight, enhanced color, and stereographic projection. https://photojournal.jpl.nasa.gov/catalog/PIA21641 . - Enhanced image by Betsy Asher Hall/Gervasio Robles based on images provided courtesy of NASA/JPL-Caltech/SwRI/MSSS",
+        "recordSha256": "1ca972f1899bbf61f3c8169cee9ef1c77e61e320b73b65e17be66f63519f54ac",
+        "publisherCredit": "NASA/JPL",
+        "publisherRights": "Public domain · NASA"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 263275
+        }
+      }
+    },
+    {
+      "id": "jupiter-hubble-2019",
+      "planet": "jupiter",
+      "title": "Юпитер 2019 года: портрет «Хаббла»",
+      "instrument": "NASA · Hubble Space Telescope",
+      "band": "",
+      "date": "27 июня 2019",
+      "mediaType": "observation",
+      "description": "Вид Юпитера, полученный «Хабблом»: Большое красное пятно и более насыщенная, чем в прошлые годы, палитра облаков в бурной атмосфере. Цвета и их изменения подсказывают, какие процессы идут в атмосферах планет.",
+      "format": "video",
+      "url": "https://images-assets.nasa.gov/video/GSFC_20190808_HST_m13279_Jupiter/GSFC_20190808_HST_m13279_Jupiter~mobile.mp4",
+      "source": "https://images.nasa.gov/details/GSFC_20190808_HST_m13279_Jupiter",
+      "credit": "NASA/GSFC · Paul Morris, Aaron Lepsch, Tracy Vogel",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Jupiter",
+        "nasaId": "GSFC_20190808_HST_m13279_Jupiter",
+        "sourceTitle": "Hubble’s Brand New Image of Jupiter",
+        "center": "GSFC",
+        "created": "2019-08-08T00:00:00Z",
+        "caption": "This new Hubble Space Telescope view of Jupiter, taken on June 27, 2019, reveals the giant planet's trademark Great Red Spot, and a more intense color palette in the clouds swirling in Jupiter's turbulent atmosphere than seen in previous years. The colors, and their changes, provide important clues to ongoing processes in planetary atmospheres.",
+        "recordSha256": "259cb8e5da2083ae7f768480d0b3ffef5e6625da10494a50ff25841bc370a45a"
+      },
+      "poster": "https://images-assets.nasa.gov/video/GSFC_20190808_HST_m13279_Jupiter/GSFC_20190808_HST_m13279_Jupiter~large.jpg",
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "video/mp4",
+          "bytes": 5963442
+        },
+        "poster": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 28395
+        }
+      }
+    },
+    {
+      "id": "saturn-cassini-farewell",
+      "planet": "saturn",
+      "title": "Прощальный портрет Сатурна: «Кассини»",
+      "instrument": "NASA · Cassini / широкоугольная камера",
+      "band": "Естественные цвета · мозаика из 42 снимков",
+      "date": "публикация 21 ноября 2017",
+      "mediaType": "observation",
+      "description": "Последняя полная мозаика Сатурна и его колец: «Кассини» снял её за два дня до погружения в атмосферу планеты, после более чем 13 лет работы у Сатурна. Вид в естественных цветах собран из 42 широкоугольных кадров в красном, зелёном и синем фильтрах. На изображении слабо видны шесть спутников — Энцелад, Эпиметей, Янус, Мимас, Пандора и Прометей.",
+      "url": "https://images-assets.nasa.gov/image/PIA17218/PIA17218~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA17218",
+      "credit": "NASA/JPL-Caltech/Space Science Institute",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Saturn",
+        "nasaId": "PIA17218",
+        "sourceTitle": "A Farewell to Saturn",
+        "center": "JPL",
+        "created": "2017-11-21T00:00:00Z",
+        "caption": "After more than 13 years at Saturn, and with its fate sealed, NASA's Cassini spacecraft bid farewell to the Saturnian system by firing the shutters of its wide-angle camera and capturing this last, full mosaic of Saturn and its rings two days before the spacecraft's dramatic plunge into the planet's atmosphere. During the observation, a total of 80 wide-angle images were acquired in just over two hours. This view is constructed from 42 of those wide-angle shots, taken using the red, green and blue spectral filters, combined and mosaicked together to create a natural-color view. Six of Saturn's moons -- Enceladus, Epimetheus, Janus, Mimas, Pandora and Prometheus -- make a faint appearance in this image. (Numerous stars are also visible in the background.) A second version of the mosaic is provided in which the planet and its rings have been brightened, with the fainter regions brightened by a greater amount. (The moons and stars have also been brightened by a factor of 15 in this version.) The ice-covered moon Enceladus -- home to a global subsurface ocean that erupts into space -- can be seen at the 1 o'clock position. Directly below Enceladus, just outside the F ring (the thin, farthest ring from the planet seen in this image) lies the small moon Epimetheus. Following the F ring clock-wise from Epimetheus, the next moon seen is Janus. At about the 4:30 position and outward from the F ring is Mimas. Inward of Mimas and still at about the 4:30 position is the F-ring-disrupting moon, Pandora. Moving around to the 10 o'clock position, just inside of the F ring, is the moon Prometheus. This view looks toward the sunlit side of the rings from about 15 degrees above the ring plane. Cassini was approximately 698,000 miles (1.1 million kilometers) from Saturn, on its final approach to the planet, when the images in this mosaic were taken. Image scale on Saturn is about 42 miles (67 kilometers) per pixel. The image scale on the moons varies from 37 to 50 miles (59 to 80 kilometers) pixel. The phase angle (the Sun-planet-spacecraft angle) is 138 degrees. The Cassini spacecraft ended its mission on Sept. 15, 2017. https://photojournal.jpl.nasa.gov/catalog/PIA17218",
+        "recordSha256": "9fa1710daa905eb6699f43299e14f466f3b02376ff90359df31817746cfe9424"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 45562
+        }
+      }
+    },
+    {
+      "id": "saturn-in-shadow",
+      "planet": "saturn",
+      "title": "В тени Сатурна",
+      "instrument": "NASA · Cassini / широкоугольная камера",
+      "band": "Мозаика из 165 снимков · цвета приближены к естественным",
+      "date": "15 сентября 2006",
+      "mediaType": "observation",
+      "description": "Сатурн заслонил «Кассини» от Солнца, и кольца предстали как никогда прежде: стали видны слабые, ранее неизвестные кольца. Панорама собрана из 165 широкоугольных снимков, сделанных почти за три часа. Бледная точка внутри кольца G, над яркими главными кольцами, — Земля.",
+      "url": "https://images-assets.nasa.gov/image/PIA08329/PIA08329~medium.jpg",
+      "source": "https://images.nasa.gov/details/PIA08329",
+      "credit": "NASA/JPL/Space Science Institute",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Saturn",
+        "nasaId": "PIA08329",
+        "sourceTitle": "In Saturn Shadow",
+        "center": "JPL",
+        "created": "2006-10-11T18:58:54Z",
+        "caption": "Annotated Image Exaggerated Color Contrast With giant Saturn hanging in the blackness and sheltering Cassini from the sun's blinding glare, the spacecraft viewed the rings as never before, revealing previously unknown faint rings and even glimpsing its home world. This marvelous panoramic view was created by combining a total of 165 images taken by the Cassini wide-angle camera over nearly three hours on Sept. 15, 2006. The full mosaic consists of three rows of nine wide-angle camera footprints; only a portion of the full mosaic is shown here. Color in the view was created by digitally compositing ultraviolet, infrared and clear filter images and was then adjusted to resemble natural color. The mosaic images were acquired as the spacecraft drifted in the darkness of Saturn's shadow for about 12 hours, allowing a multitude of unique observations of the microscopic particles that compose Saturn's faint rings. Ring structures containing these tiny particles brighten substantially at high phase angles: i.e., viewing angles where the sun is almost directly behind the objects being imaged. During this period of observation Cassini detected two new faint rings: one coincident with the shared orbit of the moons Janus and Epimetheus, and another coincident with Pallene's orbit. (See PIA08322 and PIA08328 for more on the two new rings.) The narrowly confined G ring is easily seen here, outside the bright main rings. Encircling the entire system is the much more extended E ring. The icy plumes of Enceladus, whose eruptions supply the E ring particles, betray the moon's position in the E ring's left-side edge. Interior to the G ring and above the brighter main rings is the pale dot of Earth. Cassini views its point of origin from over a billion kilometers (and close to a billion miles) away in the icy depths of the outer solar system. See PIA08324 for a similar view of Earth taken during this observation. Small grains are pushed about by sunlight and electromagnetic forces. Hence, their distribution tells much about the local space environment. A second version of the mosaic view is presented here in which the color contrast is greatly exaggerated. In such views, imaging scientists have noticed color variations across the diffuse rings that imply active processes sort the particles in the ring according to their sizes. Looking at the E ring in this color-exaggerated view, the distribution of color across and along the ring appears to be different between the right side and the left. Scientists are not sure yet how to explain these differences, though the difference in phase angle between right and left may be part of the explanation. The phase angle is about 179 degrees on Saturn. The main rings are overexposed in a few places. This view looks toward the unlit side of the rings from about 15 degrees above the ringplane. Cassini was approximately 2.2 million kilometers (1.3 million miles) from Saturn when the images in this mosaic were taken. Image scale on Saturn is about 260 kilometers (162 miles) per pixel. The Cassini-Huygens mission is a cooperative project of NASA, the European Space Agency and the Italian Space Agency. The Jet Propulsion Laboratory, a division of the California Institute of Technology in Pasadena, manages the mission for NASA's Science Mission Directorate, Washington, D.C. The Cassini orbiter and its two onboard cameras were designed, developed and assembled at JPL. The imaging operations center is based at the Space Science Institute in Boulder, Colo. For more information about the Cassini-Huygens mission visit http://saturn.jpl.nasa.gov/home/index.cfm . The Cassini imaging team homepage is at http://ciclops.org .",
+        "recordSha256": "4b4cad312a56299394676b855fa4e0c803d8f91c5f661d73186829d880c4327d",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA08329"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 27719
+        }
+      }
+    },
+    {
+      "id": "saturn-hexagon",
+      "planet": "saturn",
+      "title": "Полярный вихрь, шестиугольник и кольца",
+      "instrument": "NASA · Cassini / широкоугольная камера",
+      "band": "Ближний ИК · 752 нм",
+      "date": "2 апреля 2014",
+      "mediaType": "observation",
+      "description": "Северный полярный вихрь Сатурна, шестиугольник и кольца в одном кадре. Шестиугольник шире двух Земель; его очертания задаёт струйное течение, образующее стоячую волну с шестью изгибами на широте около 77°. Снято с расстояния около 2,2 млн км.",
+      "url": "https://images-assets.nasa.gov/image/PIA18274/PIA18274~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA18274",
+      "credit": "NASA/JPL-Caltech/Space Science Institute",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Saturn",
+        "nasaId": "PIA18274",
+        "sourceTitle": "Vortex and Rings",
+        "center": "JPL",
+        "created": "2014-07-07T14:15:18Z",
+        "caption": "NASA Cassini spacecraft captures three magnificent sights at once: Saturn north polar vortex and hexagon along with its expansive rings. The hexagon, which is wider than two Earths, owes its appearance to the jet stream that forms its perimeter. The jet stream forms a six-lobed, stationary wave which wraps around the north polar regions at a latitude of roughly 77 degrees North. This view looks toward the sunlit side of the rings from about 37 degrees above the ringplane. The image was taken with the Cassini spacecraft wide-angle camera on April 2, 2014 using a spectral filter which preferentially admits wavelengths of near-infrared light centered at 752 nanometers. The view was obtained at a distance of approximately 1.4 million miles (2.2 million kilometers) from Saturn and at a Sun-Saturn-spacecraft, or phase, angle of 43 degrees. Image scale is 81 miles (131 kilometers) per pixel. http://photojournal.jpl.nasa.gov/catalog/PIA18274",
+        "recordSha256": "f2f061d4df986a854c09743f05dd4f33066e19a560b477d9e4107fe7c0e26062"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 51283
+        }
+      }
+    },
+    {
+      "id": "saturn-planet-six",
+      "planet": "saturn",
+      "title": "Сатурн с орбиты «Кассини»",
+      "instrument": "NASA · Cassini / узкоугольная камера",
+      "band": "Естественные цвета · видимый свет",
+      "date": "2 января 2010",
+      "mediaType": "observation",
+      "description": "Вид с орбиты вокруг Сатурна с расстояния около 2,3 млн км. Кольца на ночной стороне планеты сильно осветлены, чтобы показать их детали; на дневной стороне кольца освещены и прямым солнечным светом, и светом, отражённым от облаков Сатурна.",
+      "url": "https://images-assets.nasa.gov/image/PIA12567/PIA12567~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA12567",
+      "credit": "NASA/JPL-Caltech/Space Science Institute",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Saturn",
+        "nasaId": "PIA12567",
+        "sourceTitle": "Planet Six",
+        "center": "JPL",
+        "created": "2018-07-16T00:00:00Z",
+        "caption": "This was Cassini's view from orbit around Saturn on Jan. 2, 2010. In this image, the rings on the night side of the planet have been brightened significantly to more clearly reveal their features. On the day side, the rings are illuminated both by direct sunlight, and by light reflected off Saturn's cloud tops. This natural-color view is a composite of images taken in visible light with the Cassini spacecraft's narrow-angle camera at a distance of approximately 1.4 million miles (2.3 million kilometers) from Saturn. The Cassini spacecraft ended its mission on Sept. 15, 2017. https://photojournal.jpl.nasa.gov/catalog/PIA12567",
+        "recordSha256": "05854fbab2d8d4149be4817a997f1879b7be8d7ba2ec2ed64e82aaca5a249001"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 363132
+        }
+      }
+    },
+    {
+      "id": "uranus-voyager2",
+      "planet": "uranus",
+      "title": "Уран: снимок «Вояджера-2»",
+      "instrument": "NASA · Voyager 2",
+      "band": "",
+      "date": "1986",
+      "mediaType": "observation",
+      "description": "Планета Уран, снятая аппаратом «Вояджер-2» в 1986 году.",
+      "url": "https://images-assets.nasa.gov/image/PIA18182/PIA18182~medium.jpg",
+      "source": "https://images.nasa.gov/details/PIA18182",
+      "credit": "NASA/JPL-Caltech",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Uranus",
+        "nasaId": "PIA18182",
+        "sourceTitle": "Uranus as seen by NASA Voyager 2",
+        "center": "JPL",
+        "created": "1986-12-18T00:00:00Z",
+        "caption": "This is an image of the planet Uranus taken by the spacecraft Voyager 2 in 1986.",
+        "recordSha256": "ac50c7dbc5520df3183dccc81719aa4ffe0fafbcfcfb3ba437950d3d764308bd"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 48834
+        }
+      }
+    },
+    {
+      "id": "uranus-true-false-color",
+      "planet": "uranus",
+      "title": "Уран в естественных и условных цветах",
+      "instrument": "NASA · Voyager 2 / узкоугольная камера",
+      "band": "Естественные и условные цвета",
+      "date": "17 января 1986",
+      "mediaType": "observation",
+      "description": "Два изображения по снимкам «Вояджера-2» с расстояния 9,1 млн км. Слева — Уран таким, каким его увидел бы человеческий глаз: сине-зелёный цвет даёт метан, поглощающий красный свет. Справа — условные цвета и сильно усиленный контраст: у полюса проступает тёмная шапка, окружённая более светлыми концентрическими полосами.",
+      "url": "https://images-assets.nasa.gov/image/PIA00032/PIA00032~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA00032",
+      "credit": "NASA/JPL",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Uranus",
+        "nasaId": "PIA00032",
+        "sourceTitle": "Uranus in True and False Color",
+        "center": "JPL",
+        "created": "1996-08-01T18:33:41Z",
+        "caption": "These two pictures of Uranus -- one in true color (left) and the other in false color -- were compiled from images returned Jan. 17, 1986, by the narrow-angle camera of Voyager 2. The spacecraft was 9.1 million kilometers (5.7 million miles) from the planet, several days from closest approach. The picture at left has been processed to show Uranus as human eyes would see it from the vantage point of the spacecraft. The picture is a composite of images taken through blue, green and orange filters. The darker shadings at the upper right of the disk correspond to the day-night boundary on the planet. Beyond this boundary lies the hidden northern hemisphere of Uranus, which currently remains in total darkness as the planet rotates. The blue-green color results from the absorption of red light by methane gas in Uranus' deep, cold and remarkably clear atmosphere. The picture at right uses false color and extreme contrast enhancement to bring out subtle details in the polar region of Uranus. Images obtained through ultraviolet, violet and orange filters were respectively converted to the same blue, green and red colors used to produce the picture at left. The very slight contrasts visible in true color are greatly exaggerated here. In this false-color picture, Uranus reveals a dark polar hood surrounded by a series of progressively lighter concentric bands. One possible explanation is that a brownish haze or smog, concentrated over the pole, is arranged into bands by zonal motions of the upper atmosphere. The bright orange and yellow strip at the lower edge of the planet's limb is an artifact of the image enhancement. In fact, the limb is dark and uniform in color around the planet. http://photojournal.jpl.nasa.gov/catalog/PIA00032",
+        "recordSha256": "6a4b1c0ebfdd6534acbf1813e09c4e0fe6381e0545a558aa4a38e6ae9d6a3ae5"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 104572
+        }
+      }
+    },
+    {
+      "id": "uranus-hubble-rings",
+      "planet": "uranus",
+      "title": "Кольца, спутники и облака Урана: «Хаббл»",
+      "instrument": "NASA · Hubble / NICMOS",
+      "band": "Ближний ИК · условные цвета",
+      "date": "8 августа 1998",
+      "mediaType": "observation",
+      "description": "Уран в окружении четырёх главных колец и 10 спутников из 17, известных на момент публикации. Изображение в условных цветах построил Эрих Каркошка по данным камеры NICMOS. «Хаббл» обнаружил около 20 облаков.",
+      "url": "https://images-assets.nasa.gov/image/PIA02963/PIA02963~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA02963",
+      "credit": "NASA/JPL/STScI",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Uranus",
+        "nasaId": "PIA02963",
+        "sourceTitle": "Hubble Finds Many Bright Clouds on Uranus",
+        "center": "JPL",
+        "created": "2000-08-24T19:05:05Z",
+        "caption": "A recent Hubble Space Telescope view reveals Uranus surrounded by its four major rings and by 10 of its 17 known satellites. This false-color image was generated by Erich Karkoschka using data taken on August 8, 1998, with Hubble's Near Infrared Camera and Multi-Object Spectrometer. Hubble recently found about 20 clouds—nearly as many clouds on Uranus as the previous total in the history of modern observations. The Wide Field/Planetary Camera 2 was developed by the Jet Propulsion Laboratory and managed by the Goddard Space Flight Center for NASA's Office of Space Science. This image and other images and data received from the Hubble Space Telescope are posted on the World Wide Web on the Space Telescope Science Institute home page at URL http://oposite.stsci.edu/ .",
+        "recordSha256": "7dc957ecb1566f6032d14e8bc71d27296ac25e34af98deefc8c2ece333dca30c",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA02963"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 108657
+        }
+      }
+    },
+    {
+      "id": "uranus-webb-nircam",
+      "planet": "uranus",
+      "title": "Кольца Урана в инфракрасном свете: «Джеймс Уэбб»",
+      "instrument": "NASA/ESA/CSA · Webb / NIRCam",
+      "band": "Инфракрасный свет",
+      "date": "публикация 6 апреля 2023",
+      "mediaType": "observation",
+      "description": "Инфракрасное изображение: эффектные кольца и яркие детали в атмосфере планеты. Данные показывают чувствительность «Уэбба» к самым слабым пылевым кольцам — до него их снимали только «Вояджер-2» при пролёте 1986 года и обсерватория Кека с адаптивной оптикой.",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/STScI-Uranus-NIRCam.png/1280px-STScI-Uranus-NIRCam.png",
+      "source": "https://commons.wikimedia.org/wiki/File:STScI-Uranus-NIRCam.png",
+      "credit": "NASA, ESA, CSA, STScI",
+      "rights": "Public domain",
+      "licenseUrl": "",
+      "archive": "https://commons.wikimedia.org/wiki/File:STScI-Uranus-NIRCam.png",
+      "archiveLabel": "Wikimedia Commons",
+      "identification": {
+        "method": "Wikimedia Commons file curated for the planet Uranus",
+        "commonsFile": "File:STScI-Uranus-NIRCam.png",
+        "sourceTitle": "STScI-Uranus-NIRCam",
+        "caption": "The infrared image features dramatic rings as well as bright features in the planet’s atmosphere. The Webb data demonstrates the observatory's unprecedented sensitivity for the faintest dusty rings, which have only ever been imaged by two other facilities: the Voyager 2 spacecraft as it flew past the planet in 1986, and the Keck Observatory with advanced adaptive optics.",
+        "credit": "https://webbtelescope.org/contents/news-releases/2023/news-2023-117",
+        "date": "2023-04-06",
+        "width": 2000,
+        "height": 2000
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/png",
+          "bytes": 1370262
+        }
+      }
+    },
+    {
+      "id": "neptune-voyager2",
+      "planet": "neptune",
+      "title": "Нептун: Большое тёмное пятно",
+      "instrument": "NASA · Voyager 2 / узкоугольная камера",
+      "band": "Зелёный и оранжевый фильтры",
+      "date": "за 4 дня 20 часов до наибольшего сближения",
+      "mediaType": "observation",
+      "description": "Изображение собрано из последних снимков всей планеты через зелёный и оранжевый фильтры, с расстояния 4,4 млн миль (около 7 млн км). Видны Большое тёмное пятно с ярким светлым облаком-спутником, а у западного края — быстро движущееся яркое образование «Скутер» и малое тёмное пятно.",
+      "url": "https://images-assets.nasa.gov/image/PIA01492/PIA01492~large.jpg",
+      "source": "https://images.nasa.gov/details/PIA01492",
+      "credit": "NASA/JPL · Voyager 2",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Neptune",
+        "nasaId": "PIA01492",
+        "sourceTitle": "PIA01492",
+        "center": "JPL",
+        "created": "1998-10-30T00:00:00Z",
+        "caption": "This picture of Neptune was produced from the last whole planet images taken through the green and orange filters on NASA's Voyager 2 narrow angle camera. The images were taken at a range of 4.4 million miles from the planet, 4 days and 20 hours before closest approach. The picture shows the Great Dark Spot and its companion bright smudge; on the west limb the fast moving bright feature called Scooter and the little dark spot are visible. These clouds were seen to persist for as long as Voyager's cameras could resolve them. North of these, a bright cloud band similar to the south polar streak may be seen. http://photojournal.jpl.nasa.gov/catalog/PIA01492",
+        "recordSha256": "a0a55511b992d8cabdc69877e40ee29533b76efdd3267f7f47732c2dc091bcad"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 202450
+        }
+      }
+    },
+    {
+      "id": "neptune-great-dark-spot",
+      "planet": "neptune",
+      "title": "Большое тёмное пятно крупным планом",
+      "instrument": "NASA · Voyager 2 / узкоугольная камера",
+      "band": "Прозрачный и зелёный фильтры",
+      "date": "за 45 часов до наибольшего сближения",
+      "mediaType": "observation",
+      "description": "Последний вид Большого тёмного пятна анфас, полученный узкоугольной камерой «Вояджера» с расстояния 2,8 млн км; различимы детали размером около 50 км. Перистые белые облака лежат на границе тёмной и светло-голубой областей. Спиральный рисунок тёмной границы и белых облаков указывает на вихрь, вращающийся против часовой стрелки.",
+      "url": "https://images-assets.nasa.gov/image/PIA00052/PIA00052~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA00052",
+      "credit": "NASA/JPL",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Neptune",
+        "nasaId": "PIA00052",
+        "sourceTitle": "Neptune Great Dark Spot in High Resolution",
+        "center": "JPL",
+        "created": "1999-08-30T18:23:35Z",
+        "caption": "This photograph shows the last face on view of the Great Dark Spot that Voyager will make with the narrow angle camera. The image was shuttered 45 hours before closest approach at a distance of 2.8 million kilometers (1.7 million miles). The smallest structures that can be seen are of an order of 50 kilometers (31 miles). The image shows feathery white clouds that overlie the boundary of the dark and light blue regions. The pinwheel (spiral) structure of both the dark boundary and the white cirrus suggest a storm system rotating counterclockwise. Periodic small scale patterns in the white cloud, possibly waves, are short lived and do not persist from one Neptunian rotation to the next. This color composite was made from the clear and green filters of the narrow-angle camera. http://photojournal.jpl.nasa.gov/catalog/PIA00052",
+        "recordSha256": "1a964cde0f1caacf1b8660c6f19def20001aa39ba0142a579af245c373c80c1a"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 78708
+        }
+      }
+    },
+    {
+      "id": "neptune-true-color",
+      "planet": "neptune",
+      "title": "Облака Нептуна в естественных цветах",
+      "instrument": "NASA · Voyager 2 / широкоугольная камера",
+      "band": "Естественный цветовой баланс",
+      "date": "публикация 29 января 1996",
+      "mediaType": "observation",
+      "description": "Снимок широкоугольной камеры «Вояджера-2» с расстояния 590 000 км, обработанный до естественного цветового баланса; яркость белых облаков дополнительно приглушена. Цепочки облаков, вытянутые с востока на запад, и крупная структура к востоку от Большого тёмного пятна говорят о том, что в атмосфере есть волны.",
+      "url": "https://images-assets.nasa.gov/image/PIA00063/PIA00063~orig.jpg",
+      "source": "https://images.nasa.gov/details/PIA00063",
+      "credit": "NASA/JPL",
+      "rights": "Public domain · NASA",
+      "archive": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "archiveLabel": "NASA · правила использования",
+      "identification": {
+        "method": "NASA Image and Video Library record curated for the planet Neptune",
+        "nasaId": "PIA00063",
+        "sourceTitle": "Neptune - True Color of Clouds",
+        "center": "JPL",
+        "created": "1996-01-29T14:05:29Z",
+        "caption": "This image of Neptune was taken by Voyager 2's wide-angle camera when the spacecraft was 590,000 km (370,000 miles) from the planet. The image has been processed to obtain true color balance. Additional processing was used to suppress surface brightness of the white clouds. The processing allows both the clouds' structure in the dark regions near the pole and the bright clouds east of the Great Dark Spot to be reproduced in this color photograph. Small trails of similar clouds trending east to west and large scale structure east of the Great Dark Spot all suggest that waves are present in the atmosphere and play a large role in the type of clouds that are visible. The Voyager Mission is conducted by JPL for NASA's Office of Space Science and Applications.",
+        "recordSha256": "b721db578384f5453c51e866e2edb1ecd1ba1bcdb2641a6ef92dc58e9de04786",
+        "captionSource": "https://photojournal.jpl.nasa.gov/catalog/PIA00063"
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 62248
+        }
+      }
+    },
+    {
+      "id": "neptune-webb-nircam",
+      "planet": "neptune",
+      "title": "Кольца Нептуна: «Джеймс Уэбб»",
+      "instrument": "NASA/ESA/CSA · Webb / NIRCam",
+      "band": "Ближний ИК",
+      "date": "12 июля 2022",
+      "mediaType": "observation",
+      "description": "Снимок камеры NIRCam: кольца Нептуна видны чётко впервые более чем за три десятилетия. Яркие пятна в южном полушарии — высотные облака метанового льда. Тонкая светлая линия вдоль экватора может быть признаком глобальной циркуляции атмосферы, питающей ветры и бури Нептуна.",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Neptune_Close_Up_%28NIRCam%29.jpg/1280px-Neptune_Close_Up_%28NIRCam%29.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Neptune_Close_Up_(NIRCam).jpg",
+      "credit": "IMAGE: NASA, ESA, CSA, STScI IMAGE PROCESSING: Joseph DePasquale (STScI)",
+      "rights": "Public domain",
+      "licenseUrl": "",
+      "archive": "https://commons.wikimedia.org/wiki/File:Neptune_Close_Up_(NIRCam).jpg",
+      "archiveLabel": "Wikimedia Commons",
+      "identification": {
+        "method": "Wikimedia Commons file curated for the planet Neptune",
+        "commonsFile": "File:Neptune Close Up (NIRCam).jpg",
+        "sourceTitle": "Neptune Close Up (NIRCam)",
+        "caption": "Webb’s Near-Infrared Camera (NIRCam) image of Neptune, taken on July 12, 2022, brings the planet’s rings into full focus for the first time in more than three decades. The most prominent features of Neptune’s atmosphere in this image are a series of bright patches in the planet’s southern hemisphere that represent high-altitude methane-ice clouds. More subtly, a thin line of brightness circling the planet’s equator could be a visual signature of global atmospheric circulation that powers Neptune’s winds and storms. Additionally, for the first time, Webb has teased out a continuous band of high-latitude clouds surrounding a previously-known vortex at Neptune’s southern pole. NIRCam was built by a team at the University of Arizona and Lockheed Martin’s Advanced Technology Center.",
+        "credit": "https://webbtelescope.org/contents/media/images/2022/046/01GCVNBC11Z11KDTJ5CFGTMX72",
+        "date": "2022-09-12 21:05:48",
+        "width": 1680,
+        "height": 1120
+      },
+      "availability": {
+        "checked": "2026-11-28",
+        "asset": {
+          "status": 200,
+          "contentType": "image/jpeg",
+          "bytes": 66831
+        }
+      }
+    }
+  ]
+}

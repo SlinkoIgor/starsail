@@ -26,6 +26,7 @@ if catalog.exists():
  for path in root.glob('sky-imaging-*.json'):files[path.name]=path.read_text()
  for path in root.glob('wikipedia-media-*.json'):files[path.name]=path.read_text()
  for path in root.glob('object-stories-*.json'):files[path.name]=path.read_text()
+ for path in root.glob('planet-details-*.json'):files[path.name]=path.read_text()
  for path in root.glob('sky-videos-*.json'):files[path.name]=path.read_text()
  if (root/'arrival-stars-index.json').exists():files['arrival-stars-index.json']=(root/'arrival-stars-index.json').read_text()
  layer_pointer=root/'map-layers/current.json'

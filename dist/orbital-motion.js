@@ -196,13 +196,16 @@ const OrbitalMotion={
   if(segments)ctx.stroke();ctx.restore();return segments;
  },
  draw(){
-  const sun=Cosmology.catalogObject('sol',false);
+  const sun=Cosmology.catalogObject('sol',false),marks=globalThis.Planets;
+  if(marks)marks.hits.length=0;
   if(cam.span<.01&&ExtendedCatalog.matchesMap(sun)&&!state.destroyed.includes('sol')){
+   const centre=marks&&screen(this.projectPlanet(this.earth,sun.p3));
    for(const q of this.planets){
     const r=q.a*this.AU*width/cam.span;if(r<2)continue;
     const phase=this.phase(q);this.traceCurve(E=>this.planetPoint(q,E),{curvature:r,knots:[phase]});
     const v=this.vector(q,phase),p=screen(this.planetPoint(q,phase));
     if(p.x>=-3&&p.x<=width+3&&p.y>=-3&&p.y<=height+3)circle(p.x,p.y,2.5,'#454545',1);
+    marks?.mark(q,p,centre);
     if(q===this.earth&&this.onEarth(state))continue;
     MapLabels.point({key:'planet-'+q.name,name:q.name,detail:fmt(Math.hypot(...v)/this.AU,2)+' а.е. от Солнца',p,priority:65,opacity:1});
    }

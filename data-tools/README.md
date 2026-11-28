@@ -488,3 +488,37 @@ python3 data-tools/build-object-stories.py --check
 Регрессии: `node tests/verify-sky-guide.mjs`,
 `node tests/verify-sky-videos.mjs` и `node tests/verify-object-stories.mjs`.
 Правила отбора описаны в `docs/sky-guide.md`.
+
+## Карточки планет
+
+Сетевые шаги. На этой машине для `ssd.jpl.nasa.gov` нужен набор корневых
+сертификатов Homebrew: `SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem`.
+HTTP-кеш хранится во временном каталоге вне репозитория.
+
+```sh
+python3 data-tools/fetch-planets.py
+python3 data-tools/fetch-exoplanet-details.py
+```
+
+Офлайн-сборка и проверка воспроизводимости:
+
+```sh
+python3 data-tools/build-planets.py
+python3 data-tools/build-planets.py --check
+```
+
+- `fetch-planets.py` читает `planet-sources/solar-curation.json` и пишет
+  `planet-sources/solar-system.json`: таблицу физических параметров JPL,
+  справочные листы Horizons, число спутников, статьи русской Википедии
+  и проверенные записи галереи.
+- `fetch-exoplanet-details.py` пишет `planet-sources/nasa-pscomppars-extra.csv.gz`
+  с описанием запроса в `nasa-pscomppars-extra.json` и
+  `planet-sources/exoplanet-wikipedia.json`. Ключ `--skip-archive` обновляет
+  только статьи.
+- `build-planets.py` пишет `dist/planets-data.js` и 16 файлов
+  `dist/planet-details-N.json`.
+
+`build-standalone.py` включает части `planet-details-N.json` в однофайловый
+экспорт. После пересборки обновить хеши `?v=` в `dist/index.html`.
+Регрессия: `node tests/verify-planets.mjs`. Источники и правила описаны
+в `docs/exoplanets.md`.

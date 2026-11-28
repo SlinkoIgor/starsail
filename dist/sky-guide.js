@@ -206,6 +206,7 @@ const SkyGuide = {
   },
   media(o) {
     if (!o || o.synthetic) return [];
+    if (o.planetMedia) return o.planetMedia;
     if(o.supersededBy){const current=ExtendedCatalog.get(o.supersededBy);if(current)return this.media(current);}
     const identifiers=this.identityKeys(o);
     const curated=SKY_GUIDE_DATA.media.filter(p=>p.objects.some(id=>(o.catalogObjectIds||[o.id]).includes(id)) ||
@@ -275,7 +276,7 @@ const SkyGuide = {
     return '<figure class="stellar-photo stellar-epoch-diagram" data-photo="epoch-scheme"><div class="stellar-photo-field">'+svg+'</div><figcaption><strong>'+esc(title)+'</strong><span>Поясняющая схема'+(age?' · '+esc(age):'')+'</span><p>'+esc(o.note)+' Условные символы показывают физический смысл, а не наблюдённое расположение частиц или объектов.</p><a class="stellar-photo-source" href="https://lambda.gsfc.nasa.gov/education/graphic_history/univ_evol.html" target="_blank" rel="noopener">NASA · история Вселенной ↗</a></figcaption></figure>';
   },
   lead(o,photos) {
-    const id=(typeof ExpeditionTutorial==='undefined'?null:ExpeditionTutorial.galleryLead(o))||SKY_GUIDE_DATA.leads?.[o.id];
+    const id=o.planetLead||(typeof ExpeditionTutorial==='undefined'?null:ExpeditionTutorial.galleryLead(o))||SKY_GUIDE_DATA.leads?.[o.id];
     return id?photos.find(p=>p.id===id)||null:null;
   },
   preloadFrames:3,warmFrames:new Map(),warmVideo:null,
@@ -305,9 +306,9 @@ const SkyGuide = {
     },250);
   },
   gallery(o) {
-    const photos=this.photos(o), chartable=this.canChart(o), diagram=this.epochDiagram(o),missing=SkyPhotos.missing(o),imagingMissing=typeof SkyImaging==='undefined'?[]:SkyImaging.missing(o),wikiMissing=typeof Wikipedia==='undefined'?[]:Wikipedia.missing(o),
-      videoMissing=typeof SkyVideos==='undefined'?[]:SkyVideos.missing(o),
-      heading=o.cosmicEpoch||['structure','wall','void','ring','arc'].includes(o.kind)?'Снимки и визуализации':'Небо и снимки',
+    const own=!!o.planetMedia,photos=this.photos(o), chartable=this.canChart(o), diagram=this.epochDiagram(o),missing=own?[]:SkyPhotos.missing(o),imagingMissing=own||typeof SkyImaging==='undefined'?[]:SkyImaging.missing(o),wikiMissing=own||typeof Wikipedia==='undefined'?[]:Wikipedia.missing(o),
+      videoMissing=own||typeof SkyVideos==='undefined'?[]:SkyVideos.missing(o),
+      heading=o.galleryHeading||(o.cosmicEpoch||['structure','wall','void','ring','arc'].includes(o.kind)?'Снимки и визуализации':'Небо и снимки'),
       types={observation:'Наблюдение',map:'Карта по данным наблюдений',reconstruction:'Реконструкция по данным',diagram:'Иллюстрация / схема',illustration:'Изображение из статьи',composite:'Наблюдение и иллюстрация'};
     if(!photos.length&&!chartable&&!diagram&&!missing.length&&!imagingMissing.length&&!wikiMissing.length&&!videoMissing.length)return '';
     const esc=this.escape, chart=close=>
@@ -322,7 +323,7 @@ const SkyGuide = {
           '<img '+(p.id==='dss'?'id="stellarSkyImage" data-dss-src="':'data-photo-src="')+esc(p.url)+'"'+(p.clean?' data-photo-clean="'+esc(p.clean)+'"':'')+' alt="'+esc(p.title)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'+marks(p))+
         '<p class="stellar-photo-loading" role="status"'+(p.format==='video'?' hidden':'')+'>'+(p.format==='video'?'Загрузка видео…':'Загрузка снимка…')+'</p>'+
         '<p class="stellar-photo-error" hidden>'+(p.format==='video'?'Видео сейчас недоступно.':'Снимок сейчас недоступен.')+' Его можно открыть в архиве по ссылке ниже.</p></div>'+
-        '<figcaption><strong>'+esc(p.title)+'</strong><span>'+(p.format==='video'?'Видео · ':'')+(types[p.mediaType]?esc(types[p.mediaType])+' · ':'')+esc(p.instrument)+' · '+esc(p.band)+' · <span class="stellar-photo-date">'+esc(p.date)+'</span></span><p'+(p.id==='dss'?' class="stellar-dss-description"':'')+'>'+esc(p.description)+'</p>'+
+        '<figcaption><strong>'+esc(p.title)+'</strong><span>'+(p.format==='video'?'Видео · ':'')+(types[p.mediaType]?esc(types[p.mediaType])+' · ':'')+esc(p.instrument)+(p.band?' · '+esc(p.band):'')+' · <span class="stellar-photo-date">'+esc(p.date)+'</span></span><p'+(p.id==='dss'?' class="stellar-dss-description"':'')+'>'+esc(p.description)+'</p>'+
         '<a class="stellar-photo-source" href="'+esc(p.source)+'" target="_blank" rel="noopener">Источник и '+(p.format==='video'?'полное видео':'полное изображение')+' ↗</a><small>'+(p.format==='video'?'Видео: ':'Изображение: ')+(p.creditUrl?'<a href="'+esc(p.creditUrl)+'" target="_blank" rel="noopener">'+esc(p.credit)+'</a>':esc(p.credit))+'</small>'+
         (p.rights?'<small>Права: '+esc(p.rights)+' · <a href="'+esc(p.archive)+'" target="_blank" rel="noopener">'+esc(p.archiveLabel||'AstroPix')+' ↗</a></small>':'')+'</figcaption></figure>',
       failed=missing.some(p=>SkyPhotos.failed.has(p))||imagingMissing.some(p=>SkyImaging.failed.has(p))||wikiMissing.some(p=>Wikipedia.failed.has(p))||videoMissing.some(p=>SkyVideos.failed.has(p)),
@@ -448,7 +449,7 @@ const SkyGuide = {
       this.mount(o);
     };
     const retry=track.querySelector('[data-photo-retry]');if(retry)retry.onclick=()=>refresh(true);
-    if(typeof fetch==='function')refresh(false);
+    if(typeof fetch==='function'&&!o.planetMedia)refresh(false);
   },
 };
 globalThis.SkyGuide=SkyGuide;

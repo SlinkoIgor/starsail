@@ -380,7 +380,7 @@ function renderShipTelemetry() {
   UIContent.text($('timeRate'), paused
     ? 'Пауза'
     : '1 с = ' +
-      fmt(speed, speed < 1 ? 1 : 0) +
+      fmt(speed, speed < 0.1 ? 2 : speed < 1 ? 1 : 0) +
       (speed === 1 ? ' год' : speed < 1 ? ' года' : ' лет') +
       ' на борту');
 
