@@ -261,6 +261,7 @@ const ExpeditionTutorial = {
       if (state.flight) {
         if (step === 'crossing') fitRoute(object(state.flight.target), {wholeRoute:true});
       } else if (this.between('neighbour', 'burst')) this.showNeighbour();
+      else if (step === 'farewell' && Quests.focus()) return;
       else if (this.between('universe', 'farewell')) this.showUniverse();
       return;
     }
@@ -605,14 +606,19 @@ const ExpeditionTutorial = {
           return 'Парус раскрыт, но рассеянного света звезды для разгона мало. Включите «Коллектор»: он соберёт свет в луч.';
         return 'До Стрельца A* ' + ExpeditionTutorial.shown('targetDistance') + '. Только на тяге двигателя перелёт займёт ' +
           ExpeditionTutorial.shown('arrivalProper') + ' по бортовым часам.\n' +
-          'С фотонным парусом «Ковчег» долетит намного быстрее: ' +
-          (FlightSetup.mobile() ? 'подключите парус и коллектор.' : 'включите «Парус» и «Коллектор» в карточке цели.');
+          'С фотонным парусом «Ковчег» долетит намного быстрее. Солнечные паруса уже летали: японский IKAROS в 2010 году, ' +
+          'LightSail 2 в 2019-м. Парус «Ковчега» идеализированный: диаметр ' + fmt(SHIP.sailDiameterM, 0) +
+          ' м, масса меньше килограмма, он отражает весь свет и не нагревается.\n' +
+          (FlightSetup.mobile() ? 'Подключите парус и коллектор.' : 'Включите «Парус» и «Коллектор» в карточке цели.');
       },
     },
     collector: {
       title: 'Парус и коллектор', anchor: 'launchBtn',
       text: () => 'Коллектор — зеркало возле звезды. Оно собирает её свет в узкий луч и направляет на парус «Ковчега». ' +
         'У фотонов нет массы, но есть импульс: отражаясь от паруса, они толкают корабль.\n' +
+        'Разгонять парус собранным светом звезды пока никто не пробовал — это допущение игры. Ближе всего нереализованный проект ' +
+        'Роберта Форварда 1984 года: лазеры на солнечной энергии и линза диаметром 1000 км, которая фокусирует их луч ' +
+        'на парусе за световые годы от Солнца.\n' +
         'С лучом «Ковчег» разгонится до ' + $('quickSpeed').textContent + ' и пройдёт путь почти наравне со светом — за ' +
         ExpeditionTutorial.shown('arrivalEarth') + ' по часам наблюдателя. На борту из-за замедления времени пройдёт всего ' +
         ExpeditionTutorial.about($('arrivalProper').textContent) + '.\n' +
@@ -684,7 +690,8 @@ const ExpeditionTutorial = {
           star = ExpeditionTutorial.starName(state.current);
         return 'Некоторые звёзды в конце жизни взрываются как сверхновые. Такая вспышка светит как ' +
           fmt(Math.round(suns / 1e8) * 100, 0) + ' млн Солнц — примерно как небольшая галактика — и остаётся яркой от нескольких недель до нескольких месяцев.\n' +
-          'В игре «Ковчег» может вызвать вспышку у любой звезды, кроме Солнца. Вспышка длится ' + fmt(setup.burstDays, 0) + ' суток.\n' +
+          'Массивная звезда взрывается, когда в её ядре кончается топливо для термоядерного синтеза: ядро теряет опору и сжимается. ' +
+          'В игре «Ковчег» умеет останавливать синтез в ядре любой звезды — и она вспыхивает. Вспышка длится ' + fmt(setup.burstDays, 0) + ' суток.\n' +
           'Коллектор направит её свет на парус, и «Ковчег» разгонится до ' + $('quickSpeed').textContent + '. Перелёт займёт ' +
           ExpeditionTutorial.about($('arrivalProper').textContent) + ' по бортовым часам и ' + ExpeditionTutorial.shown('arrivalEarth') + ' по часам наблюдателя.\n' +
           (star ? 'От звезды ' + star + ' после вспышки останется только звёздный остаток: разогнаться от неё светом второй раз не получится.\n' : '') +
@@ -823,7 +830,7 @@ const ExpeditionTutorial = {
     let body = typeof lesson.text === 'function' ? lesson.text() : lesson.text;
     let action = 'Далее', alt = '', waiting = false, library = '', spotOn = null;
     let anchor = lesson.anchor && $(lesson.anchor).getBoundingClientRect();
-    let sides = ['above', 'below', 'right', 'left'], frame;
+    let sides = ['above', 'below', 'right', 'left'], frame, panel = false;
     const ready = step === 'hole' && this.cardReady();
     if (step === 'welcome') {
       action = 'Начать обучение';
@@ -869,13 +876,10 @@ const ExpeditionTutorial = {
       sides = ['below', 'left', 'right', 'above'];
       if (step === 'quests') action = 'Открыть квесты';
       if (step === 'quests' && Quests.isOpen) {
-        const quest = Quests.quest(Quests.view),
-          mark = $('questsBody').querySelector(quest && !Quests.locked(quest) ? '[data-quest-start]' : '[data-quest-open="' + Quests.starterId + '"]')?.getBoundingClientRect();
-        frame = $('quests').getBoundingClientRect();
-        anchor = mark?.height > 0 ? mark : frame;
+        panel = true;
         sides = ['right', 'below', 'above', 'left'];
         action = '';
-        alt = quest ? 'Свободный полёт' : '';
+        alt = Quests.quest(Quests.view) ? 'Свободный полёт' : '';
       }
     } else if (this.allows('propulsion')) {
       sides = ['left', 'above', 'below', 'right'];
@@ -915,20 +919,38 @@ const ExpeditionTutorial = {
     UIContent.text($('tutorialLibraryLabel'), library);
     UIPatch.set($('tutorialLibrary'), 'hidden', !library);
     UIPatch.style(card, 'visibility', waiting ? 'hidden' : '');
-    this.tracked = spotOn && !waiting ? {spot: spotOn, sides, x: NaN, y: NaN} : null;
+    this.tracked = panel ? {panel, sides, x: NaN, y: NaN} : spotOn && !waiting ? {spot: spotOn, sides, x: NaN, y: NaN} : null;
     if (this.tracked) this.follow();
     else if (anchor && !waiting) this.place(card, anchor, sides, frame);
+  },
+  questSpot() {
+    const quest = Quests.quest(Quests.view), body = $('questsBody'), frame = $('quests').getBoundingClientRect(),
+      mark = body.querySelector(quest && !Quests.locked(quest) ? '[data-quest-start]' : '[data-quest-open="' + Quests.starterId + '"]')?.getBoundingClientRect();
+    if (!(mark?.height > 0)) return {anchor: frame, frame, scroll: null, x: frame.top, y: 0};
+    const offset = body.scrollTop || 0, list = body.getBoundingClientRect();
+    return {
+      anchor: {left: mark.left, right: mark.right, top: mark.top + offset, bottom: mark.bottom + offset},
+      frame, scroll: {top: list.top, bottom: list.bottom, from: mark.top, to: mark.bottom}, x: mark.top + offset, y: offset,
+    };
   },
   follow() {
     const t = this.tracked;
     if (!t || !state.tutorialStep) return;
+    if (t.panel) {
+      const q = this.questSpot();
+      if (Math.abs(q.x - t.x) < .25 && Math.abs(q.y - t.y) < .25) return;
+      t.x = q.x;
+      t.y = q.y;
+      this.place($('tutorialCard'), q.anchor, t.sides, q.frame, q.scroll);
+      return;
+    }
     const p = screen(t.spot);
     if (Math.abs(p.x - t.x) < .25 && Math.abs(p.y - t.y) < .25) return;
     t.x = p.x;
     t.y = p.y;
     this.place($('tutorialCard'), this.mapAnchor(p).anchor, t.sides);
   },
-  place(card, anchor, sides, frame = anchor) {
+  place(card, anchor, sides, frame = anchor, scroll = null) {
     const box = card.getBoundingClientRect(), gap = 26, pad = width < 700 ? 10 : 24;
     const hud = document.querySelector('.telemetry')?.getBoundingClientRect();
     const floor = hud?.height > 0 && frame.bottom <= hud.top ? hud.top : height;
@@ -943,7 +965,8 @@ const ExpeditionTutorial = {
       const x = vertical ? cx - box.width / 2 : side === 'right' ? frame.right + gap : frame.left - gap - box.width;
       const y = !vertical ? cy - box.height / 2 : side === 'below' ? frame.bottom + gap : frame.top - gap - box.height;
       let left = clamp(x, pad, width - box.width - pad);
-      const top = clamp(y, pad, floor - box.height - pad);
+      const held = scroll && !vertical, ceiling = held ? Math.max(pad, scroll.top) : pad,
+        top = clamp(y, ceiling, Math.max(ceiling, (held ? Math.min(floor - pad, scroll.bottom) : floor - pad) - box.height));
       const blocked = () => rail?.width > 0 && left < rail.right + 12 && left + box.width > rail.left &&
         top < rail.bottom + 8 && top + box.height > rail.top;
       const aside = rail && rail.right + 12;
@@ -956,9 +979,12 @@ const ExpeditionTutorial = {
     if (card.dataset.side !== side) card.dataset.side = side;
     UIPatch.style(card, 'left', Math.round(left) + 'px');
     UIPatch.style(card, 'top', Math.round(top) + 'px');
-    const arrow = $('tutorialPointer');
+    const arrow = $('tutorialPointer'), held = scroll && !vertical,
+      low = held ? Math.max(scroll.top, scroll.from, top) + 12 : cy, high = held ? Math.min(scroll.bottom, scroll.to, top + box.height) - 12 : cy,
+      aim = held ? clamp((scroll.from + scroll.to) / 2, low, Math.max(low, high)) : cy;
+    UIPatch.set(arrow, 'hidden', low > high);
     UIPatch.style(arrow, 'left', vertical ? clamp(cx - left, 12, box.width - 12) + 'px' : '');
-    UIPatch.style(arrow, 'top', vertical ? '' : clamp(cy - top, 12, box.height - 12) + 'px');
+    UIPatch.style(arrow, 'top', vertical ? '' : clamp(aim - top, 12, box.height - 12) + 'px');
     UIPatch.style(arrow, 'width', side === 'left' ? Math.max(1, anchor.left - left - box.width - 8) + 'px'
       : side === 'right' && frame !== anchor ? Math.max(1, left - anchor.right - 8) + 'px' : '');
   },

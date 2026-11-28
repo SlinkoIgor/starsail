@@ -583,6 +583,7 @@ function showExpeditionReset(tutorial = false) {
     ExpeditionTutorial.setStep(tutorial ? 'welcome' : null);
     centerOnSun();
     renderUI();
+    resetScrolls();
     persist();
     $('infoDialog').close();
     if (tutorial) $('tutorialNext').focus();

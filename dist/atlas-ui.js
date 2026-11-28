@@ -224,6 +224,7 @@ function toggleMenu(page) {
   $('themeBtn').setAttribute('aria-expanded', 'false');
   showMenuPage(page);
   $('menu').hidden = false;
+  $('menu').scrollTop = 0;
 }
 function planRoutePoint(id,{deferPreview=false}={}) {
   const before=Route.nodes().length;
@@ -238,6 +239,7 @@ function openCatalog() {
   $('catalog').hidden = false;
   $('catalogBtn').setAttribute('aria-expanded', 'true');
   renderCatalog();
+  $('catalogList').scrollTop = 0;
   $('search').focus();
 }
 function closeCatalog() {
@@ -258,6 +260,11 @@ function showDialog(html, library = false) {
   $('dialogContent').innerHTML = html;
   delete $('infoDialog').dataset.objectId;
   $('infoDialog').showModal();
+  $('infoDialog').scrollTop = 0;
+}
+function resetScrolls() {
+  const panels = '#infoDialog,#menu,#catalogList,#mapFilterScroll,#questsBody,.card-scroll,.builder-grid,.map-controls,.map-rails,.flight-card';
+  for (const node of document.querySelectorAll(panels)) node.scrollTop = 0;
 }
 function stellarOrbitBounds(o) {
   if (!o || o.historicalStellarNavigation || !globalThis.OrbitalMotion) return null;
@@ -1257,8 +1264,10 @@ function showObject(id = state.selected) {
           : ''),
     ) + '</article>';
   GameAnalytics.cardOpened(o);
+  const dialog = $('infoDialog'), reading = dialog.open && dialog.dataset.objectId === o.id ? dialog.scrollTop : 0;
   showDialog(html);
-  $('infoDialog').dataset.objectId = o.id;
+  dialog.dataset.objectId = o.id;
+  dialog.scrollTop = reading;
   SkyGuide.mount(o);
   globalThis.ObjectStories?.mount(o);
   Quests.mountStory(o);

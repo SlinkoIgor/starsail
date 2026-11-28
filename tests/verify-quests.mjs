@@ -301,7 +301,14 @@ reset();Quests.start('neighbours');select('hyg-118441');launch();arrive();render
 assert.equal(Quests.pending,'hyg-118441','arrival at a companion opens the system story');
 console.log('PASS companions of double stars are accepted for their stage');
 
-reset();Quests.open();
+const framed=(points,note)=>{const view=cameraGoal||cam,keep=[cam,cameraGoal];cam={x:view.x,y:view.y,span:view.span};cameraGoal=null;const v=routeViewport(true);
+ for(const q of points){const at=screen(q);assert.ok(at.x>=v.left&&at.x<=v.right&&at.y>=v.top&&at.y<=v.bottom,note);}[cam,cameraGoal]=keep;return view.span;};
+reset();cam={x:4e9,y:-2e9,span:9e9};cameraGoal=null;
+assert.equal(Quests.start('neighbours'),true);
+assert.ok(framed([state.ship,object('proxima')],'starting a quest shows the ship and the next stage')<100,'the map comes down from the scale of the Universe to the first stage');
+cam={x:4e9,y:-2e9,span:9e9};cameraGoal=null;assert.equal(Quests.start('neighbours'),false);assert.equal(cameraGoal,null,'a quest that is already active leaves the map alone');
+reset();$('questsBody').scrollTop=240;Quests.open();
+assert.equal($('questsBody').scrollTop,0,'the quest list opens from its top');
 assert.equal(Quests.isOpen,true);assert.equal($('quests').hidden,false);
 assert.ok($('questsBody').innerHTML.includes('quest-card')&&$('questsBody').innerHTML.includes('НЕ НАЧАТ · 0 / 10'));
 click({questOpen:'neighbours'});let panel=$('questsBody').innerHTML;
@@ -309,7 +316,10 @@ assert.ok(panel.includes('Начать квест')&&!panel.includes('Отказ
 assert.equal(panel.split('<li class="quest-step').length-1,10,'all ten stages are listed');
 assert.ok(panel.includes(distanceText(Cosmology.physicalDistance(state.ship,object('wolf')))),'each stage shows its distance from the ship');
 assert.equal(panel.split('data-quest-fly=').length-1,10,'every unvisited stage can start a flight');
+$('questsBody').scrollTop=180;click({questBack:''});assert.equal($('questsBody').scrollTop,0,'changing the page of the panel returns to its top');click({questOpen:'neighbours'});
+cam={x:4e9,y:-2e9,span:9e9};cameraGoal=null;
 click({questFly:'wolf'});
+assert.ok(framed([state.ship,object('wolf'),FlightView.at(state.flight,0),FlightView.at(state.flight,1)],'a quest flight is shown whole')<100,'the map comes down to the flight from any scale');
 assert.deepEqual(state.quests.active,['neighbours'],'flying to a stage subscribes to its quest');
 assert.ok(state.flight&&[state.flight.target,state.flight.requestedTarget].includes('wolf'),'the chosen stage becomes the flight target');
 assert.equal(Quests.isOpen,false,'the list closes when the flight starts');

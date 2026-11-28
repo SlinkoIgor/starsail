@@ -260,7 +260,8 @@ assert.ok($('targetDistance').innerHTML.includes(' тыс. ')&&$('arrivalProper'
 assert.deepEqual(['64,8 тыс. лет','7 тыс. лет','26,7 тыс. св. лет','2,54 млн лет','5,93 года'].map(q=>ExpeditionTutorial.plain(q)),[fmt(64800,0)+' лет',fmt(7000,0)+' лет',fmt(26700,0)+' св. лет','2,54 млн лет','5,93 года']);
 assert.match(ExpeditionTutorial.plain('64,8 тыс. лет'),/^64\\s800 лет$/);
 assert.deepEqual(['33,04 года','20,5 года','1,2 года','33 года','101 год','64,8 тыс. лет'].map(q=>ExpeditionTutorial.about(q)),['≈ 33 года','≈ 21 год','≈ 1 год','33 года','101 год',fmt(64800,0)+' лет']);
-assert.ok(lesson().endsWith('<p>С фотонным парусом «Ковчег» долетит намного быстрее: включите «Парус» и «Коллектор» в карточке цели.</p>'));
+assert.ok(lesson().endsWith('<p>С фотонным парусом «Ковчег» долетит намного быстрее. Солнечные паруса уже летали: японский IKAROS в 2010 году, LightSail 2 в 2019-м. Парус «Ковчега» идеализированный: диаметр 100 м, масса меньше килограмма, он отражает весь свет и не нагревается.</p><p>Включите «Парус» и «Коллектор» в карточке цели.</p>'),'the sail lesson names flown sails and the idealised sail of the game');
+assert.equal(lesson().split('<p>').length,4);
 assert.equal(ExpeditionTutorial.marksDistance(),true,'the distance on the map shares the accent of the distance row');assert.equal($('tutorialNext').hidden,true);
 assert.equal($('launchBtn').disabled,true,'the launch button waits for the sail and the collector');
 {const flown=state.flight;$('launchBtn').onclick();assert.equal(state.flight,flown);assert.equal(state.tutorialStep,'sail');}
@@ -268,7 +269,7 @@ const engineOnly=FlightSetup.read();assert.ok(engineOnly.engine&&!engineOnly.sai
 const slowTrip=FlightEstimate.get().proper;assert.ok(slowTrip>50000);
 window.matchMedia=()=>({matches:true});renderUI();
 assert.ok(!FlightSetup.read().sail&&!FlightSetup.read().burst,'the mobile preset does not replace the guided setup');
-assert.equal($('tutorialNext').textContent,'Подключить парус и коллектор [Пробел]');
+assert.equal($('tutorialNext').textContent,'Подключить парус и коллектор [Пробел]');assert.ok(lesson().endsWith('и не нагревается.</p><p>Подключите парус и коллектор.</p>'));
 $('tutorialNext').onclick();assert.equal(state.tutorialStep,'collector');
 assert.ok(FlightSetup.read().sail&&FlightSetup.read().collector&&!FlightSetup.read().burst);
 delete window.matchMedia;
@@ -276,6 +277,7 @@ QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');assert.ok(!Fl
 QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');
 assert.equal(lesson(),'<p>Парус раскрыт, но рассеянного света звезды для разгона мало. Включите «Коллектор»: он соберёт свет в луч.</p>');
 QuickFlight.toggle('collector');assert.equal(state.tutorialStep,'collector');assert.equal($('launchBtn').disabled,false);assert.equal(ExpeditionTutorial.marksDistance(),false);
+assert.ok(lesson().includes('<p>Разгонять парус собранным светом звезды пока никто не пробовал — это допущение игры. Ближе всего нереализованный проект Роберта Форварда 1984 года: лазеры на солнечной энергии и линза диаметром 1000 км, которая фокусирует их луч на парусе за световые годы от Солнца.</p><p>С лучом «Ковчег» разгонится до '),'the collector lesson says that nobody has pushed a sail with gathered starlight and names the nearest proposal');
 assert.ok(lesson().includes(flat('пройдёт всего '+ExpeditionTutorial.about($('arrivalProper').textContent)+'.')));assert.match(lesson(),/пройдёт всего ≈ \\d+ (?:год|года|лет)\\./);assert.ok(lesson().includes(flat(' — за '+ExpeditionTutorial.shown('arrivalEarth')+' по часам наблюдателя'))&&!lesson().includes('тыс.'));
 assert.equal($('tutorialLibrary').hidden,false);assert.equal($('tutorialNext').hidden,true);assert.equal(space(),false);
 for(const id of ['quickSpeed','arrivalEarth','arrivalProper'])assert.ok($(id).textContent&&lesson().includes(flat(id==='quickSpeed'?$(id).textContent:id==='arrivalProper'?ExpeditionTutorial.about($(id).textContent):ExpeditionTutorial.shown(id))),id+' is quoted in the collector lesson');

@@ -118,6 +118,15 @@ state.selected='sgr';p=MissionPlanner.preview(wide);assert.ok(p.valid,p.reason);
 p=MissionPlanner.preview({...FlightSetup.read(),collector:false});assert.ok(p.valid,p.reason);near(p.peakBeta,.6,.001,'engine ceiling');
 assert.ok(pages.flight.includes('лоренц-фактор γ')&&pages.flight.includes('99,999985')&&pages.flight.includes('99,9999999974'),'γ is explained and paired with the speed');
 assert.ok(!/главное правило|приближения малых|до него меньше/.test(Object.values(pages).join('')),'reviewed wording stays fixed');
+{const real=[...pages.flight.matchAll(/<aside class="lib-game"><b>В реальности<\\/b>(.*?)<\\/aside>/g)].map(m=>m[1]),at=q=>pages.flight.indexOf(q);
+ assert.equal(real.length,3,'the sail, the collector and the supernova each have a note about the real world');
+ assert.ok(real[0].includes('IKAROS')&&real[0].includes('LightSail 2')&&real[0].includes('ACS3'),'flown solar sails');
+ assert.ok(real[1].includes('Одейо')&&real[1].includes('Форварда 1984 года')&&real[1].includes('пока никто не пробовал — в игре это допущение')&&real[1].includes('Breakthrough Starshot')&&real[1].split('<p>').length===4,'gathered sunlight on the Earth, unbuilt proposals and lasers');
+ assert.ok(real[2].includes('тяжелее примерно восьми Солнц')&&real[2].includes('белыми карликами'),'which stars explode');
+ assert.ok(at('IKAROS')<at('id="lib-flight-engine"')&&at('id="lib-flight-collector"')<at('Одейо')&&at('Одейо')<at('id="lib-flight-supernova"')&&at('id="lib-flight-supernova"')<at('восьми Солнц')&&at('восьми Солнц')<at('id="lib-flight-braking"'),'every note stands in its own section');
+ assert.ok(pages.flight.includes('Парус идеализирован: он идеально отражает свет — 100 % на всех длинах волн — и не нагревается. Настоящая плёнка нитрида кремния отражает около 30 %')&&pages.flight.includes('Материала со свойствами паруса «Ковчега» пока нет.'));
+ assert.ok(pages.flight.includes('«Ковчег» умеет останавливать синтез в ядре звезды. Принято, что после этого любая звезда, даже лёгкая, вспыхивает как сверхновая.')&&pages.flight.includes('Солнце взорвать нельзя.'));
+ assert.ok(pages.model.includes('собранным светом звезды парус ещё никто не разгонял')&&pages.model.includes('настоящий нитрид кремния так не умеет')&&pages.model.includes('корабль останавливает синтез в ядре'),'the list of idealisations names the same assumptions');}
 for(const page of Object.values(pages)){const text=page.replaceAll(' ',' ');let at=-1;while((at=text.indexOf('γ ≈ ',at+1))>=0){const rest=text.slice(at+4).replace(/^[0-9 ,]+/,'');assert.ok(rest[0]==='('||rest[0]===':'||text.slice(at-6,at)==='% c · ','γ without a speed: '+text.slice(at-40,at+40));}}
 fresh();state.current='alpha';state.ship=Space.point(object('alpha').p3);state.selected='sgr';
 p=MissionPlanner.preview({...FlightSetup.read(),burst:true});assert.ok(p.valid,p.reason);near(gamma(p),139000,.02,'supernova peak');near(p.proper,20,.03,'supernova to Sgr A*');

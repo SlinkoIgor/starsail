@@ -340,6 +340,7 @@ const MapFilters = {
     $('themePicker').hidden = true; $('themeBtn').setAttribute('aria-expanded','false');
     this.setTab(this.activeGroup);
     $('mapFilters').hidden = false; $('mapFilterBtn').setAttribute('aria-expanded','true');
+    $('mapFilterScroll').scrollTop = 0;
     this.syncScrollbar();
     $('filterTab-'+this.activeGroup).focus({preventScroll:true});
   },

@@ -63,7 +63,7 @@ $('tutorialNext').onclick();assert.equal(state.tutorialStep,'burst');delete wind
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'supernova');
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'burst');
 assert.equal($('tutorialTitle').textContent,'Взрыв сверхновой');assert.equal($('launchBtn').disabled,false);assert.equal($('tutorialNext').hidden,true);
-assert.ok(lesson().startsWith('<p>Некоторые звёзды в конце жизни взрываются как сверхновые. Такая вспышка светит как 300 млн Солнц — примерно как небольшая галактика — и остаётся яркой от нескольких недель до нескольких месяцев.</p><p>В игре «Ковчег» может вызвать вспышку у любой звезды, кроме Солнца. Вспышка длится 30 суток.</p><p>Коллектор направит её свет на парус, и «Ковчег» разгонится до '));
+assert.ok(lesson().startsWith('<p>Некоторые звёзды в конце жизни взрываются как сверхновые. Такая вспышка светит как 300 млн Солнц — примерно как небольшая галактика — и остаётся яркой от нескольких недель до нескольких месяцев.</p><p>Массивная звезда взрывается, когда в её ядре кончается топливо для термоядерного синтеза: ядро теряет опору и сжимается. В игре «Ковчег» умеет останавливать синтез в ядре любой звезды — и она вспыхивает. Вспышка длится 30 суток.</p><p>Коллектор направит её свет на парус, и «Ковчег» разгонится до '));
 assert.ok(lesson().includes('<p>От звезды S55 после вспышки останется только звёздный остаток: разогнаться от неё светом второй раз не получится.</p>')&&lesson().includes('<p>Нажмите «Лететь».'));
 for(const id of ['quickSpeed','arrivalEarth','arrivalProper'])assert.ok($(id).textContent&&lesson().includes(id==='quickSpeed'?$(id).textContent:id==='arrivalProper'?ExpeditionTutorial.about($(id).textContent):ExpeditionTutorial.shown(id)),id+' is quoted in the supernova lesson');
 assert.ok(/Перелёт займёт ≈ \\d+ (?:год|года|лет) по бортовым часам/.test(lesson()),'the on-board years of the crossing are rounded');
@@ -151,6 +151,19 @@ const atQuests=FlightHistory.snapshot();
  assert.equal($('tutorialTitle').textContent,'Выберите квест');assert.equal($('tutorialNext').hidden,true);
  assert.equal($('tutorialAlt').hidden,true,'the list only recommends: free flight waits for an opened quest');
  assert.equal(lesson(),flat(recommendation+'<p>Откройте квест в списке, чтобы посмотреть его цели.</p>'));
+ {const body=$('questsBody'),drawer=$('quests'),card=$('tutorialCard'),arrow=$('tutorialPointer'),kept=[body.querySelector,body.getBoundingClientRect,drawer.getBoundingClientRect,card.getBoundingClientRect];
+  const box=(left,top,right,bottom)=>({left,top,right,bottom,width:right-left,height:bottom-top});
+  body.querySelector=()=>({getBoundingClientRect:()=>box(16,190-body.scrollTop,200,340-body.scrollTop)});
+  body.getBoundingClientRect=()=>box(0,100,220,500);drawer.getBoundingClientRect=()=>box(0,0,220,520);card.getBoundingClientRect=()=>box(0,0,190,140);
+  body.scrollTop=0;renderUI();assert.equal(card.dataset.side,'right');assert.equal(card.style.top,'195px','the hint stands beside the recommended quest');
+  assert.equal(arrow.hidden,false);assert.equal(arrow.style.top,'70px');
+  const scroll=y=>{body.scrollTop=y;body.onscroll();return [card.style.top,arrow.hidden,arrow.style.top].join();};
+  assert.equal(scroll(40),'195px,false,30px','the pointer follows the quest in the same frame while the hint stays in place');
+  assert.equal(scroll(100),'195px,false,12px','the pointer keeps to the part of the quest beside the hint');
+  assert.equal(scroll(300).split(',').slice(0,2).join(),'195px,true','a quest scrolled out of the list leaves the hint where it was, without a pointer');
+  renderUI();assert.equal(card.style.top,'195px','a redraw does not move the hint under the top edge');assert.equal(arrow.hidden,true);
+  assert.equal(scroll(0),'195px,false,70px','scrolling back restores the pointer');
+  [body.querySelector,body.getBoundingClientRect,drawer.getBoundingClientRect,card.getBoundingClientRect]=kept;body.scrollTop=0;renderUI();}
  const cards=Quests.listHTML(Quests.visitedSet());
  assert.equal(cards.split('is-recommended').length,2);assert.ok(cards.includes(' is-recommended" data-quest-open="'+Quests.starterId+'"'),'the recommended quest is marked in the list');
  const free='<p>Квесты необязательны: чтобы выбирать цели на карте самостоятельно, нажмите «Свободный полёт».</p>';
@@ -182,8 +195,13 @@ const atQuests=FlightHistory.snapshot();
  ExpeditionTutorial.launched({target:'sirius'});assert.equal(state.tutorialStep,null,'an own flight ends the farewell');
  assert.deepEqual(state.quests.active,[other.id],'the starter quest is not added to the chosen one');Quests.close();}
 globalThis.sessionStorage=storage();state=restore(atQuests);ExpeditionTutorial.openSession(true);renderUI();
+cam={...UniverseMap.overview()};cameraGoal=null;
 assert.equal(Quests.start(Quests.starterId),true);assert.equal(state.tutorialStep,'farewell');
 assert.ok(lesson().startsWith('<p>Квест «Соседи Солнца» начат.'));
+{const shown=()=>{const view=cameraGoal,keep=cam;assert.ok(view&&view.span<UniverseMap.overview().span/1000,'the map leaves the scale of the Universe for the first flight of the quest');
+  cam={x:view.x,y:view.y,span:view.span};cameraGoal=null;const v=routeViewport(true),next=object(Quests.next(Quests.quest(Quests.starterId)).id);
+  for(const p of [screen(FlightView.ship()),screen(next)])assert.ok(p.x>=v.left&&p.x<=v.right&&p.y>=v.top&&p.y<=v.bottom,'the ship and the next quest target are both in view');cam=keep;};
+ shown();cam={...UniverseMap.overview()};cameraGoal=null;ExpeditionTutorial.showMap();shown();}
 globalThis.sessionStorage=storage();state=restore(FlightHistory.snapshot());ExpeditionTutorial.openSession(true);renderUI();assert.equal(state.tutorialStep,'farewell');
 $('tutorialNext').onclick();
 assert.equal(state.tutorialStep,null);assert.deepEqual(state.quests.active,['neighbours']);assert.equal(state.quests.starterPending,undefined);

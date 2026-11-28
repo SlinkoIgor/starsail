@@ -79,8 +79,8 @@ function routeViewport(avoidPanels = false) {
     // Panel positions change with the screen size and the card contents.
     // Leave room for the 18px waypoint rings around every visible panel.
     let spaces = [{ left: 20, top: 20, right: width - 20, bottom: viewportHeight - 20 }];
-    const panels = document.querySelectorAll('.flight-card,.map-heading>.eyebrow,.map-heading h1,.ship-location,.map-actions,.map-controls,.map-scale' +
-      (state.tutorialStep ? ',.telemetry' : ''));
+    const panels = document.querySelectorAll('.flight-card,.map-heading>.eyebrow,.map-heading h1,.ship-location,.map-actions,.map-controls,.map-scale,.catalog-drawer' +
+      (state.tutorialStep ? ',.telemetry' : '') + (state.tutorialStep === 'farewell' ? ',.tutorial-card' : ''));
     for (const panel of panels) {
       const r = panel.getBoundingClientRect();
       if (!r.width || !r.height) continue;
@@ -481,6 +481,7 @@ function select(id, fit = false, {deferPreview = false, routeAnchor = true} = {}
   }
   if(routeAnchor)Route.selection=o&&!Route.future().length?{id,state}:null;
   else if(!Route.future().length)Route.selection={id:state.selected,state};
+  if (state.selected !== id) $('flightCard').scrollTop = $('flightCard').querySelector('.card-scroll').scrollTop = 0;
   state.selected = id;
   if (ExpeditionTutorial.choose(o)) deferPreview = false;
   if(deferPreview)Route.deferFeedback({selectionOnly:true});

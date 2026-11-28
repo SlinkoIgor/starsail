@@ -1084,6 +1084,7 @@ dialog.library-dialog>.modal-close{position:sticky;top:calc(12px - var(--lib-pad
 .lib-game{margin:18px 0;padding:14px 18px;border:1px solid var(--line)}
 .lib-game>b{display:block;margin-bottom:6px;font:500 9px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
 .lib .lib-game p{margin:0;font-size:13px}
+.lib .lib-game p+p{margin-top:9px}
 .lib-fig{margin:22px 0 24px}
 .lib-fig svg{display:block;width:100%;height:auto;color:var(--ink);overflow:hidden}
 .lib-fig text{fill:currentColor;stroke:none;font:500 10px var(--mono);letter-spacing:.5px}

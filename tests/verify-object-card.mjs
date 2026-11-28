@@ -352,6 +352,29 @@ assert.equal(ObjectCard.about('Видимая величина V задаёт о
 assert.equal(ObjectCard.about('Выборка ограничена публикацией; она не является полным современным списком чёрных дыр.'),'');
 }
 `);
+run(`{
+const dialog=$('infoDialog');
+showObject('sirius');dialog.scrollTop=400;showObject('sirius');assert.equal(dialog.scrollTop,400,'redrawing the open card keeps the reading position');
+showObject('alpha');assert.equal(dialog.scrollTop,0,'another object opens from the top of its card');
+dialog.scrollTop=300;dialog.close();showObject('alpha');assert.equal(dialog.scrollTop,0,'a reopened card starts from the top');
+dialog.scrollTop=300;showJournal();assert.equal(dialog.scrollTop,0,'the journal opens from the top');
+dialog.scrollTop=300;Library.open('flight');assert.equal(dialog.scrollTop,0,'the library opens from the top');dialog.close();
+$('catalogList').scrollTop=500;openCatalog();assert.equal($('catalogList').scrollTop,0,'search opens from the top');closeCatalog();
+$('mapFilterScroll').scrollTop=500;MapFilters.open();assert.equal($('mapFilterScroll').scrollTop,0,'filters open from the top');MapFilters.close();
+$('menu').scrollTop=90;toggleMenu();assert.equal($('menu').scrollTop,0,'the menu opens from the top');closeMenu();
+const small=$('flightCard'),inner=small.querySelector('.card-scroll');
+select('alpha');small.scrollTop=80;inner.scrollTop=120;select('alpha');assert.deepEqual([small.scrollTop,inner.scrollTop],[80,120],'the same target keeps the small card where it was');
+select('sirius');assert.deepEqual([small.scrollTop,inner.scrollTop],[0,0],'a new target shows its small card from the top');
+const every=document.querySelectorAll,scrolled=[dialog,$('menu'),$('catalogList'),$('mapFilterScroll'),$('questsBody'),small,inner];
+document.querySelectorAll=selector=>selector.includes('#questsBody')?scrolled:every(selector);
+for(const tutorial of [false,true]){
+ for(const node of scrolled)node.scrollTop=150;
+ showExpeditionReset(tutorial);$('confirmReset').onclick();
+ assert.deepEqual(scrolled.map(node=>node.scrollTop),scrolled.map(()=>0),tutorial?'a new tutorial lifts every scrolled panel':'a new expedition lifts every scrolled panel');
+}
+document.querySelectorAll=every;ExpeditionTutorial.finish();
+}`);
+console.log('PASS scroll positions: cards, the journal, the library, search, filters, the menu and the small card open from the top, an open card keeps its place on redraw, and a new expedition or tutorial lifts every panel');
 console.log('PASS object card: six uniform key tiles for every record, honest missing values, fixed section order, type explanations, curated leads and deduplicated notes');
 console.log('PASS object card hints: explanations and notation behind info hints, readable distance methods and references, no map or flight remarks');
 console.log('PASS object types: stars are named from their spectral class and galaxies from their morphology on both cards, with the notation behind the class hint');

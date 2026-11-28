@@ -197,6 +197,19 @@ const Quests = {
     log('Квест начат: ' + quest.title + '.');
     ExpeditionTutorial.questChosen();
     persist();
+    this.focus(quest);
+    return true;
+  },
+  focus(quest = this.quest(this.activeIds.at(-1))) {
+    if (state.flight) {
+      fitRoute(object(state.flight.target), {wholeRoute: true});
+      return true;
+    }
+    const step = quest && this.next(quest), target = step && object(step.id);
+    if (!target?.navigable || target.atlasOnly || MapGeometry.unlocated(target)) return false;
+    const p = MapLayout.project(target);
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
+    fitCameraPoints([FlightView.ship(), p], routeViewport(true), SOLAR_CAMERA_SPAN);
     return true;
   },
   sync() {
@@ -303,6 +316,7 @@ const Quests = {
       return false;
     }
     this.close();
+    this.focus();
     return true;
   },
   retry(id) {
@@ -601,6 +615,7 @@ const Quests = {
     $('quests').hidden = false;
     $('questBtn').setAttribute('aria-expanded', 'true');
     this.renderPanel(true);
+    $('questsBody').scrollTop = 0;
     $('closeQuests').focus({preventScroll: true});
   },
   close() {
@@ -655,6 +670,7 @@ const Quests = {
     $('questBtn').onclick = () => (this.isOpen ? this.close() : this.open());
     $('closeQuests').onclick = () => this.close();
     $('questsBody').onclick = event => this.panelClick(event);
+    $('questsBody').onscroll = () => ExpeditionTutorial.follow();
     $('quests').onkeydown = event => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
