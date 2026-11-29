@@ -1615,4 +1615,3 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 .exoplanets dl>div{position:relative}.exoplanets dl .info-pop{display:block;left:0;right:0;width:auto;margin-top:4px}
 .flight-card:not([data-planet]) #planetFacts,.flight-card[data-planet] .card-content>:not(#planetFacts),.flight-card[data-planet] .card-plan-controls,.flight-card[data-planet] .card-actions>:not(.launch-actions),.flight-card[data-planet] .launch-actions>:not(#objectCardBtn),.flight-card[data-planet] #targetPlanets{display:none}
 .theme-picker i{flex:none}
-.theme-picker button[data-color-theme="dark-spectrum"]{grid-column:1/-1}

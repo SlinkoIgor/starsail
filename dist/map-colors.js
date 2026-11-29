@@ -38,6 +38,8 @@ const MapColors = {
   steps: 64,
   fadeSteps: 4,
   glyphStrength: 0.73,
+  lightGlyphStrength: 0.36,
+  lightPaperCutoff: 0.72,
   localRange: 4e6,
   lightSpeed: 299792.458,
   apexSpeed: 371,
@@ -80,16 +82,27 @@ const MapColors = {
     const h = String(color).slice(1), hex = h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h;
     return /^[0-9a-f]{6}$/i.test(hex) ? [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)) : null;
   },
+  onPaper(color) {
+    const c = this.channels(color);
+    if (!c) return color;
+    const lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+    if (lum <= this.lightPaperCutoff) return color;
+    return blendInk(color, COLOR_THEMES[theme].ink, clamp((lum - this.lightPaperCutoff) / (1 - this.lightPaperCutoff), 0, 1) * 0.88 + 0.12);
+  },
   shade(color, gray, weight = 1) {
-    const tone = this.channels(gray), target = this.channels(color);
+    const p = COLOR_THEMES[theme], light = p.objects === 'physical' && p.scheme === 'light',
+      display = light ? this.onPaper(color) : color;
+    const tone = this.channels(gray), target = this.channels(display);
     if (!tone || !target) return gray;
-    const p = COLOR_THEMES[theme], ink = this.channels(p.ink), paper = this.channels(p.bg),
+    const ink = this.channels(p.ink), paper = this.channels(p.bg),
       neutral = this.channels(paint(gray)) || target,
+      glyph = light ? this.lightGlyphStrength : this.glyphStrength,
       strength = clamp(1 - (0.2126 * tone[0] + 0.7152 * tone[1] + 0.0722 * tone[2]) / 248, 0, 1),
-      emphasis = clamp((strength - this.glyphStrength) / (1 - this.glyphStrength), 0, 1) * 0.4,
-      presence = Math.min(1, strength / this.glyphStrength) ** 0.6;
+      emphasis = clamp((strength - glyph) / (1 - glyph), 0, 1) * (light ? 0.52 : 0.4),
+      presence = Math.min(1, strength / glyph) ** (light ? 0.5 : 0.6);
     return 'rgb(' + target.map((v, i) => {
-      const tinted = strength >= this.glyphStrength ? v + (ink[i] - v) * emphasis : paper[i] + (v - paper[i]) * presence;
+      const anchor = light ? ink : paper, minPresence = light ? 0.48 : 0,
+        tinted = strength >= glyph ? v + (ink[i] - v) * emphasis : anchor[i] + (v - anchor[i]) * Math.max(presence, minPresence);
       return Math.round(neutral[i] + (tinted - neutral[i]) * weight);
     }).join(',') + ')';
   },

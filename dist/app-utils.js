@@ -273,10 +273,12 @@ const massText = (tonnes) => {
       : fmt(kg * 1e6, 3) + ' мг';
 };
 const COLOR_THEMES = {
-  dark: {name:'Чёрная', bg:'#000000', ink:'#ededed', accent:'#ededed'},
-  light: {name:'Белая', bg:'#f8f8f8', ink:'#252620', accent:'#252620', scheme:'light'},
   'dark-spectrum': {name:'Чёрный спектр', bg:'#000000', ink:'#ededed', accent:'#ededed', base:'dark', objects:'physical',
     swatch:['#98b4ff','#ffe066','#ff4530'], note:'Чёрная тема: звёзды по температуре, скопления по возрасту, галактики по цвету и смещению спектра от Солнца'},
+  'light-spectrum': {name:'Белый спектр', bg:'#f8f8f8', ink:'#252620', accent:'#252620', base:'light', scheme:'light', objects:'physical',
+    swatch:['#3d6ad6','#b8860b','#c41e12'], note:'Белая тема: те же физические цвета объектов, что в чёрном спектре'},
+  dark: {name:'Чёрная', bg:'#000000', ink:'#ededed', accent:'#ededed'},
+  light: {name:'Белая', bg:'#f8f8f8', ink:'#252620', accent:'#252620', scheme:'light'},
   amber: {name:'Янтарь', bg:'#161006', ink:'#f8ddb0', accent:'#ffb84d'},
   parchment: {name:'Пергамент', bg:'#f4eee4', ink:'#381d00', accent:'#813e00', scheme:'light'},
   blueprint: {name:'Blueprint', bg:'#081e39', ink:'#d2eaff', accent:'#76c9ff'},
@@ -286,7 +288,8 @@ const COLOR_THEMES = {
   nord: {name:'Nord', bg:'#2e3440', ink:'#eceff4', accent:'#88c0d0'},
   solarized: {name:'Solarized', bg:'#002b36', ink:'#eee8d5', accent:'#2aa198'},
 };
-let theme = document.documentElement.dataset.palette || document.documentElement.dataset.theme || 'dark';
+const THEME_ORDER = ['dark-spectrum','light-spectrum','dark','light','amber','parchment','blueprint','radar','monokai','dracula','nord','solarized'];
+let theme = document.documentElement.dataset.palette || document.documentElement.dataset.theme || 'dark-spectrum';
 const themeBase = () => COLOR_THEMES[theme]?.base || theme;
 function themeSwatch(q) {
   const dots = (q.swatch || []).map((color, i) =>
@@ -308,7 +311,7 @@ function themeInk(color) {
 }
 function applyTheme(value) {
   const previous = theme;
-  theme = COLOR_THEMES[value] ? value : 'dark';
+  theme = COLOR_THEMES[value] ? value : 'dark-spectrum';
   const p = COLOR_THEMES[theme], base = themeBase(), root = document.documentElement;
   root.dataset.theme = base;
   root.dataset.palette = theme;
@@ -330,7 +333,10 @@ function applyTheme(value) {
   }
   $('themeBtn').setAttribute('aria-label', 'Выбрать тему · сейчас: '+p.name);
   $('themeBtn').title = 'Выбрать тему · сейчас: '+p.name;
-  $('themePicker').innerHTML = Object.entries(COLOR_THEMES).map(([id,q]) => '<button data-color-theme="'+id+'" aria-pressed="'+(theme===id)+'"'+(q.note ? ' title="'+q.note+'"' : '')+'>'+themeSwatch(q)+'<span>'+q.name+'</span></button>').join('');
+  $('themePicker').innerHTML = THEME_ORDER.filter(id => COLOR_THEMES[id]).map(id => {
+    const q = COLOR_THEMES[id];
+    return '<button data-color-theme="'+id+'" aria-pressed="'+(theme===id)+'"'+(q.note ? ' title="'+q.note+'"' : '')+'>'+themeSwatch(q)+'<span>'+q.name+'</span></button>';
+  }).join('');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = p.bg;
   try { localStorage.setItem('parus-theme', theme); } catch {}

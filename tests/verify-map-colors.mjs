@@ -20,8 +20,9 @@ assert.match(html,/root\.dataset\.theme=p\[3\]\|\|selected;\s*root\.dataset\.pal
 assert.match(html,/<script src="map-colors\.js\?v=[0-9a-f]{12}" data-app><\/script>/,'colour rules ship with the app bundle');
 run(`{
 state=initial();state.expansion=true;Cosmology.sync(state);
-const id='dark-spectrum',q=COLOR_THEMES[id],neutral=Object.keys(COLOR_THEMES).filter(key=>!COLOR_THEMES[key].objects);
-assert.deepEqual(Object.keys(COLOR_THEMES).filter(key=>COLOR_THEMES[key].objects),[id],'one theme colours objects');
+const id='dark-spectrum',light='light-spectrum',q=COLOR_THEMES[id],w=COLOR_THEMES[light],neutral=Object.keys(COLOR_THEMES).filter(key=>!COLOR_THEMES[key].objects);
+assert.deepEqual(Object.keys(COLOR_THEMES).filter(key=>COLOR_THEMES[key].objects),[id,light],'spectrum themes colour objects');
+assert.deepEqual(THEME_ORDER.slice(0,2),[id,light],'spectrum themes lead the picker');
 assert.deepEqual(Object.keys(bootPalettes).sort(),Object.keys(COLOR_THEMES).sort(),'every theme can be restored before the first paint');
 for(const [key,p] of Object.entries(COLOR_THEMES)){
  const boot=bootPalettes[key];assert.equal(boot[0],p.bg,key);assert.equal(boot[1],p.ink,key);assert.equal(boot[2]||'dark',p.scheme||'dark',key);assert.equal(boot[3]||key,p.base||key,key);
@@ -30,7 +31,12 @@ assert.equal(q.base,'dark');assert.equal(q.objects,'physical');assert.equal(q.bg
 applyTheme(id);assert.equal(theme,id);assert.equal(themeBase(),'dark');assert.equal(document.documentElement.dataset.theme,'dark');assert.equal(document.documentElement.dataset.palette,id);
 for(const gray of ['#252525','#424242','#777777','#878787','#d2d2d2','#f6f6f6'])assert.equal(paint(gray),(applyTheme('dark'),paint(gray)),'interface greys match the black theme');
 applyTheme(id);assert.equal(paint('rgb(1,2,3)'),'rgb(1,2,3)','final object inks pass through unchanged');
-for(const gone of ['dark-color','light-color','light-spectrum']){applyTheme(gone);assert.equal(theme,'dark','a removed theme falls back to black');}
+assert.equal(w.base,'light');assert.equal(w.objects,'physical');assert.equal(w.bg,COLOR_THEMES.light.bg);assert.equal(w.ink,COLOR_THEMES.light.ink,'the interface keeps the white palette');
+applyTheme(light);assert.equal(theme,light);assert.equal(themeBase(),'light');assert.equal(document.documentElement.dataset.theme,'light');assert.equal(document.documentElement.dataset.palette,light);
+for(const gray of ['#252525','#424242','#777777','#878787','#d2d2d2','#f6f6f6'])assert.equal(paint(gray),(applyTheme('light'),paint(gray)),'white-spectrum interface greys match the white theme');
+applyTheme(light);assert.equal(MapColors.mode(),'physical','both spectrum themes paint objects');
+for(const gone of ['dark-color','light-color']){applyTheme(gone);assert.equal(theme,'dark-spectrum','a removed theme falls back to the default spectrum');}
+applyTheme(id);
 const pick=key=>OBJECTS.find(o=>MapDetails.group(o)===key&&o.p3),classes=['star','stellar-cluster','nebula','blackhole','galaxy-cluster','galaxy','pulsar','quasar','structure','void'],
  rgb=value=>{const m=/^rgb\\((\\d+),(\\d+),(\\d+)\\)$/.exec(value);assert.ok(m,value);return m.slice(1).map(Number);},
  apart=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -58,6 +64,13 @@ assert.ok(Math.abs(reference(1)/1.108e10-1)<.01,'Planck 2018 comoving distance t
 for(let i=1;i<limits.length;i++)assert.ok(limits[i]>limits[i-1]);
 applyTheme(id);assert.equal(MapColors.mode(),'physical');
 const far=(d,name)=>({id:name,kind:'galaxy',name,p3:[d,0,0]}),at=(z,name)=>far(reference(z),name),home=state.ship.p3.slice(),current=state.current;
+applyTheme(light);
+const paperBg=MapColors.channels(COLOR_THEMES.light.bg), apartPaper=c=>apart(rgb(c),paperBg);
+assert.ok(apartPaper(MapColors.ink(sol,'#969696'))>=42,'the Sun stays visible on light star glyphs');
+assert.ok(apartPaper(MapColors.ink(sirius,'#858585'))>=42,'hot stars stay visible on the white field');
+assert.ok(apartPaper(MapColors.ink(andromeda,'#777777'))>=38,'blueshift stays visible on faint galaxies');
+assert.ok(apartPaper(MapColors.ink(at(.05,'colour-faint'),'#b6b6b6'))>=36,'redshift stays visible on bright glyphs');
+applyTheme(id);
 for(const z of [.0005,.002,.01,.05,.2,1,5])assert.ok(Math.abs(MapColors.shift(at(z,'colour-z-'+z))/z-1)<.003,'the distance to z = '+z+' gives that redshift back');
 assert.equal(MapColors.shift(far(reference(40),'colour-beyond')),range[1],'the scale saturates at its last redshift');
 assert.equal(MapColors.facts(at(.05,'colour-modelled')).observed,false,'a redshift from the distance is not reported as measured');
