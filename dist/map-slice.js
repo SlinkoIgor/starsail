@@ -1,14 +1,16 @@
 'use strict';
 const MapSlice={
  mode:'full',
- setMode(mode){
+ setMode(mode,remember=true){
   this.mode=mode==='radial'?'radial':'full';
   Cosmology.cache.clear();
   globalThis.MapLayers?.admitted?.clear();
   ExtendedCatalog.cancelViewLoads([]);
   ExtendedCatalog.transitions.clear();ExtendedCatalog.visible=[];ExtendedCatalog.visibleMap.clear();
   MapLayers.setGeometry(this.mode==='radial'?globalThis.MapRadial?.layers:null);
-  try{localStorage.setItem('parus-map-mode',this.mode);}catch{}
+  if(remember){
+   try{localStorage.setItem('parus-map-mode',this.mode);}catch{}
+  }
   hover=null;hitObjects=[];RegionMap.hits=[];RegionMap.renderCache=null;
   ExtendedCatalog.lastUpdate=-Infinity;ExtendedCatalog.cutKey=null;
   MapLayers.lastUpdate=-Infinity;
@@ -26,14 +28,13 @@ const MapSlice={
   status.title=radial&&MapRadial.error||'';
  },
  setup(){
-  let mode='full';try{mode=localStorage.getItem('parus-map-mode');}catch{}
+  let saved;try{saved=localStorage.getItem('parus-map-mode');}catch{}
   document.querySelectorAll('[data-map-mode]').forEach(input=>{
    input.onchange=()=>{if(input.checked)this.setMode(input.dataset.mapMode);};
    // A selected radio can retry a failed radial download without changing modes.
    input.onclick=()=>{if(input.checked&&input.dataset.mapMode==='radial'&&this.mode==='radial'&&MapRadial.error)this.setMode('radial');};
   });
-  // Retire the saved slice choice; the public switch offers full/radial.
-  this.setMode(mode==='radial'?'radial':'full');
+  this.setMode(saved==='full'?'full':'radial',false);
  }
 };
 globalThis.MapSlice=MapSlice;

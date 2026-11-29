@@ -22,7 +22,7 @@ const context=vm.createContext({
     .replace(',Date,setTimeout', ',Date:Clock,setTimeout')
     .replace('querySelectorAll:()=>[],addEventListener(){}', 'querySelectorAll:()=>[],addEventListener(name,fn){listen(documentEvents,name,fn);}')
     .replace('window:{devicePixelRatio:1,addEventListener(){}', 'window:{devicePixelRatio:1,addEventListener(name,fn){listen(windowEvents,name,fn);}')
-    .replace('localStorage:{getItem(){return null},setItem(){}}', `localStorage:{
+    .replace("localStorage:{getItem(key){return key==='parus-map-mode'?savedMapMode:null},setItem(){}}", `localStorage:{
       getItem(key){if(${brokenStorage})throw Error('Storage disabled');return store.get(key)||null;},
       setItem(key,value){if(${brokenStorage})throw Error('Storage full');store.set(key,String(value));}
     }`);

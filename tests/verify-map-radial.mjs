@@ -6,7 +6,32 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),pointer=read('dist/map-radia
 const manifest=read(root+'/manifest.json'),layers=read(root+'/layers.json'),full=read(catalogPath('manifest.json'));
 const positions=JSON.parse(zlib.gunzipSync(fs.readFileSync(root+'/placements.json.gz')));
 context.radialManifest=manifest;context.radialLayers=layers;context.auditPlacements=positions;
-run(`MapRadial.manifest=radialManifest;MapRadial.layers=radialLayers;MapSlice.setMode('radial');`);
+run(`{
+ MapRadial.manifest=radialManifest;MapRadial.layers=radialLayers;
+ const key='parus-map-mode',values=new Map(),storage=globalThis.localStorage,query=document.querySelectorAll,originalWidth=width;
+ const [full,radial]=['full','radial'].map(mode=>({dataset:{mapMode:mode},checked:false}));
+ globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ document.querySelectorAll=selector=>selector==='[data-map-mode]'?[full,radial]:query(selector);
+ try{
+  for(const viewport of [390,1440]){
+   width=viewport;MapSlice.setup();
+   assert.equal(MapSlice.mode,'radial');assert.ok(radial.checked&&!full.checked);
+   assert.equal(MapLayers.boot,radialLayers);assert.equal(values.has(key),false,'startup does not store the default');
+  }
+  full.checked=true;full.onchange();
+  assert.equal(values.get(key),'full');
+  MapSlice.setup();assert.equal(MapSlice.mode,'full');assert.ok(full.checked&&!radial.checked);
+  radial.checked=true;radial.onchange();
+  assert.equal(values.get(key),'radial');
+  MapSlice.setup();assert.equal(MapSlice.mode,'radial');
+  values.set(key,'slice');MapSlice.setup();assert.equal(MapSlice.mode,'radial','obsolete choices use the new default');
+  localStorage.getItem=()=>{throw Error('storage unavailable');};
+  MapSlice.setup();assert.equal(MapSlice.mode,'radial');
+ }finally{
+  globalThis.localStorage=storage;document.querySelectorAll=query;width=originalWidth;
+ }
+ console.log('PASS radial startup at phone and desktop widths, saved choices, obsolete values and unavailable storage');
+}`);
 const digest=r=>crypto.createHash('sha256').update(JSON.stringify(r)).digest('hex'),originals=new Map(),categories=new Map();
 const source=(await Promise.all(full.nodes.filter(n=>!n.children.length).map(n=>fs.promises.readFile(catalogPath(n.file),'utf8').then(JSON.parse)))).flat();
 for(const r of source){originals.set(r[0],digest(r));const c=r[11].cosmicSubtype||r[11].catalogClass||r[2];categories.set(r[0],c==='cluster'?'stellar-cluster':c);}

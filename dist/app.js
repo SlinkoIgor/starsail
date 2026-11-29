@@ -671,6 +671,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', persist);
 resize();
+globalThis.MapSlice?.setup();
 if (state.flight) fitRoute(object(state.flight.target));
 else if (state.current && state.current !== 'sol')
   goCamera(
@@ -679,7 +680,6 @@ else if (state.current && state.current !== 'sol')
     Math.max(object(state.current).d * 2, 24),
     true,
   );
-globalThis.MapSlice?.setup();
 MapFilters.setup();
 Quests.setup();
 FlightBuilder.setup();
