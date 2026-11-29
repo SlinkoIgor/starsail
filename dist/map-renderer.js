@@ -133,7 +133,7 @@ const GalaxyStructure = {
     if(MapGeometry.model(o).radius*scale<12)return;
     const pad=2,viewport=[(-pad-center.x)/scale,(-pad-center.y)/scale,(width+pad-center.x)/scale,(height+pad-center.y)/scale];
     const paths=this.projected(o,{tolerance:.2/scale,viewport}).map(path=>({...path,points:path.points.map(p=>({x:center.x+p.x*scale,y:center.y+p.y*scale}))}));
-    ctx.save();ctx.setLineDash([]);ctx.strokeStyle=paint(selected?'#969696':'#b6b6b6');ctx.lineWidth=.85;
+    ctx.save();ctx.setLineDash([]);ctx.strokeStyle=paint(MapColors.ink(o,selected?'#969696':'#b6b6b6'));ctx.lineWidth=.85;
     RegionMap.strokePaths(ctx,RegionMap.clipPaths(paths,2,false).runs);ctx.restore();
   },
 };
@@ -145,7 +145,7 @@ function drawGalaxyBackground() {
     const points=geometry.points.map(p=>({x:center.x+p.x*scale,y:center.y+p.y*scale}));
     const box=MapLandmarks.box(points);if(box.w<2&&box.h<2||box.x+box.w<0||box.x>width||box.y+box.h<0||box.y>height)continue;
     const selected=g.id===state.selected||(g.id==='milkyway'&&state.selected==='sgr'),opacity=MapDetails.opacity(body,cam.span);
-    ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=paint(selected?'#555555':'#777777');ctx.lineWidth=1.1;ctx.setLineDash([3,5]);ctx.beginPath();
+    ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=paint(MapColors.ink(body,selected?'#555555':'#777777'));ctx.lineWidth=1.1;ctx.setLineDash([3,5]);ctx.beginPath();
     const paths=geometry.paths.map(path=>({...path,points:path.points.map(p=>({x:center.x+p.x*scale,y:center.y+p.y*scale}))}));
     RegionMap.strokePaths(ctx,RegionMap.clipPaths(paths,2).runs);
     GalaxyStructure.draw(body,center,scale,selected);ctx.restore();
@@ -334,7 +334,7 @@ function drawHorizonBoundary() {
 }
 function drawSymbol(o, p, selected = false) {
   const destroyed = state.destroyed.includes(o.id) && o.kind === 'star';
-  const ink = ExpeditionTutorial.target(o) ? 'tutorial' : selected || o.notableLandmark ? '#171717' : '#424242';
+  const ink = ExpeditionTutorial.target(o) ? 'tutorial' : MapColors.ink(o, selected || o.notableLandmark ? '#171717' : '#424242');
   if (!selected) {
     if (globalThis.MapVisibility?.active && MapDetails.level(o) >= 3) {
       circle(p.x, p.y, globalThis.MapFilters?.promotes(o) ? 3.5 : 1.2, ink, 0.7);
@@ -566,7 +566,7 @@ function drawObjects() {
   for (const source of [globalThis.Exoplanets?.visibleHosts() || [], OBJECTS,
     ExtendedCatalog.pinned.values(), globalThis.MapFilters?.objects.values() || []])
     for (const o of source) candidates.set(o.id, o);
-  for (const source of [ExtendedCatalog.visible, MapLayers.visible])
+  for (const source of [ExtendedCatalog.visible, MapLayers.pointCandidates?.() || MapLayers.visible])
     for (const o of source) {
       const q = pointView(o);
       if (q && (!q.bg || q.sparse)) {
@@ -653,7 +653,7 @@ function drawObjects() {
           ctx.save();
           ctx.globalAlpha = opacity;
           if (bg && !MapSymbols.handles(o)) {
-            ctx.fillStyle = paint(o.kind === 'star' ? '#858585' : '#555555');
+            ctx.fillStyle = paint(MapColors.ink(o, o.kind === 'star' ? '#858585' : '#555555'));
             ctx.beginPath();
             ctx.arc(p.x, p.y, o.kind === 'star' ? 1.6 : 1.85, 0, Math.PI * 2);
             ctx.fill();
@@ -680,7 +680,7 @@ function drawObjects() {
       ctx.save();
       ctx.globalAlpha = ExtendedCatalog.opacity(o) * RegionMap.pointOpacity(o);
       if (MapSymbols.handles(o)) drawSymbol(o, p, o.id === state.selected);
-      else circle(p.x, p.y, 2.2, '#777777', 0.8);
+      else circle(p.x, p.y, 2.2, MapColors.ink(o, '#777777'), 0.8);
       ctx.restore();
       hitObjects.push({ o, p, r: 5, background: false });
       queueLabel(o, p, ExtendedCatalog.opacity(o) * RegionMap.pointOpacity(o));
@@ -692,7 +692,7 @@ function drawObjects() {
     ctx.save();
     ctx.globalAlpha = opacity;
     if (bg && !MapSymbols.handles(o)) {
-      circle(p.x, p.y, 3, '#969696', 1);
+      circle(p.x, p.y, 3, MapColors.ink(o, '#969696'), 1);
       if (selected) circle(p.x, p.y, 7, '#646464', 0.8, [2, 3]);
     } else drawSymbol(o, p, selected);
     ctx.restore();

@@ -11,6 +11,7 @@ let width = 0,
 let followShip = false;
 let zenMode = false;
 let hudHeight = 0;
+let rulerWidth = '';
 let pointer = { down: false, x: 0, y: 0, startX: 0, startY: 0, moved: false, id: null };
 function setZenMode(enabled) {
   enabled = !!enabled;
@@ -80,7 +81,8 @@ function routeViewport(avoidPanels = false) {
     // Leave room for the 18px waypoint rings around every visible panel.
     let spaces = [{ left: 20, top: 20, right: width - 20, bottom: viewportHeight - 20 }];
     const panels = document.querySelectorAll('.flight-card,.map-heading>.eyebrow,.map-heading h1,.ship-location,.map-actions,.map-controls,.map-scale,.catalog-drawer' +
-      (state.tutorialStep || FlightSetup.mobile() ? ',.telemetry' : '') + (state.tutorialStep === 'farewell' ? ',.tutorial-card' : ''));
+      (state.tutorialStep || FlightSetup.mobile() ? ',.telemetry' : '') +
+      (state.tutorialStep === 'farewell' || (state.tutorialStep && FlightSetup.mobile()) ? ',.tutorial-card' : ''));
     for (const panel of panels) {
       const r = panel.getBoundingClientRect();
       if (!r.width || !r.height) continue;
@@ -98,8 +100,8 @@ function routeViewport(avoidPanels = false) {
   }
   // Keep the route clear of the HUD, target card, heading and map buttons.
   const mobile = width < 700 || FlightSetup.mobile(),
-    strip = mobile && document.querySelector('.telemetry')?.getBoundingClientRect(),
-    cardTop = strip?.height > 0 ? Math.min(card.top, strip.top) : card.top;
+    sheet = mobile && $('tutorialCard').getBoundingClientRect(),
+    cardTop = sheet?.height > 0 ? card.height > 0 ? Math.min(card.top, sheet.top) : sheet.top : card.top;
   const right =
     !mobile
       ? Math.min(width - pad, card.left > width * 0.45 ? card.left - pad : width - 350)
@@ -389,8 +391,13 @@ function updateZoomControl() {
   UIPatch.attr($('zoomSlider'), 'aria-valuetext', 'Ширина карты: ' + scaleDistanceText(span));
 
   const measure = gridMetrics();
-  UIContent.text($('zoomDivision'), scaleDistanceText(measure.unit));
+  const division = scaleDistanceText(measure.unit), ruler = Math.ceil(Math.max(measure.majorPixels, division.length * 6.1 + 4)) + 'px';
+  UIContent.text($('zoomDivision'), division);
   UIPatch.style($('mapScaleLine'), 'width', measure.majorPixels + 'px');
+  if (ruler !== rulerWidth) {
+    rulerWidth = ruler;
+    $('flightReadout').style.setProperty?.('--ruler-width', ruler);
+  }
   UIPatch.attr($('mapScale'), 'aria-label', 'Один крупный шаг сетки: ' + scaleDistanceText(measure.unit));
   document.querySelectorAll('[data-zoom]').forEach((b) => {
     const active =
@@ -515,6 +522,9 @@ new ResizeObserver(resize).observe(canvas);
 new ResizeObserver(() => {
   document.documentElement.style?.setProperty('--card-height', Math.round($('flightCard').getBoundingClientRect().height) + 'px');
 }).observe($('flightCard'));
+new ResizeObserver(() => {
+  document.documentElement.style?.setProperty('--sheet-height', Math.round($('tutorialCard').getBoundingClientRect().height) + 'px');
+}).observe($('tutorialCard'));
 function mapContext(view) {
   const span = view.span;
   const nearSun = Math.hypot(view.x, view.y);

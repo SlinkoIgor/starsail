@@ -222,6 +222,7 @@ function renderVelocity() {
   UIPatch.style($('velocityFill'), 'width', speedScale(state.beta) * 100 + '%');
   UIPatch.attr($('velocityBar'), 'aria-valuenow', String(state.beta * 100));
   UIPatch.attr($('velocityBar'), 'aria-valuetext', percentC(state.beta));
+  UIContent.text($('readoutVelocity'), percentC(state.beta));
 }
 const DILATION_MAX = 1e6;
 function dilationScale(ratio) {
@@ -231,6 +232,7 @@ function renderClockRatio() {
   const ratio = 1 / Math.max(Number.EPSILON, clockRate()),
     value = ratio === 1 ? '1' : compact(ratio);
   UIContent.text($('timeDilation'), value);
+  UIContent.text($('readoutDilation'), '1 : ' + value);
   UIContent.text($('dilationUnit'), ratio === 1 ? 'год наблюдателя' : 'лет наблюдателя');
   const position = dilationScale(ratio) * 100;
   UIPatch.style($('dilationFill'), 'width', position + '%');
@@ -273,6 +275,8 @@ const massText = (tonnes) => {
 const COLOR_THEMES = {
   dark: {name:'Чёрная', bg:'#000000', ink:'#ededed', accent:'#ededed'},
   light: {name:'Белая', bg:'#f8f8f8', ink:'#252620', accent:'#252620', scheme:'light'},
+  'dark-spectrum': {name:'Чёрный спектр', bg:'#000000', ink:'#ededed', accent:'#ededed', base:'dark', objects:'physical',
+    swatch:['#98b4ff','#ffe066','#ff4530'], note:'Чёрная тема: звёзды по температуре, скопления по возрасту, галактики по цвету и смещению спектра от Солнца'},
   amber: {name:'Янтарь', bg:'#161006', ink:'#f8ddb0', accent:'#ffb84d'},
   parchment: {name:'Пергамент', bg:'#f4eee4', ink:'#381d00', accent:'#813e00', scheme:'light'},
   blueprint: {name:'Blueprint', bg:'#081e39', ink:'#d2eaff', accent:'#76c9ff'},
@@ -282,7 +286,14 @@ const COLOR_THEMES = {
   nord: {name:'Nord', bg:'#2e3440', ink:'#eceff4', accent:'#88c0d0'},
   solarized: {name:'Solarized', bg:'#002b36', ink:'#eee8d5', accent:'#2aa198'},
 };
-let theme = document.documentElement.dataset.theme || 'dark';
+let theme = document.documentElement.dataset.palette || document.documentElement.dataset.theme || 'dark';
+const themeBase = () => COLOR_THEMES[theme]?.base || theme;
+function themeSwatch(q) {
+  const dots = (q.swatch || []).map((color, i) =>
+    'radial-gradient(circle at ' + ['30% 34%', '70% 46%', '40% 74%'][i] + ',' + color + ' 0 2.6px,transparent 3.2px)');
+  return '<i style="background:' + [...dots, q.bg].join(',') + ';border-color:' + q.ink + ';color:' + q.accent + '">' +
+    (dots.length ? '' : '●') + '</i>';
+}
 // Include the critical colors installed in <head> before the stylesheet loads.
 const darkInk = new Map(), themeProperties = new Set(['--paper', '--ink', 'color-scheme']);
 function blendInk(a, b, fraction) {
@@ -298,14 +309,15 @@ function themeInk(color) {
 function applyTheme(value) {
   const previous = theme;
   theme = COLOR_THEMES[value] ? value : 'dark';
-  const p = COLOR_THEMES[theme], root = document.documentElement;
-  root.dataset.theme = theme;
+  const p = COLOR_THEMES[theme], base = themeBase(), root = document.documentElement;
+  root.dataset.theme = base;
+  root.dataset.palette = theme;
   // Reset overrides before returning to either original neutral theme.
   for (const key of themeProperties) root.style?.removeProperty(key);
   themeProperties.clear(); darkInk.clear();
   const put = (key, color) => { root.style?.setProperty(key, color); themeProperties.add(key); };
   put('--tutorial-ink', paint('tutorial'));
-  if (theme !== 'dark' && theme !== 'light') {
+  if (base !== 'dark' && base !== 'light') {
     put('color-scheme', p.scheme || 'dark');
     const tones = ['f6f6f6','e3e3e3','9b9b9b','7e7e7e','252525','a7a7a7','949494','d2d2d2','bcbcbc','dedede','878787','858585','333','aaa','ddd','bbb','999','555','777'];
     for (const h of tones) put('--tone-'+h, themeInk('#'+h));
@@ -318,7 +330,7 @@ function applyTheme(value) {
   }
   $('themeBtn').setAttribute('aria-label', 'Выбрать тему · сейчас: '+p.name);
   $('themeBtn').title = 'Выбрать тему · сейчас: '+p.name;
-  $('themePicker').innerHTML = Object.entries(COLOR_THEMES).map(([id,q]) => '<button data-color-theme="'+id+'" aria-pressed="'+(theme===id)+'"><i style="background:'+q.bg+';border-color:'+q.ink+';color:'+q.accent+'">●</i><span>'+q.name+'</span></button>').join('');
+  $('themePicker').innerHTML = Object.entries(COLOR_THEMES).map(([id,q]) => '<button data-color-theme="'+id+'" aria-pressed="'+(theme===id)+'"'+(q.note ? ' title="'+q.note+'"' : '')+'>'+themeSwatch(q)+'<span>'+q.name+'</span></button>').join('');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = p.bg;
   try { localStorage.setItem('parus-theme', theme); } catch {}
@@ -327,10 +339,11 @@ function applyTheme(value) {
 // Canvas and CSS use the same palette. Neutral dark retains its established inks.
 function paint(color) {
   if (color === 'tutorial') return COLOR_THEMES[theme]?.scheme === 'light' ? '#ab312a' : '#ff8b80';
-  if (theme === 'light') return color;
+  const base = themeBase();
+  if (base === 'light' || color.startsWith('rgb(')) return color;
   if (color === '#f8f8f8') return COLOR_THEMES[theme]?.bg || '#000000';
   if (color.startsWith('rgba')) {
-    if (theme === 'dark') return color.replace('37,38,32', '218,218,218');
+    if (base === 'dark') return color.replace('37,38,32', '218,218,218');
     const rgb = COLOR_THEMES[theme].ink.match(/[0-9a-f]{2}/gi).map(h => parseInt(h,16));
     return color.replace('37,38,32', rgb.join(','));
   }
@@ -339,7 +352,7 @@ function paint(color) {
   const h = color.slice(1);
   if (!/^[0-9a-f]{3,6}$/i.test(h)) return color;
   const hex = h.length === 3 ? [...h].map(c => c+c).join('') : h;
-  const value = theme === 'dark' ? '#' + [0,2,4].map(i => (255-parseInt(hex.slice(i,i+2),16)).toString(16).padStart(2,'0')).join('') : themeInk(color);
+  const value = base === 'dark' ? '#' + [0,2,4].map(i => (255-parseInt(hex.slice(i,i+2),16)).toString(16).padStart(2,'0')).join('') : themeInk(color);
   if (darkInk.size >= 128) darkInk.clear();
   darkInk.set(key, value);
   return value;

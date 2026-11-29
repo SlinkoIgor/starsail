@@ -1,7 +1,12 @@
 'use strict';
 // A camera only asks for spatial coverage. It never chooses representatives.
 const MapVisibility = {
-  classSpans: { galaxy: 3e8, quasar: 3e8, 'galaxy-cluster': 1.8e9, filament: 2.7e9 },
+  classSpans: { galaxy: 3e8, quasar: 3e8, 'galaxy-cluster': 1.8e9 },
+  classLimit(group, viewportWidth) {
+    return group === 'filament'
+      ? MapDetails.networkPixel(viewportWidth)
+      : (this.classSpans[group] ?? Infinity) / 1440;
+  },
   // Individually sourced cosmological landmarks remain useful on the overview.
   // Their scientific catalogue class and the fixed density hierarchy stay intact.
   overviewPoint(o) {
@@ -16,19 +21,19 @@ const MapVisibility = {
       (!MapRadial.manifest || MAP_VISIBILITY_BOOT.radialRevision === MapRadial.manifest.revision)
     );
   },
-  limit(o) {
+  limit(o, viewportWidth) {
     if (!this.active || o.synthetic || o.nuclearStar) return Infinity;
     if (o.kind === 'blackhole') {
       const host = MapDetails.blackHoleHost(o), limit = MapDetails.maxSpan(o) / 1440;
       // Apply the host's fixed density cutoff too. The nucleus disappears while
       // its galaxy is still fully visible, independent of tile loading or pan.
-      return host ? Math.min(limit, this.limit(host) * 0.7) : limit;
+      return host ? Math.min(limit, this.limit(host, viewportWidth) * 0.7) : limit;
     }
     const p = MAP_VISIBILITY_BOOT.pixels[o.id]?.[MapSlice.mode === 'radial' ? 1 : 0];
     const density = p === undefined || p < 0 ? Infinity : p,
       group = MapDetails.group(o),
-      classSpan = this.overviewPoint(o) ? Infinity : (this.classSpans[group] ?? Infinity);
-    const limit = Math.min(density, classSpan / 1440);
+      classLimit = this.overviewPoint(o) ? Infinity : this.classLimit(group, viewportWidth);
+    const limit = Math.min(density, classLimit);
     // A named extended structure must survive the point-density cutoff once
     // its outline is resolved. Use reference geometry, independent of camera.
     return o.region && !o.cosmicCatalog && ['structure', 'wall', 'void', 'ring', 'arc'].includes(o.kind)
@@ -36,9 +41,9 @@ const MapVisibility = {
       : limit;
   },
   focusSpan(o, span, viewportWidth = width) {
-    return Math.min(span, this.limit(o) * Math.max(1, viewportWidth) * 0.7);
+    return Math.min(span, this.limit(o, viewportWidth) * Math.max(1, viewportWidth) * 0.7);
   },
-  opacity(o, span, viewportWidth = width, limit = this.limit(o)) {
+  opacity(o, span, viewportWidth = width, limit = this.limit(o, viewportWidth)) {
     if (MapDetails.origin(o)) return 1;
     if (limit === Infinity) return 1;
     const pixel = span / MapDetails.lodScale(o) / Math.max(1, viewportWidth);

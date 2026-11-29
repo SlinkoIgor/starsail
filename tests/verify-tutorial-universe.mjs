@@ -103,7 +103,7 @@ assert.equal($('tutorialCard').style.visibility,'');assert.equal($('tutorialTitl
 assert.ok(lesson().startsWith(flat('<p>Карта показывает всю наблюдаемую Вселенную — шар радиусом '+distanceText(UniverseMap.radius*Cosmology.scale())+'.')));
 assert.ok(lesson().endsWith('<p>Вселенная расширяется, и далёкие галактики удаляются от нас. Поэтому долететь можно не до всего, что видно на карте.</p>'));
 {const g=UniverseMap.geometry(),p=screen(ExpeditionTutorial.tracked.spot);assert.ok(Math.abs(Math.hypot(p.x-g.x,p.y-g.y)-g.r)<1e-6,'the lesson points at the edge of the observable Universe');}
-{const reduced=window.matchMedia;window.matchMedia=()=>({matches:true});cam={x:0,y:0,span:3e7};ExpeditionTutorial.showUniverse(true);window.matchMedia=reduced;
+{const reduced=window.matchMedia;window.matchMedia=q=>({matches:q.includes('reduced-motion')});cam={x:0,y:0,span:3e7};ExpeditionTutorial.showUniverse(true);window.matchMedia=reduced;
  assert.ok(!cameraGoal.glide&&cameraGoal.span===UniverseMap.overview().span,'reduced motion skips the slow zoom-out');cam=UniverseMap.overview();cameraGoal=null;}
 {const find=document.querySelector,plain=UniverseMap.overview();
  assert.deepEqual(ExpeditionTutorial.universeView(),plain,'without instruments the overview is used as is');
@@ -112,8 +112,24 @@ assert.ok(lesson().endsWith('<p>Вселенная расширяется, и д
   assert.equal(v.span,plain.span);assert.equal(v.x,plain.x);
   if(2*r<=top-60)assert.ok(cy-r>=16-1e-6&&cy+r<=top-44+1e-6,'the whole Universe stays above the instruments');
   else assert.ok(Math.abs(cy-(top-28)/2)<1e-6,'a circle that cannot fit is centred above the instruments');}
- document.querySelector=find;}
+ document.querySelector=find;
+ window.matchMedia=()=>({matches:true});const v=routeViewport(true),phone=ExpeditionTutorial.universeView(),keep=cam;cam=phone;
+ const p=screen({x:0,y:0}),r=ExpeditionTutorial.universeRadius()*width/phone.span;cam=keep;delete window.matchMedia;
+ assert.ok(Math.abs(p.x-(v.left+v.right)/2)<1e-6&&Math.abs(p.y-((v.top+v.bottom)/2-14))<1e-6,'a phone centres the Universe in the map left above the sheet');
+ assert.ok(Math.abs(phone.span-clampCameraSpan(ExpeditionTutorial.universeRadius()*width/Math.max(40,Math.min((v.right-v.left)/2,(v.bottom-v.top)/2-26))))<1e-6*phone.span&&r>0,'and scales it to fit there as far as the map zooms out');}
+assert.equal($('tutorialIcon').innerHTML,'<use href="#tip-icon"/>','lessons about the map keep the lightbulb');
 assert.equal(space(),true);assert.equal(state.tutorialStep,'reach');assert.equal($('tutorialTitle').textContent,'Предел полёта');
+{const rate=speed;window.matchMedia=()=>({matches:true});renderUI();speed=rate;
+ assert.equal($('tutorialCard').dataset.sheet,'open');assert.equal(ExpeditionTutorial.tracked,null,'a phone sheet does not follow the circle');
+ assert.ok(lesson().includes('class="tutorial-figure tutorial-reach"')&&lesson().includes('tutorial-reach-limit')&&lesson().includes('не догнать'),'a phone draws what the flight limit means');
+ assert.ok(!lesson().includes('Граница достижимого')&&lesson().includes(flat('<p>Сейчас радиус предела полёта — '+distanceText(ReachDisplay.ship().radius)+'.</p>')),'a phone does not describe the circle it shows');
+ cameraGoal={x:cam.x,y:cam.y,span:cam.span*3};ExpeditionTutorial.track();renderUI();
+ assert.equal($('tutorialCard').dataset.sheet,'folded','the sheet folds while the lesson moves the camera');assert.equal($('tutorialCard').dataset.moving,'true');
+ ExpeditionTutorial.fold(false);assert.equal(ExpeditionTutorial.folded,false);ExpeditionTutorial.fold(true);assert.equal(ExpeditionTutorial.folded,false,'the handle waits for the camera');
+ cameraGoal={x:cam.x,y:cam.y,span:cam.span*3};renderUI();assert.equal($('tutorialCard').dataset.sheet,'open','a camera move of the player does not fold the sheet');
+ cameraGoal={x:cam.x,y:cam.y,span:cam.span*1.1};ExpeditionTutorial.track();renderUI();assert.equal($('tutorialCard').dataset.sheet,'open','a small adjustment does not fold it either');
+ cameraGoal=null;renderUI();assert.equal($('tutorialCard').dataset.sheet,'open');assert.equal($('tutorialCard').dataset.moving,'');
+ delete window.matchMedia;renderUI();assert.ok(!lesson().includes('tutorial-reach'));assert.equal($('tutorialCard').dataset.sheet,'');}
 {const q=ReachDisplay.ship(),p=screen(ExpeditionTutorial.tracked.spot),ship=screen(state.ship);
  assert.ok(q.radius>1e10&&q.radius<UniverseMap.radius,'the flight limit is inside the observable Universe');
  assert.ok(lesson().endsWith(flat('<p>Граница достижимого отмечена на карте штрихпунктирной окружностью вокруг корабля с подписью «Предел полёта». Сейчас её радиус — '+distanceText(q.radius)+'.</p>')));
@@ -136,13 +152,21 @@ assert.equal(space(),true);assert.equal(state.tutorialStep,'objects');assert.equ
  assert.equal(lesson().split('<span>Галактические нити</span>')[0].split('<svg').at(-1).split('M').length-1,3,'three crossing axes read as threads, not as one outline');}
 assert.deepEqual([1,2,5,11,21,270336].map(n=>ExpeditionTutorial.plural(n,'объект','объекта','объектов')),['объект','объекта','объектов','объектов','объект','объектов']);
 assert.deepEqual(ExpeditionTutorial.heldButtons.map(id=>!!$(id).inert),[false,false,false,false,false]);
+document.documentElement.classList={toggle(){}};
+for(const [i,button] of Object.values(ExpeditionTutorial.tour).entries())$(button).querySelector('svg').innerHTML='<path id="'+button+'Mark" d="M'+i+' 0"/>';
 for(const [step,title,button] of [['search','Поиск','catalogBtn'],['filters','Фильтры','mapFilterBtn'],['follow','Слежение за кораблём','shipBtn'],['theme','Тема оформления','themeBtn'],
   ['library','Бортовая библиотека','libraryBtn'],['restart','Новая экспедиция','resetBtn'],['settings','Настройки','settingsBtn'],['zen','Режим дзен','zenBtn']]){
  assert.equal(space(),true);assert.equal(state.tutorialStep,step);assert.equal($('tutorialTitle').textContent,title);assert.equal(ExpeditionTutorial.tour[step],button);
  assert.equal($('tutorialNext').textContent,'Далее [Пробел]','every top button is only described: '+step);assert.equal($('tutorialAlt').hidden,true);
- assert.equal(lesson().split('<p>').length,2,'one short paragraph per button');assert.equal(Quests.suspended,true);
- assert.deepEqual(ExpeditionTutorial.heldButtons.map(id=>$(id).inert),[true,true,true,true,true],'the buttons revealed by the tour wait for its end');}
-assert.equal(space(),true);assert.equal(state.tutorialStep,'quests');assert.equal(Quests.suspended,false);assert.equal($('questBtn').hidden,false);
+ assert.equal(lesson().split('<p>').length,step==='zen'?3:2,'one short paragraph per button, and an invitation to try zen');assert.equal(Quests.suspended,true);
+ assert.equal($('tutorialIcon').innerHTML,'<path d="M'+Object.keys(ExpeditionTutorial.tour).indexOf(step)+' 0"/>','the heading shows the icon of the described button: '+step);
+ assert.deepEqual(ExpeditionTutorial.heldButtons.map(id=>$(id).inert),[true,true,true,true,step!=='zen'],'the buttons revealed by the tour wait for its end, except zen in its own lesson');}
+assert.ok(lesson().endsWith('Попробуйте включить его.</p>'));
+$('zenBtn').onclick();assert.equal(zenMode,true,'the zen button works in its lesson');assert.equal($('tutorialCard').hidden,false);
+assert.equal(lesson(),'<p>Режим дзен включён: на экране осталась только карта. «Далее» вернёт приборы и панели.</p>');
+$('zenBtn').onclick();assert.equal(zenMode,false);assert.ok(lesson().endsWith('Попробуйте включить его.</p>'));$('zenBtn').onclick();assert.equal(zenMode,true);
+assert.equal(space(),true);assert.equal(state.tutorialStep,'quests');assert.equal(zenMode,false,'the next lesson returns the interface');assert.equal(Quests.suspended,false);assert.equal($('questBtn').hidden,false);
+assert.equal(ExpeditionTutorial.tour.quests,'questBtn');assert.equal($('tutorialIcon').innerHTML,'<path d="M'+Object.keys(ExpeditionTutorial.tour).indexOf('quests')+' 0"/>');
 assert.equal($('tutorialTitle').textContent,'Квесты');assert.equal($('tutorialNext').textContent,'Открыть квесты [Пробел]');
 assert.equal($('tutorialAlt').hidden,true,'free flight is offered only next to the list of quests');
 assert.equal(lesson().split('<p>').length,2);assert.ok(!lesson().includes('Соседи Солнца'),'the recommendation waits for the list');
@@ -183,6 +207,7 @@ const atQuests=FlightHistory.snapshot();
  Quests.view=Quests.starterId;renderUI();assert.equal($('tutorialAlt').hidden,false);
  $('tutorialAlt').onclick();assert.equal(Quests.isOpen,false);assert.equal(state.tutorialStep,'farewell');assert.deepEqual(state.quests.active,[]);assert.equal(state.quests.starterPending,undefined);
  assert.ok(!Quests.listHTML(Quests.visitedSet()).includes('is-recommended'));
+ assert.equal($('tutorialIcon').innerHTML,'<use href="#tip-icon"/>','the farewell is not about a button');
  assert.ok(lesson().startsWith('<p>Вы выбрали свободный полёт. Квесты можно открыть в любой момент кнопкой <span class="tutorial-icon" role="img" aria-label="кнопка «Квесты»"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#quest-icon"/></svg></span>.</p>')&&lesson().endsWith('<p>Счастливого пути!</p>'));
  assert.equal($('tutorialNext').textContent,'Начать экспедицию [Пробел]');assert.equal($('tutorialAlt').hidden,true);
  assert.equal(space(),true);assert.equal(state.tutorialStep,null);assert.deepEqual(state.quests.active,[],'free flight starts no quest');
@@ -192,10 +217,15 @@ const atQuests=FlightHistory.snapshot();
  assert.equal(space(),true);assert.equal(Quests.isOpen,true);assert.equal(state.tutorialStep,'quests');
  assert.equal($('tutorialNext').hidden,true);assert.equal(Quests.view,Quests.starterId,'the panel reopens on the quest viewed last');assert.equal($('tutorialAlt').hidden,false);
  Quests.view=null;renderUI();assert.equal($('tutorialAlt').hidden,true);
- assert.equal(Quests.start(other.id),true);assert.equal(state.tutorialStep,'farewell','any quest ends the choice');
+ assert.equal(Quests.start(other.id),true);assert.equal(state.tutorialStep,'farewell','any quest ends the choice');assert.equal(Quests.isOpen,true,'a wide screen keeps the quest beside the farewell');
  assert.ok(lesson().startsWith(flat('<p>Квест «'+other.title+'» начат. Его цели отмечены на карте флажками.</p>')));
  ExpeditionTutorial.launched({target:'sirius'});assert.equal(state.tutorialStep,null,'an own flight ends the farewell');
  assert.deepEqual(state.quests.active,[other.id],'the starter quest is not added to the chosen one');Quests.close();}
+{globalThis.sessionStorage=storage();state=restore(atQuests);ExpeditionTutorial.openSession(true);renderUI();
+ const rate=speed;window.matchMedia=()=>({matches:true});renderUI();$('tutorialNext').onclick();assert.equal(Quests.isOpen,true);
+ assert.equal(Quests.start(Quests.starterId),true);assert.equal(state.tutorialStep,'farewell');
+ assert.equal(Quests.isOpen,false,'a phone closes the quests so that the farewell is not hidden under them');
+ assert.equal($('tutorialCard').hidden,false);assert.ok(lesson().endsWith('<p>Счастливого пути!</p>'));delete window.matchMedia;speed=rate;renderUI();}
 globalThis.sessionStorage=storage();state=restore(atQuests);ExpeditionTutorial.openSession(true);renderUI();
 cam={...UniverseMap.overview()};cameraGoal=null;
 assert.equal(Quests.start(Quests.starterId),true);assert.equal(state.tutorialStep,'farewell');
@@ -214,6 +244,7 @@ assert.equal(state.tutorialStep,null);assert.deepEqual(state.quests.active,['nei
 {const css=fs.readFileSync('dist/style.css','utf8'),index=fs.readFileSync('dist/index.html','utf8'),
   slots=css.split('#app[data-tutorial-parts~="search"] #questBtn[hidden] { display: grid !important; }')[0].split('}\n').at(-2),
   packed=css.split('#app[data-tutorial-parts~="welcome"] .map-panel { bottom: 0; }\n')[1].split('}\n')[0],
+  phone=css.split('#app[data-tutorial="objects"] .tutorial-legend {')[1]?.split('}')[0]||'',
   order=[...index.split('<div class="map-actions">')[1].split('</div>')[0].matchAll(/<button[^>]* id="(\w+)"/g)].map(m=>m[1]);
  if(order.join()!=='shipBtn,themeBtn,questBtn,catalogBtn,mapFilterBtn,libraryBtn,resetBtn,settingsBtn,zenBtn')throw new Error('top buttons: '+order);
  if(!packed.trimEnd().endsWith('{\n  display: none;')||!packed.includes(':not([data-tutorial-parts~="search"]) :is(#catalogBtn, #mapFilterBtn, #shipBtn, #resetBtn, #zenBtn)'))throw new Error('before the button tour the visible top buttons stand side by side');
@@ -221,7 +252,11 @@ assert.equal(state.tutorialStep,null);assert.deepEqual(state.quests.active,['nei
  for(const id of ['mapFilterBtn','shipBtn','resetBtn','zenBtn','questBtn'])if(!slots.includes('#app[data-tutorial-parts~="search"]:not(')||!slots.includes(' #'+id))throw new Error('no reserved place: '+id);
  if(!css.includes('#app[data-tutorial="collector"] #configureFlightLabel {\n  color: var(--tutorial-ink);'))throw new Error('the collector lesson marks the detailed plan');
  if(!css.includes('.tutorial-copy p { margin: 0; text-wrap: pretty; }')||!css.includes('.tutorial-nowrap { white-space: nowrap; }'))throw new Error('lesson paragraphs avoid stray last words and broken hyphenated words');
- if(!index.includes('<symbol id="quest-icon"'))throw new Error('the farewell draws the quest button icon');}
+ if(!index.includes('<symbol id="quest-icon"'))throw new Error('the farewell draws the quest button icon');
+ if(!index.includes('<svg id="tutorialIcon" viewBox="0 0 24 24" aria-hidden="true"><use href="#tip-icon"/></svg>'))throw new Error('the heading icon can be replaced by a button icon');
+ if(!phone.includes('grid-auto-columns: minmax(0, 1fr)')||css.includes('#app[data-tutorial="objects"] .tutorial-legend { grid-template-rows: none'))throw new Error('a phone keeps the legend in two columns');
+ if(!css.includes('.zen-mode #app>:not(.map-panel):not(.tutorial-card),'))throw new Error('zen keeps the lesson on screen');
+ if(!css.includes('.flight-card .target-meta{display:flex;flex-wrap:nowrap;justify-content:flex-start;'))throw new Error('a phone writes the distance right after the class');}
 run(`
-console.log('PASS tutorial: Andromeda by supernova, flight time, slow zoom-out to the Universe, flight limit, object legend, top-menu tour, quests and farewell');
+console.log('PASS tutorial: Andromeda by supernova, flight time, slow zoom-out to the Universe, flight limit, phone framing and auto-fold, object legend, top-menu tour with button icons and working zen, quests and farewell on both layouts');
 `);

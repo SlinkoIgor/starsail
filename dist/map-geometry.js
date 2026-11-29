@@ -101,7 +101,43 @@ const MapGeometry={
   for(const p of points){bounds[0]=Math.min(bounds[0],p.x);bounds[1]=Math.min(bounds[1],p.y);bounds[2]=Math.max(bounds[2],p.x);bounds[3]=Math.max(bounds[3],p.y);}
   const result={paths,points,bounds,model:m};cached.entries.set(key,result);while(cached.entries.size>4)cached.entries.delete(cached.entries.keys().next().value);return result;
  },
- view(o){if((o.region||o.regionData)?.shape==='polyline')return this.projected(o);const pixel=typeof cam==='object'?cam.span/Math.max(1,width):1,center=MapLayout.project(o),scale=Cosmology.regionScale(o),p=screen(center),pad=192,viewport=[(-pad-p.x)*pixel/scale,(-pad-p.y)*pixel/scale,(width+pad-p.x)*pixel/scale,(height+pad-p.y)*pixel/scale];return this.projected(o,{tolerance:pixel*.15/scale,steps:96,viewport});},
+ spineTolerance:.5,spineLevels:2,simplified:new WeakMap(),
+ thin(points,eps){
+  const last=points.length-1,keep=new Uint8Array(points.length),stack=[];keep[0]=keep[last]=1;let from=0,count=2;
+  for(let i=1;i<=last;i++){if(i<last&&points[i].x===0&&points[i].y===0){keep[i]=1;count++;}if(keep[i]){stack.push(from,i);from=i;}}
+  while(stack.length){
+   const hi=stack.pop(),lo=stack.pop();if(hi-lo<2)continue;
+   const a=points[lo],dx=points[hi].x-a.x,dy=points[hi].y-a.y,length=dx*dx+dy*dy;let worst=0,at=-1;
+   for(let i=lo+1;i<hi;i++){
+    const px=points[i].x-a.x,py=points[i].y-a.y,t=length>0?Math.max(0,Math.min(1,(px*dx+py*dy)/length)):0,d=Math.hypot(px-t*dx,py-t*dy);
+    if(d>worst){worst=d;at=i;}
+   }
+   if(worst>eps){keep[at]=1;count++;stack.push(lo,at,at,hi);}
+  }
+  return count===points.length?null:keep;
+ },
+ spineView(o,geometry){
+  const paths=geometry.paths;if(paths.length<2||typeof cam!=='object')return geometry;
+  const level=Math.floor(Math.log2(Math.max(1e-20,this.spineTolerance*cam.span/Math.max(1,width)/Cosmology.regionScale(o))));
+  let levels=this.simplified.get(geometry);if(!levels)this.simplified.set(geometry,levels=new Map());
+  if(levels.has(level))return levels.get(level);
+  const chain=[paths[0].points[0]];let whole=true;
+  for(const path of paths){const tail=chain[chain.length-1],head=path.points[0];if(path.points.length!==2||head.x!==tail.x||head.y!==tail.y){whole=false;break;}chain.push(path.points[1]);}
+  const keep=whole?this.thin(chain,2**level):null;let result=geometry;
+  if(keep){
+   const thinned=[];let a=chain[0];
+   for(let i=1;i<chain.length;i++)if(keep[i]){const b=chain[i];thinned.push({closed:false,points:[{x:a.x,y:a.y},{x:b.x,y:b.y}]});a=b;}
+   result={paths:thinned,points:thinned.flatMap(path=>path.points),bounds:geometry.bounds,model:geometry.model};
+  }
+  levels.set(level,result);while(levels.size>this.spineLevels)levels.delete(levels.keys().next().value);return result;
+ },
+ view(o){
+  if((o.region||o.regionData)?.shape==='polyline')return this.spineView(o,this.projected(o));
+  const pixel=typeof cam==='object'?cam.span/Math.max(1,width):1,scale=Cosmology.regionScale(o),tolerance=pixel*.15/scale,steps=96,m=this.model(o);
+  const reach=m?m.kind==='sphere'?m.radius:Math.hypot(m.radius,m.minorRadius||m.radius):Infinity;
+  if(reach*(1-Math.cos(Math.PI/steps))<=2**Math.floor(Math.log2(Math.max(1e-20,tolerance))))return this.projected(o,{tolerance,steps});
+  const p=screen(MapLayout.project(o)),pad=192,viewport=[(-pad-p.x)*pixel/scale,(-pad-p.y)*pixel/scale,(width+pad-p.x)*pixel/scale,(height+pad-p.y)*pixel/scale];return this.projected(o,{tolerance,steps,viewport});
+ },
  intersectsView(o,padding=0,minSize=0,center=null,scale=null){
   // Reject by analytic full-object bounds before tessellation, including subpixel galaxy outlines. A large
   // contour surrounding the viewport must still reach the exact path renderer.

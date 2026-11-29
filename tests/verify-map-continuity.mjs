@@ -12,7 +12,7 @@ run(`{
  cam.x=10000;ExtendedCatalog.adoptCut([b],3000);ExtendedCatalog.advanceVisibility(4500);assert.equal(ExtendedCatalog.transitions.has(a.id),false,'offscreen history is released');
  MapLayers.active=true;const enabled=MapLayers.enabled;MapLayers.enabled=()=>true;MapLayers.admitted.clear();MapLayers.ready.clear();
  const known={id:'known-detail',kind:'star'},fresh={id:'fresh-detail',kind:'star'};assert.equal(MapLayers.admits(known),false);MapLayers.ready.set('stellar-cluster',true);MapLayers.ready.set('nebula',true);assert.equal(MapLayers.admits(known),true);MapLayers.ready.clear();assert.equal(MapLayers.admits(known),true,'a pending pan cannot hide admitted detail');assert.equal(MapLayers.admits(fresh),false,'initial detail still waits for its context');MapLayers.enabled=enabled;MapLayers.active=false;
- const filament={kind:'structure',cosmicSubtype:'filament'},end=2.7e9*width/1440;
+ const filament={kind:'structure',cosmicSubtype:'filament'},end=6.9e9;
  const bounds=canvas.getBoundingClientRect;
  for(const w of [390,800,1440,1920,3440,7680]){
   canvas.getBoundingClientRect=()=>({width:w,height:1000});resize();

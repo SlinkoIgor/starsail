@@ -83,12 +83,12 @@ MapLabels.begin();MapLabels.add({key:'star-test',name:'STAR',level:0,mass:1e12,p
 // Draw cache preserves contours, labels and the same click targets.
 filter='all';cam={x:0,y:0,span:7e8};settleLayers();MapLabels.begin();RegionMap.draw();var first=RegionMap.hits.map(h=>h.o.id).join('|');MapLabels.begin();RegionMap.draw();assert.equal(RegionMap.hits.map(h=>h.o.id).join('|'),first);assert.ok(RegionMap.renderCache.canvas);
 var selected=RegionMap.hits.find(h=>h.o.cosmicSubtype==='filament').o;ExtendedCatalog.pin(selected);state.selected=selected.id;ExtendedCatalog.capture(state);var saved=JSON.parse(JSON.stringify(state));ExtendedCatalog.pinned.clear();state=restore(saved);assert.equal(state.selected,selected.id);assert.ok(object(selected.id).p3.every(Number.isFinite));
-// The pixel scale defines the extended network boundary. Cached/selected spines and explicit filters cannot bypass it.
+// A phone keeps the pixel-scale boundary; a desktop ends the network at one map span. Cached/selected spines and explicit filters cannot bypass it.
 for(const mode of ['dark','light'])for(const viewport of [390,900,1280,1920])for(const category of ['all','structure']){
  theme=mode;filter=category;width=viewport;height=720;
- const boundary=2.7e9*viewport/1440;
+ const boundary=viewport<700?2.7e9*viewport/1440:6.9e9;assert.equal(MapDetails.networkEnd(viewport),boundary);
  cam={x:0,y:0,span:boundary*.6};settleLayers();MapLabels.begin();RegionMap.draw();
- assert.ok(gridMetrics().unit<=2e8);assert.ok(RegionMap.hits.some(h=>h.o.cosmicSubtype==='filament'),'full network remains before the fade starts');
+ assert.equal(MapLayers.enabled('filament'),true);assert.ok(RegionMap.hits.some(h=>h.o.cosmicSubtype==='filament'),'full network remains before the fade starts');
  for(const span of [boundary,boundary*1.001,boundary*4,1.15e11]){
   cam.span=span;assert.ok(gridMetrics().unit>=2e8);assert.equal(MapLayers.enabled('filament'),false);
   assert.equal(MapLayers.filesForView(cam,width,height).get('filament').length,0,'hidden layer requests no tiles');
@@ -99,6 +99,14 @@ for(const mode of ['dark','light'])for(const viewport of [390,900,1280,1920])for
   assert.ok(!/нити/i.test(MapLayers.readout()));assert.equal(state.selected,selected.id);
  }
  cam.span=boundary*.6;settleLayers();MapLabels.begin();RegionMap.draw();assert.ok(RegionMap.hits.some(h=>h.o.cosmicSubtype==='filament'),'zooming in restores the full layer');
+}
+{
+ MapSlice.mode='full';const wall=object('boss-wall'),reach=MapGeometry.model(wall).radius,x=MapLayout.project(wall).x,end=MapDetails.networkEnd(1440);
+ assert.ok(x<0&&reach>0&&Math.abs(MapLayers.viewBox({x:0,y:0,span:1},1440,1000)[0]+.43)<1e-12);
+ assert.ok(Math.abs(end*.8/((-x-reach)/.43)-1)<.03,'the network starts to fade as the BOSS Great Wall enters a Sun-centred desktop view');
+ assert.ok(Math.abs(end/(-x/.43)-1)<.03,'the network is gone once half of the wall is on screen');
+ for(const w of [700,1440,2560]){const o=MapLayers.sample('filament');assert.equal(MapDetails.opacity(o,end*.6,w),1);assert.ok(MapDetails.opacity(o,end*.9,w)>0);assert.equal(MapDetails.opacity(o,end,w),0);assert.equal(MapLayers.enabled('filament',{span:end*.9},w),true);assert.equal(MapLayers.enabled('filament',{span:end},w),false);}
+ assert.equal(MapDetails.networkEnd(699),2.7e9*699/1440);
 }
 // Querying another viewport must use the supplied dimensions, even before resize.
 filter='all';width=1280;cam={x:0,y:0,span:9e8};

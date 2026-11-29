@@ -862,18 +862,25 @@ const MapDetails = {
     const cache = span === this.frameSpan && viewportWidth === this.frameWidth ? this.frameOpacity : null,
       cached = cache?.get(o);
     if (cached !== undefined) return cached;
-    const limit = globalThis.MapVisibility?.active ? MapVisibility.limit(o) : Infinity,
+    const limit = globalThis.MapVisibility?.active ? MapVisibility.limit(o, viewportWidth) : Infinity,
       value = limit !== Infinity
         ? MapVisibility.opacity(o, span, viewportWidth, limit)
         : this.classOpacity(o, span, viewportWidth);
     cache?.set(o, value);
     return value;
   },
+  networkSpan: 6.9e9,
+  networkEnd(viewportWidth = width) {
+    return viewportWidth >= 700 ? this.networkSpan : (2.7e9 * viewportWidth) / 1440;
+  },
+  networkPixel(viewportWidth = width) {
+    return this.networkEnd(viewportWidth) / Math.max(1, viewportWidth);
+  },
   classOpacity(o, span, viewportWidth = width) {
     if (this.origin(o)) return 1;
     span /= this.lodScale(o);
     if (this.group(o) === 'filament') {
-      const end = (2.7e9 * viewportWidth) / 1440,
+      const end = this.networkEnd(viewportWidth),
         t = Math.max(0, Math.min(1, (span / end - 0.6) / 0.4));
       return 1 - t * t * (3 - 2 * t);
     }
@@ -1315,8 +1322,8 @@ const MapLabels = {
           const active = this.emphasized(q.object), alpha = active ? 1 : q.opacity ?? 1;
           ctx.save();
           ctx.globalAlpha = alpha;
-          text(name, p.x, p.y, size, ExpeditionTutorial.target(q.object) ? 'tutorial' : active ? '#171717' : q.color || '#646464', p.align || 'left', 'sans');
-          if (caption) text(caption, p.x, p.y + 14, 7, active ? '#454545' : '#999999', p.align || 'left');
+          text(name, p.x, p.y, size, ExpeditionTutorial.target(q.object) ? 'tutorial' : MapColors.ink(q.object, active ? '#171717' : q.color || '#646464'), p.align || 'left', 'sans');
+          if (caption) text(caption, p.x, p.y + 14, 7, MapColors.ink(q.object, active ? '#454545' : '#999999'), p.align || 'left');
           ctx.restore();
           if (!q.sparse) q.onPlace?.(box);
           placed = true;

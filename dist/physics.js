@@ -729,7 +729,11 @@ const FlightSetup={
   if(this.auto(s))input=this.preset(input);
   return this.resolve(input,source,used);
  },
- guided(s=state){return s.tutorialStep&&typeof ExpeditionTutorial!=='undefined'?ExpeditionTutorial.setup(s):null;},
+ guided(s=state,resolved=true){return s.tutorialStep&&typeof ExpeditionTutorial!=='undefined'?ExpeditionTutorial.setup(s,resolved):null;},
+ chosen(s=state){
+  const guided=this.guided(s,false);if(guided)return guided;
+  const c=this.preferred(s);return this.auto(s)?this.preset(c):c;
+ },
  read(s=state){
   if(s.flight||!OrbitalArrival.enabled)return this.legacy(s);
   const guided = this.guided(s);

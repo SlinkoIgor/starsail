@@ -165,3 +165,15 @@ for field,value in [('d',27000),('kind','galaxy'),('p3',[27000,0,0])]:
  else:raise AssertionError('Changed stellar source accepted: '+field)
 `],{stdio:'pipe'});
 console.log('PASS full-build rebinding accepts unchanged source rows and rejects revised distances, positions or identities');
+run(`{
+const stars=IMPORTED_CATALOG.objects.filter(o=>o.kind==='star'&&o.apparentV!=null&&o.absoluteV!=null),replaced=stars.filter(o=>(o.distanceMethod||'').startsWith('SIMBAD: 1/параллакс'));
+assert.ok(stars.length>=820,'stars with a V magnitude: '+stars.length);assert.ok(replaced.length>=8,'stars whose HYG placeholder distance was replaced: '+replaced.length);
+for(const o of stars){
+ const absolute=o.apparentV-5*Math.log10(o.d/3.2615637771674336/10);
+ assert.ok(Math.abs(o.absoluteV-absolute)<.001,o.id+' has an absolute magnitude of its own distance: '+o.absoluteV+' against '+absolute);
+ assert.ok(Math.abs(Math.log10(o.visualLuminositySolar)-(4.85-o.absoluteV)/2.5)<1e-9,o.id+' has the V luminosity of its absolute magnitude');
+}
+for(const o of replaced){const live=object(o.id);if(live?.facts?.visual&&live.d===o.d)assert.equal(live.facts.visual.absoluteV,o.absoluteV,o.id+' shows the corrected value on its card');}
+const campbell=object('hyg-95992');assert.ok(campbell.facts.visual.absoluteV>-2&&campbell.facts.visual.solarV<1000,'Campbell\\'s Hydrogen Star is not a 870 000 L☉ star at the 100 kpc placeholder distance');
+}`);
+console.log('PASS absolute V magnitudes and luminosities follow the adopted distance, including stars with a replaced HYG placeholder');

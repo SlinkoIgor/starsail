@@ -16,6 +16,7 @@ The audit distinguishes physical distances from optical-group reference stars;
 `messier-base.json` retains the 16 original streamed rows and a checksum for all
 259799 untouched rows, so regression checks need only the active snapshot.
 After the targeted build, run `build-map-layers.py`, `build-map-radial.py`,
+`build-filament-pack.mjs` (the binary filament pack derived from both trees),
 `build-map-visibility.mjs`, `build-map-labels.mjs`, `build-black-hole-catalog.mjs`,
 `build-map-filter-index.mjs` (refreshes the identity registry), then
 `build-sky-imaging.py`, `build-sky-photos.py`, `build-map-filter-index.mjs`,
@@ -390,6 +391,76 @@ python3 data-tools/build-star-ages.py
 `data-tools/star-ages-audit.json` и ключ кеша в `dist/index.html`. Тайлы
 каталога не меняются. `tests/verify-star-names-ages.mjs` независимо повторяет выбор
 по замороженному файлу и сравнивает со слоем построчно.
+
+## Возраст звёздных скоплений
+
+```sh
+python3 data-tools/build-cluster-ages.py --download
+python3 data-tools/build-cluster-ages.py --import
+python3 data-tools/build-cluster-ages.py
+```
+
+Слой нужен теме «Чёрный спектр»: рассеянные скопления окрашиваются по цвету
+звёздного населения их возраста. Ключ `--download` получает внешние данные:
+архив стандартных моделей Bruzual и Charlot 2003 (треки Padova 1994, функция
+масс Chabrier, 69 МБ) и сохраняет из него один файл цветов простого населения
+солнечного состава в `data-tools/raw/bc03-m62-chab-ssp.1color` вместе с
+адресом, SHA-256 архива и файла и датой. Таблица скоплений Hunt и Reffert
+(`raw/hunt.tsv`) уже скачана `import-cosmic-catalogs.py`; её SHA-256
+сверяется с `raw/hunt-source.json`. Оба ключа пересобирают замороженный
+`data-tools/cluster-ages.json`: номер каталога, `logAge16`, `logAge50`,
+`logAge84` (lg лет, как опубликовано) и строки модели «lg возраста — B−V».
+Записи без возраста (шаровые скопления и отклонённые объекты) пропускаются и
+считаются в поле `skipped`.
+
+Без ключей скрипт работает без сети: пишет `dist/cluster-ages-data.js`
+(медиана возраста по номеру каталога и узлы модели — среднее B−V по интервалам
+0,25 dex), `data-tools/cluster-ages-audit.json` и ключ кеша в
+`dist/index.html`. Тайлы каталога не меняются. `tests/verify-map-colors.mjs`
+независимо повторяет выбор медианы и усреднение модели по замороженному файлу.
+
+## Показатели цвета и лучевые скорости
+
+```sh
+python3 data-tools/build-color-indices.py --download
+python3 data-tools/build-color-indices.py --import
+python3 data-tools/build-color-indices.py
+```
+
+Слой нужен теме «Чёрный спектр»: шаровые скопления окрашиваются по
+измеренному (B−V)₀, галактики — по измеренному (B−K)₀ и по знаку и величине
+гелиоцентрической лучевой скорости. Ключ `--download` получает два внешних
+файла и записывает рядом адрес, SHA-256, размер и дату:
+
+- `raw/harris-mwgc.dat` — каталог шаровых скоплений Млечного Пути Harris
+  (1996, редакция 2010 года), <https://physics.mcmaster.ca/~harris/mwgc.dat>;
+  из него берутся `B-V` и `E(B-V)`;
+- `raw/lambda-sfd-ebv.fits` — карта покраснения Schlegel, Finkbeiner и Davis
+  (1998) в разбиении HEALPix (Nside 512, NESTED, галактические координаты)
+  архива LAMBDA.
+
+Таблицы GLADE+ (`raw/glade-bright.tsv`), OpenNGC и UNGC (`raw/ungc.tsv`) уже
+скачаны импортом каталогов; SHA-256 первой и третьей сверяются с записями об
+источниках, SHA-256 `raw/NGC.csv` записывается в замороженный файл.
+Оба ключа пересобирают замороженный `data-tools/color-indices.json`:
+`[ID, B-V, E(B-V)]` для скоплений; `[номер GLADE+, B, K, E(B-V)]`,
+`[Name, B, K, E(B-V), RadVel]` для OpenNGC и `[Name, B, K, E(B-V), HRV]` для
+UNGC. Величины и скорости записаны как опубликованы; E(B−V) галактик — значение
+карты в точке каталожных координат, для UNGC — опубликованное в каталоге
+поглощение `AB`, делённое на 4,315. Карта сверяется с этим столбцом: медиана
+расхождения 0,0047 зв. вел. Величины K из UNGC с пометкой «вычислено по типу»
+пропускаются. Скрипту нужен только стандартный Python: пиксель HEALPix
+вычисляется собственной функцией.
+
+Без ключей скрипт работает без сети: пишет `dist/color-index-data.js`
+(`COLOR_INDICES`), `data-tools/color-indices-audit.json` и ключ кеша в
+`dist/index.html`. В слой попадают (B−V)₀ = B−V − E(B−V) скоплений с
+E(B−V) ≤ 1,5 и (B−K)₀ = B − K − 3,324·E(B−V) галактик с E(B−V) ≤ 0,5
+(коэффициенты Schlafly и Finkbeiner 2011: A_B = 3,626, A_Ks = 0,302), значения
+в сотых долях величины. Ничего не усредняется и не достраивается: объект без
+измерения получает `null`. Тайлы каталога не меняются.
+`tests/verify-map-colors.mjs` независимо повторяет расчёт по замороженному
+файлу и сравнивает со слоем построчно.
 
 ## Википедия и Wikimedia Commons
 

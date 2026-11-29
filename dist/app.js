@@ -404,7 +404,10 @@ canvas.addEventListener('dblclick', (e) => {
 });
 
 $('shipBtn').onclick = focusShip;
-$('zenBtn').onclick = () => setZenMode(!zenMode);
+$('zenBtn').onclick = () => {
+  setZenMode(!zenMode);
+  if (state.tutorialStep) renderUI();
+};
 document.querySelectorAll('[data-zoom]').forEach(
   (b) =>
     (b.onclick = () => {
@@ -470,6 +473,7 @@ $('tutorialNext').onclick = () => ExpeditionTutorial.advance();
 $('tutorialLibrary').onclick = () => ExpeditionTutorial.openLibrary();
 $('tutorialAlt').onclick = () => ExpeditionTutorial.freeFlight();
 $('skipTutorial').onclick = () => ExpeditionTutorial.finish();
+ExpeditionTutorial.bindSheet();
 $('menu').onkeydown = (event) => {
   if (event.key !== 'Escape') return;
   event.preventDefault();
@@ -604,7 +608,7 @@ window.addEventListener('keydown', (e) => {
       if (!next.ariaKeyShortcuts || !$('menu').hidden || e.defaultPrevented || e.isComposing ||
           e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       const control = e.target.closest('button,input,textarea,select,summary,a[href],[contenteditable]');
-      if (control && control !== next && !control.closest('.map-rails')) return;
+      if (control && control !== next && !control.closest('.map-rails') && !(state.tutorialStep === 'zen' && control.id === 'zenBtn')) return;
       e.preventDefault();
       if (!e.repeat) ExpeditionTutorial.advance();
       return;
@@ -681,6 +685,7 @@ Quests.setup();
 FlightBuilder.setup();
 Library.setup();
 QuickFlight.setup();
+Notices.setup();
 applyTheme(theme);
 updateShipButton();
 resize();

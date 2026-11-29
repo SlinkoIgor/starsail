@@ -22,7 +22,7 @@ try {
  assert.equal(state.departureMode,'engine');assert.equal(c.arrivalFuelPercent,50);
  const firstSetup=JSON.stringify(state.flightSetup);state=restore(JSON.parse(JSON.stringify(state)));
  assert.equal(JSON.stringify(state.flightSetup),firstSetup,'new engine preference survives reload');
- QuickFlight.toggle('collector');c=FlightSetup.read();assert.ok(c.sail&&c.collector&&c.engine);
+ QuickFlight.toggle('sail');QuickFlight.toggle('collector');c=FlightSetup.read();assert.ok(c.sail&&c.collector&&c.engine);
  state=restore(JSON.parse(JSON.stringify(state)));assert.ok(FlightSetup.read().collector,'explicit optical choices survive reload');
  for(const missing of [false,true]){
   const old=JSON.parse(JSON.stringify(state));old.flightSetup=null;old.departureMode='beam';

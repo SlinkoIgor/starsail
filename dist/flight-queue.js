@@ -139,23 +139,25 @@ const QuickFlight = {
     UIPatch.set($('quickSpeedRow'), 'hidden', true);
     UIPatch.toggle($('configureFlight'), 'is-compact', visible);
     if (!visible) { this.reserveNoticeKey = null; return; }
-    const {context, source, setup: c} = this.current(), used = new Set(context.destroyed), star = FlightSetup.available(source, used);
+    const {context, source} = this.current(), used = new Set(context.destroyed), star = FlightSetup.available(source, used);
+    const chosen = FlightSetup.chosen(context);
     const stellar = !!source && ['star', 'home'].includes(source.kind), burstIssue = FlightSetup.burstIssue(source, used);
     const sourceName = String(OrbitalMotion.departureName(context, source) || 'Текущая позиция');
     UIContent.text($('quickSource'), sourceName);
     UIPatch.set($('quickSource'), 'title', 'Старт: ' + sourceName);
     document.querySelectorAll('[data-flight-option]').forEach(b => {
-      const key = b.dataset.flightOption, enabled = key === 'engine' ? c.engine && !c.dump : c[key];
+      const key = b.dataset.flightOption, picked = key === 'engine' ? chosen.engine && !chosen.dump : chosen[key],
+        enabled = star ? picked && !(key === 'burst' && burstIssue) : key === 'engine';
       UIPatch.set(b, 'hidden', false);
-      UIPatch.set(b, 'disabled', key === 'engine' ? enabled && !c.sail : key === 'burst' ? !stellar : !star);
+      UIPatch.set(b, 'disabled', key === 'burst' ? !stellar : !star);
       UIPatch.attr(b, 'aria-pressed', String(enabled));
       UIPatch.set(b, 'title', key === 'engine'
-        ? UIPatch.get(b, 'disabled') ? 'Для разгона нужна тяга или парус' : 'Фотонная тяга с расходом топлива'
+        ? star ? 'Фотонная тяга с расходом топлива' : 'Вдали от звезды корабль разгоняет только тяга'
         : key === 'burst' && burstIssue ? burstIssue
         : !star ? 'Для светового разгона нужна звезда в точке старта'
         : key === 'sail' ? 'Парус использует свет звезды'
-        : key === 'collector' ? 'Направляет свет звезды на парус; включает парус'
-        : 'Разгон светом вспышки; включает парус. Звезда будет уничтожена');
+        : key === 'collector' ? 'Направляет свет звезды на парус; без паруса не действует'
+        : 'Разгон светом вспышки; без паруса не действует. Звезда будет уничтожена');
     });
     const p = browsing ? FlightQueue.forecast(context) : MissionPlanner.preview();
     this.notifyReserve(p);
@@ -174,25 +176,17 @@ const QuickFlight = {
   },
   toggle(key) {
     if (!this.options.includes(key)) return;
-    const {context, source, setup} = this.current(), preferred = FlightSetup.preferred(context);
+    const {context, source} = this.current(), preferred = FlightSetup.preferred(context);
     const star = FlightSetup.available(source, new Set(context.destroyed));
     if (key === 'burst') {
       const issue = FlightSetup.burstIssue(source, new Set(context.destroyed));
       if (issue) { showDialog('<h2>' + FlightQueue.escape(issue) + '</h2>'); return; }
     }
-    if (key !== 'engine' && !star) return;
+    if (!star) return;
     const manual = FlightSetup.auto(context) && !FlightSetup.guided(context);
-    const c = FlightSetup.normalize(manual ? FlightSetup.preset(preferred) : preferred),
-      enabled = key === 'engine' ? setup.engine && !setup.dump : setup[key];
-    // Keep at least one source of acceleration, and keep optical dependencies coherent.
-    if (key === 'engine' && enabled && !setup.sail) return;
-    c[key] = !enabled;
+    const chosen = FlightSetup.chosen(context), c = FlightSetup.normalize(manual ? FlightSetup.preset(preferred) : preferred);
+    c[key] = !(key === 'engine' ? chosen.engine && !chosen.dump : chosen[key]);
     if (key === 'engine') c.dump = false;
-    if (key === 'sail' && !c.sail) {
-      c.collector = c.burst = false;
-      if (!c.engine || c.dump) { c.engine = true; c.dump = false; }
-    }
-    if ((key === 'collector' || key === 'burst') && c[key]) c.sail = true;
     if (manual) {
       state.flightSetup = FlightSetup.normalize(FlightSetup.preset(FlightSetup.preferred()));
       state.manualSetup = true;

@@ -324,8 +324,11 @@ function renderPanels() {
     ? 'ДЛИТЕЛЬНОСТЬ ДО ПРОЛЁТА'
     : 'ДЛИТЕЛЬНОСТЬ ПОЛЁТА');
   const summary = arrived ? lastArrival : f?.summary || f?.mission || eta;
-  UIContent.text($('arrivalProper'), summary ? durationText(summary.proper) : '—');
-  UIContent.text($('arrivalEarth'), summary ? durationText(summary.earth) : '—');
+  const counted = active && summary !== eta && FlightSetup.mobile(),
+    clock = key => !summary ? '—' : counted && Number.isFinite(eta?.[key])
+      ? elapsedDuration(summary[key] - eta[key], summary[key]) : durationText(summary[key]);
+  UIContent.text($('arrivalProper'), clock('proper'));
+  UIContent.text($('arrivalEarth'), clock('earth'));
   renderFlightProfile(eta);
   UIPatch.set($('flightDetails'), 'hidden', arrived || !target.navigable);
   const pct = f ? Math.min(100, (f.covered / f.distance) * 100) : 0;
@@ -347,6 +350,15 @@ function renderPanels() {
   QuickFlight.render();
   Route.renderDraft();
   return eta;
+}
+function elapsedDuration(elapsed, total) {
+  const text = durationText(total), [value] = text.split(/\s(?=[^\d\s])/),
+    shown = Number(value.replace(/\s/g, '').replace(',', '.'));
+  if (!(total > 0) || !Number.isFinite(total) || !Number.isFinite(elapsed) || !Number.isFinite(shown)) return text;
+  const base = Math.max((value.split(',')[1] || '').length, shown < 100 ? 1 : 0),
+    share = clamp(elapsed / total, 0, 1), left = (1 - share) * shown,
+    digits = left > 0 ? clamp(Math.ceil(-Math.log10(left)) + 1, base, base + 3) : base, scale = 10 ** digits;
+  return fmt(Math.floor(share * shown * scale + 1e-6) / scale, digits) + ' / ' + text;
 }
 function renderShipTelemetry() {
   renderVelocity();

@@ -1,0 +1,68 @@
+{
+  "revision": "15e6f261b0e1",
+  "rule": "Published values only. Globular clusters: Harris B-V minus Harris E(B-V). Galaxies: B minus K minus 3.324 E(B-V) of the dust map at the catalogue position (UNGC: its published A_B / 4.315); UNGC K magnitudes flagged as computed from the morphological type are skipped. Objects above the reddening limit have no colour. Nothing is averaged or extrapolated.",
+  "globulars": {
+    "catalogue": 157,
+    "measured": 117,
+    "used": 116,
+    "limit": 1.5,
+    "colour": {
+      "5": 0.58,
+      "25": 0.64,
+      "50": 0.69,
+      "75": 0.77,
+      "95": 0.9
+    }
+  },
+  "galaxies": {
+    "dustLimit": 0.5,
+    "dustCheck": {
+      "rule": "median |4.315 E(B-V) - AB| of the map against the Schlegel A_B column published in UNGC; UNGC rows keep the published value, E(B-V) = AB / 4.315",
+      "median": 0.0047
+    },
+    "colour": {
+      "5": 2.03,
+      "25": 2.83,
+      "50": 3.34,
+      "75": 3.68,
+      "95": 4.17
+    },
+    "glade": {
+      "rows": 45326,
+      "skipped": {
+        "noB": 0,
+        "noK": 401
+      },
+      "coloured": 44490,
+      "aboveDustLimit": 836
+    },
+    "ngc": {
+      "rows": 10318,
+      "skipped": {
+        "noColorNoVelocity": 432
+      },
+      "coloured": 9537,
+      "aboveDustLimit": 10
+    },
+    "ungc": {
+      "rows": 763,
+      "skipped": {
+        "computedK": 515,
+        "noColorNoVelocity": 106
+      },
+      "coloured": 327,
+      "aboveDustLimit": 20
+    },
+    "velocities": {
+      "ngc": {
+        "rows": 10207,
+        "approaching": 40
+      },
+      "ungc": {
+        "rows": 761,
+        "approaching": 79
+      }
+    }
+  },
+  "frozenSha256": "f2e3dfd52586729d0924e2153f02166cd6fdcf6313bca90035fbd824f31780f1"
+}

@@ -14,27 +14,67 @@ const MapLayers={
   this.cancelLoads([]);
   this.boot=boot||MAP_LAYER_BOOT;this.waitingGeometry=globalThis.MapSlice?.mode==='radial'&&!boot;
   this.cache.clear();this.errors.clear();this.slices.clear();this.ready.clear();this.admitted.clear();
-  this.visible=[];this.visibleMap.clear();this.wanted.clear();this.landmarkContext=null;this.lastUpdate=-Infinity;
+  this.visible=[];this.visibleMap.clear();this.wanted.clear();this.landmarkContext=null;this.aheadBox=null;this.lastUpdate=-Infinity;
  },
  category(o){return MapDetails.group(o);},
  manages(o){const category=this.category(o);return Object.hasOwn(this.boot.roots,category)&&(category!=='galaxy'||!!MapGeometry.model(o));},
  get(id){return this.visibleMap.get(id);},
- start(){if(this.boot.catalogRevision!==EXTENDED_BOOT.revision){this.error='Версии слоёв карты и каталога различаются';return;}if(typeof fetch==='function'||globalThis.PARUS_CATALOG_FILES)this.active=true;},
+ spineOnly(o){return o.region?.shape==='polyline'&&MapDetails.level(o)>=3&&!Number.isFinite(MapDetails.maxSpan(o))&&MapGeometry.model(o)?.kind==='spine';},
+ pointCandidates(){
+  const visible=this.visible,promoted=globalThis.MapFilters?.promoted,size=promoted?.size||0,pinned=ExtendedCatalog.pinned.size,core=OBJECTS.length,cached=this.pointCache;
+  if(cached&&cached.visible===visible&&cached.length===visible.length&&cached.promoted===promoted&&cached.size===size&&cached.pinned===pinned&&cached.core===core)return cached.objects;
+  const objects=visible.filter(o=>!this.spineOnly(o)||size>0&&promoted.has(o.id));
+  this.pointCache={visible,length:visible.length,promoted,size,pinned,core,objects};return objects;
+ },
+ start(){if(this.boot.catalogRevision!==EXTENDED_BOOT.revision){this.error='Версии слоёв карты и каталога различаются';return;}if(typeof fetch==='function'||globalThis.PARUS_CATALOG_FILES)this.active=true;if(this.active)globalThis.MapFilaments?.schedule();},
  sample(category){return{kind:category==='filament'||category==='supercluster'?'structure':category==='stellar-cluster'||category==='galaxy-cluster'?'cluster':category,cosmicSubtype:category,catalogClass:category,cosmicCatalog:true,type:category==='galaxy-cluster'?'Скопление галактик':''};},
  enabled(category,view=cam,viewportWidth=width){
   const memo=view===cam&&viewportWidth===width?MapDetails.frameMemo:null,key='layer:'+category,known=memo?.get(key);if(known!==undefined)return known;
   const result=this.computeEnabled(category,view,viewportWidth);memo?.set(key,result);return result;
  },
  computeEnabled(category,view,viewportWidth){if(globalThis.MapFilters?.narrow)return false;const o=this.sample(category);return (!globalThis.MapFilters||MapFilters.allowsCategory(category))&&ExtendedCatalog.matchesMap(o,true)&&MapDetails.visible(o,view.span,viewportWidth);},
+ viewBox(view,w,h,scale=1){const v=Cosmology.referenceView(view),pixel=v.span*scale/Math.max(1,w),cy=h*(w<700?.39:.5);return[v.x-.43*w*pixel,v.y-cy*pixel,v.x+.57*w*pixel,v.y+(h-cy)*pixel];},
+ boxFiles(category,box){
+  const files=[],visit=id=>{const n=this.boot.nodes[id],b=n.box;if(!(b[0]<=box[2]&&b[2]>=box[0]&&b[1]<=box[3]&&b[3]>=box[1]))return;if(n.file)files.push(n.file);else n.children.forEach(visit);};
+  visit(this.boot.roots[category]);return files;
+ },
  filesForView(view,w,h){
-  const v=Cosmology.referenceView(view),pixel=v.span/Math.max(1,w),cy=h*(w<700?.39:.5),box=[v.x-.43*w*pixel,v.y-cy*pixel,v.x+.57*w*pixel,v.y+(h-cy)*pixel],result=new Map();
-  const intersects=b=>b[0]<=box[2]&&b[2]>=box[0]&&b[1]<=box[3]&&b[3]>=box[1];
-  for(const [category,root] of Object.entries(this.boot.roots)){
-   const files=[];if(this.enabled(category,view,w)){const visit=id=>{const n=this.boot.nodes[id];if(!intersects(n.box))return;if(n.file)files.push(n.file);else n.children.forEach(visit);};visit(root);}result.set(category,files);
-  }return result;
+  const box=this.viewBox(view,w,h),result=new Map();
+  for(const category of Object.keys(this.boot.roots))result.set(category,this.enabled(category,view,w)?this.boxFiles(category,box):[]);
+  return result;
+ },
+ packLimit:4,unpackBudgetMs:6,urgentBudgetMs:40,packCategory:'filament',lookahead:2,aheadBox:null,
+ packed(file){const pack=globalThis.MapFilaments;return pack?.covers(this.boot,file)?pack:null;},
+ ahead(){
+  const pack=globalThis.MapFilaments;
+  if(!pack?.usable()||pack.status()!=='ready'||pack.treeIndex(this.boot)<0||!this.enabled(this.packCategory))return null;
+  const need=this.viewBox(cam,width,height),wide=this.viewBox(cam,width,height,this.lookahead);
+  const goal=typeof cameraGoal==='undefined'?null:cameraGoal;
+  if(goal&&[goal.x,goal.y,goal.span].every(Number.isFinite)&&this.enabled(this.packCategory,goal,width)){
+   const next=this.viewBox(goal,width,height);
+   for(const box of [need,wide]){box[0]=Math.min(box[0],next[0]);box[1]=Math.min(box[1],next[1]);box[2]=Math.max(box[2],next[2]);box[3]=Math.max(box[3],next[3]);}
+  }
+  return{need,wide};
+ },
+ leafBox(file){
+  let boxes=this.leafBoxes;
+  if(boxes?.boot!==this.boot){boxes={boot:this.boot,files:new Map()};for(const node of this.boot.nodes)if(node.file)boxes.files.set(node.file,node.box);this.leafBoxes=boxes;}
+  return boxes.files.get(file);
+ },
+ near(pad=0){
+  const parts=this.parts;if(parts?.members!==this.visible)return this.visible;
+  const v=Cosmology.referenceView(cam),pixel=v.span/Math.max(1,width),cy=height*(width<700?.39:.5),box=[v.x-(.43*width+pad)*pixel,v.y-(cy+pad)*pixel,v.x+(.57*width+pad)*pixel,v.y+(height-cy+pad)*pixel],result=[];
+  for(const part of parts.list){const b=part.box;if(!b||b[0]<=box[2]&&b[2]>=box[0]&&b[1]<=box[3]&&b[3]>=box[1])for(const o of part.objects)result.push(o);}
+  return result;
+ },
+ within(box,outer){return!!outer&&box[0]>=outer[0]&&box[1]>=outer[1]&&box[2]<=outer[2]&&box[3]<=outer[3];},
+ unpack(file){
+  const objects=MapFilaments.rows(this.boot,file).map(r=>ExtendedCatalog.decode(r));for(const o of objects)ExtendedCatalog.prepareGalaxy(o);
+  this.cache.set(file,objects);this.errors.delete(file);return objects;
  },
  load(file){
   if(this.cache.has(file)){const rows=this.cache.get(file);this.cache.delete(file);this.cache.set(file,rows);return Promise.resolve(rows);}
+  if(this.packed(file)?.status()==='ready')return Promise.resolve(this.unpack(file));
   const boot=this.boot,key=boot.dataRoot+'/'+file;
   if(this.inflight.has(key))return this.inflight.get(key);
   const load=typeof AbortController==='function'?{controller:new AbortController()}:null;
@@ -43,19 +83,34 @@ const MapLayers={
   this.inflight.set(key,promise);return promise;
  },
  update(now){
-  if(!this.active||this.waitingGeometry||now-this.lastUpdate<180)return;this.lastUpdate=now;
-  const groups=this.filesForView(cam,width,height);this.wanted=new Set([...groups.values()].flat());
+  if(!this.active||this.waitingGeometry)return;
+  const ahead=this.ahead();if(now-this.lastUpdate<180&&(!ahead||this.within(ahead.need,this.aheadBox)))return;this.lastUpdate=now;
+  const groups=this.filesForView(cam,width,height);
+  this.aheadBox=ahead?ahead.wide:null;if(ahead)groups.set(this.packCategory,this.boxFiles(this.packCategory,ahead.wide));
+  this.wanted=new Set([...groups.values()].flat());
   this.cancelLoads([...this.wanted].map(file=>this.boot.dataRoot+'/'+file));
   // Load the structural context before its smaller objects. A pending larger
   // cut keeps the previous complete one, while newly exposed detail waits.
   const ordered=['filament','galaxy-cluster','galaxy','stellar-cluster','nebula','supercluster','void'];
-  for(const category of ordered)for(const file of groups.get(category)||[])if(!this.cache.has(file)&&this.inflight.size+ExtendedCatalog.inflight.size<4&&now-(this.errors.get(file)??-Infinity)>3000)this.load(file).catch(()=>{});
+  const missing=ordered.flatMap(category=>(groups.get(category)||[]).filter(file=>!this.cache.has(file))),packed=missing.filter(file=>this.packed(file));
+  const pack=packed.length?MapFilaments.status():null,started=performance.now();let unpacked=0,waiting=0;
+  const budget=ahead&&!this.within(ahead.need,this.slices.get(this.packCategory)?.box)?this.urgentBudgetMs:this.unpackBudgetMs;
+  if(pack==='pending'&&packed.length>this.packLimit)MapFilaments.request().catch(()=>{});
+  for(const file of missing){
+   if(pack&&this.packed(file)){
+    if(pack==='ready'){if(!unpacked||performance.now()-started<budget){this.unpack(file);unpacked++;}else waiting++;continue;}
+    if(packed.length>this.packLimit)continue;
+   }
+   if(this.inflight.size+ExtendedCatalog.inflight.size<4&&now-(this.errors.get(file)??-Infinity)>3000)this.load(file).catch(()=>{});
+  }
+  if(waiting)this.lastUpdate=-Infinity;
   let changed=false;
   for(const [category,files] of groups){
    const key=files.join('|'),ready=files.every(file=>this.cache.has(file));this.ready.set(category,ready);
-   if(ready&&this.slices.get(category)?.key!==key){this.slices.set(category,{key,objects:files.flatMap(file=>this.cache.get(file))});changed=true;}
+   if(ready&&this.slices.get(category)?.key!==key){const parts=files.map(file=>({box:this.leafBox(file),objects:this.cache.get(file)}));this.slices.set(category,{key,parts,objects:parts.flatMap(part=>part.objects)});changed=true;}
+   if(ready&&category===this.packCategory)this.slices.get(category).box=this.aheadBox;
   }
-  if(changed){this.visible=[...this.slices.values()].flatMap(q=>q.objects);this.visibleMap=new Map(this.visible.map(o=>[o.id,o]));}
+  if(changed){this.visible=[...this.slices.values()].flatMap(q=>q.objects);this.visibleMap=new Map(this.visible.map(o=>[o.id,o]));this.parts={members:this.visible,list:[...this.slices.values()].flatMap(q=>q.parts)};}
   // Full visible layers are protected. Only old, offscreen tiles are evicted.
   if(this.cache.size>this.wanted.size+16)for(const file of this.cache.keys()){if(!this.wanted.has(file))this.cache.delete(file);if(this.cache.size<=this.wanted.size+16)break;}
   if(this.admitted.size>this.admittedLimit)this.pruneAdmitted();

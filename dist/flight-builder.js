@@ -54,6 +54,11 @@ const FlightBuilder = {
       !!this.source &&
       ['star', 'home'].includes(this.source.kind) &&
       (!state.destroyed.includes(this.source.id) || (this.readOnly && this.draft.burst));
+    const chosen = this.readOnly ? this.draft : FlightSetup.chosen();
+    this.optics = {
+      collector: !!chosen.collector,
+      burst: !!chosen.burst && (this.readOnly || this.source?.id !== 'sol'),
+    };
     this.sanitizeDraft();
     if (!this.readOnly && this.source?.id === 'sol') this.draft.burst = false;
     $('builderTitle').textContent = 'План полёта';
@@ -94,11 +99,17 @@ const FlightBuilder = {
     const key = e.dataset.setup;
     this.changedKeys?.add(key);
     if (e.type === 'checkbox') {
-      this.draft[key] = e.checked;
-      if (key === 'sail' && !e.checked) {
-        this.draft.collector = false;
-        this.draft.burst = false;
-      }
+      if (key === 'sail') {
+        if (!e.checked) this.optics = { collector: this.draft.collector, burst: this.draft.burst };
+        Object.assign(this.draft, {
+          sail: e.checked,
+          collector: e.checked && this.optics.collector,
+          burst: e.checked && this.optics.burst,
+        });
+      } else if (key === 'collector' || key === 'burst') {
+        this.optics[key] = e.checked;
+        this.draft[key] = e.checked && this.draft.sail;
+      } else this.draft[key] = e.checked;
     } else if (key === 'burstSpectrum') {
       this.draft[key] = e.value;
     } else if (key === 'arrivalFuelPercent') {
@@ -148,9 +159,12 @@ const FlightBuilder = {
       : 'Для светового разгона нужна звезда в точке старта';
     $('collectorOption').classList.toggle('unavailable', !c.sail);
     $('burstOption').classList.toggle('unavailable', !c.sail);
-    $('setupCollector').disabled = this.readOnly || !this.starAvailable || !c.sail;
-    $('setupBurst').disabled =
-      this.readOnly || !c.sail || !this.starAvailable || this.source.id === 'sol';
+    $('setupCollector').disabled = this.readOnly || !this.starAvailable;
+    $('setupBurst').disabled = this.readOnly || !this.starAvailable || this.source.id === 'sol';
+    if (!c.sail && this.starAvailable) {
+      $('setupCollector').checked = this.optics.collector;
+      $('setupBurst').checked = this.optics.burst;
+    }
     $('setupDiffraction').disabled =
       this.readOnly || !this.starAvailable || !c.sail || !c.collector;
     $('diffractionOption').classList.toggle('unavailable', !c.sail || !c.collector);
@@ -840,16 +854,19 @@ const FlightBuilder = {
         ship +
         '<text x="180" y="81" text-anchor="middle">топливо → фотоны → тяга</text>';
   },
+  stored() {
+    return this.draft.sail || !this.starAvailable ? this.draft : { ...this.draft, ...this.optics };
+  },
   apply(fly = false) {
     if (this.readOnly) return;
     this.sanitizeDraft();
     if (this.context) {
-      FlightQueue.setSetup(this.context.selected, this.draft);
+      FlightQueue.setSetup(this.context.selected, this.stored());
       $('flightBuilder').close();
       // The live flight can arrive while a future plan's dialog is open.
       if (!state.flight && !state.itinerary.some(n => n.id === this.context.selected)) {
         state.selected = this.context.selected;
-        state.flightSetup = FlightSetup.normalize(this.draft);
+        state.flightSetup = FlightSetup.normalize(this.stored());
         FlightSetup.sync();
         if (fly) launchSelectedTarget();
         else { persist(); renderUI(); }
@@ -858,7 +875,7 @@ const FlightBuilder = {
       return;
     }
     state.flightSetup = FlightSetup.storeDraft(
-      this.draft,
+      this.stored(),
       this.preferred || FlightSetup.preferred(),
       this.source,
       this.changedKeys,

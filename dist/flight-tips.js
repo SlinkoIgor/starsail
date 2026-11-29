@@ -28,6 +28,66 @@ const ExpeditionTutorial = {
   touch() {
     return FlightSetup.mobile();
   },
+  folded: false,
+  sheetStep: null,
+  sheetShown() {
+    return !!state.tutorialStep && this.touch() && !$('tutorialCard').hidden;
+  },
+  motion: null,
+  track() {
+    const goal = cameraGoal;
+    this.motion = goal && this.touch() && (Math.abs(Math.log(goal.span / cam.span)) > 0.35 ||
+      Math.hypot(goal.x - cam.x, goal.y - cam.y) > 0.25 * Math.max(goal.span, cam.span)) ? goal : null;
+  },
+  moving() {
+    return !!state.tutorialStep && this.touch() && (!!this.approach || (!!cameraGoal && cameraGoal === this.motion));
+  },
+  aim() {
+    if (!this.touch()) return {x: width / 2, y: cameraViewportHeight() / 2};
+    const v = routeViewport(true);
+    return {x: (v.left + v.right) / 2, y: (v.top + v.bottom) / 2, v};
+  },
+  centered(p, span, at = this.aim()) {
+    return {
+      x: p.x - ((at.x - width * 0.43) * span) / width,
+      y: p.y - ((at.y - mapOriginY()) * span) / width,
+      span,
+    };
+  },
+  fold(folded) {
+    if (!this.sheetShown() || this.moving() || this.folded === folded) return;
+    this.folded = folded;
+    this.render();
+  },
+  bindSheet() {
+    $('tutorialHandle').onclick = () => this.fold(!this.folded);
+    $('tutorialText').addEventListener('click', e => {
+      const more = e.target.closest?.('.tutorial-more-hint') && $('tutorialText').querySelector('.tutorial-more'),
+        copy = $('tutorialCard').querySelector('.tutorial-copy');
+      if (more) copy.scrollTo({top: more.offsetTop - copy.offsetTop, behavior: 'smooth'});
+    });
+    for (const node of [$('tutorialCard'), $('flightCard')]) {
+      let start = null;
+      node.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        start = e.touches.length === 1 && this.sheetShown()
+          ? {x: t.clientX, y: t.clientY, box: node.id === 'flightCard' ? node : e.target.closest?.('.tutorial-copy')}
+          : null;
+      }, {passive: true});
+      node.addEventListener('touchmove', e => {
+        if (!start) return;
+        const t = e.touches[0], dx = t.clientX - start.x, dy = t.clientY - start.y;
+        if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+        const box = start.box, down = dy > 0;
+        start = null;
+        if (down === this.folded) return;
+        if (box && (down ? box.scrollTop > 0 : box.scrollTop + box.clientHeight < box.scrollHeight - 1)) return;
+        this.fold(down);
+      }, {passive: true});
+      node.addEventListener('touchend', () => { start = null; });
+      node.addEventListener('touchcancel', () => { start = null; });
+    }
+  },
   rate() {
     return this.touch() ? 1 : this.startRate;
   },
@@ -120,7 +180,7 @@ const ExpeditionTutorial = {
     app.dataset.tutorial = step;
     app.dataset.tutorialParts = TUTORIAL_STEPS.slice(0, TUTORIAL_STEPS.indexOf(step) + 1).join(' ');
     const held = this.between('search', 'farewell', step);
-    for (const id of this.heldButtons) $(id).inert = held;
+    for (const id of this.heldButtons) $(id).inert = held && !(id === 'zenBtn' && step === 'zen');
     UIContent.text($('startTutorial'), step ? 'Отключить обучение' : 'Начать обучение');
     resize();
   },
@@ -142,6 +202,7 @@ const ExpeditionTutorial = {
     renderUI();
   },
   go(next) {
+    this.motion = null;
     this.setStep(next);
     persist();
     renderUI();
@@ -153,6 +214,8 @@ const ExpeditionTutorial = {
     else if (next === 'destination' || next === 'launch' || next === 'blackhole') this.showMap();
     else if (next === 'hole') select(this.farTarget);
     else if (next === 'universe') this.showUniverse(true);
+    else if (this.touch() && (next === 'reach' || next === 'objects')) this.showUniverse();
+    this.track();
     if (cameraGoal) this.render();
   },
   advance() {
@@ -194,6 +257,7 @@ const ExpeditionTutorial = {
       this.finish();
       return;
     }
+    if (step === 'zen') setZenMode(false);
     this.go(this.after(step));
   },
   blocked(step = state.tutorialStep) {
@@ -214,6 +278,7 @@ const ExpeditionTutorial = {
   questChosen() {
     if (state.tutorialStep !== 'quests') return;
     delete state.quests.starterPending;
+    if (this.touch()) Quests.close();
     this.go('farewell');
   },
   freeFlight() {
@@ -223,7 +288,7 @@ const ExpeditionTutorial = {
   },
   orbitsSpan(hole) {
     const rows = typeof NuclearStars === 'undefined' ? [] : NuclearStars.rows.filter(q => q.e < 1),
-      v = routeViewport(), cx = width / 2, cy = cameraViewportHeight() / 2,
+      at = this.aim(), v = at.v || routeViewport(), cx = at.x, cy = at.y,
       halfWidth = Math.min(cx - v.left, v.right - cx), halfHeight = Math.min(cy - v.top, v.bottom - cy);
     let span = 0;
     for (const q of rows) for (let n = 0; n < 90; n++) {
@@ -236,11 +301,11 @@ const ExpeditionTutorial = {
     const hole = MapLayout.project(object(this.farTarget)), near = this.centerRuler * width / GRID_TARGET_PIXELS,
       calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
       wide = slow && !calm ? this.orbitsSpan(hole) : 0, staged = wide > near * 2,
-      view = centeredCamera(hole, staged ? wide : near);
+      at = this.aim(), view = this.centered(hole, staged ? wide : near, at);
     releaseShipCamera();
     cameraGoal = {...view, focus: this.farTarget};
     updateMapHeading();
-    this.approach = staged ? {goal: cameraGoal, hole, span: near} : null;
+    this.approach = staged ? {goal: cameraGoal, hole, span: near, at} : null;
   },
   followApproach() {
     const a = this.approach;
@@ -248,7 +313,7 @@ const ExpeditionTutorial = {
     const arrived = !cameraGoal && cam.x === a.goal.x && cam.y === a.goal.y && cam.span === a.goal.span;
     this.approach = null;
     if (a.gliding || !arrived || state.tutorialStep !== 'center') return;
-    glideCamera(centeredCamera(a.hole, a.span), a.hole, this.approachSeconds);
+    glideCamera(this.centered(a.hole, a.span, a.at), a.hole, this.approachSeconds);
     this.approach = {goal: cameraGoal, gliding: true};
   },
   showGalaxy() {
@@ -260,6 +325,10 @@ const ExpeditionTutorial = {
     else glideCamera(view, FlightView.ship(), this.neighbourSeconds);
   },
   universeView() {
+    if (this.touch()) {
+      const v = routeViewport(true), r = Math.max(40, Math.min((v.right - v.left) / 2, (v.bottom - v.top) / 2 - 26));
+      return this.centered({x: 0, y: 0}, clampCameraSpan(this.universeRadius() * width / r), {x: (v.left + v.right) / 2, y: (v.top + v.bottom) / 2 - 14});
+    }
     const view = UniverseMap.overview(), hud = document.querySelector('.telemetry')?.getBoundingClientRect();
     if (!(hud?.height > 0)) return view;
     const scale = width / view.span, r = this.universeRadius() * scale, cy = mapOriginY() - view.y * scale,
@@ -280,6 +349,10 @@ const ExpeditionTutorial = {
     return !!cameraGoal?.glide;
   },
   showMap() {
+    this.frameMap();
+    this.track();
+  },
+  frameMap() {
     const step = state.tutorialStep;
     if (!step) return;
     if (this.allows('neighbour')) {
@@ -348,14 +421,15 @@ const ExpeditionTutorial = {
     this.setStep(o.id === this.firstTarget ? 'propulsion' : o.id === this.farTarget ? 'sail' : 'supernova');
     return true;
   },
-  setup(s = state) {
+  setup(s = state, resolved = true) {
     const step = s.tutorialStep;
     if ((step === 'propulsion' || step === 'launch') && s.selected === this.firstTarget)
       return {...FlightSetup.defaults(s), sail: false, collector: false};
-    const source = s.planningSource || object(s.current), used = new Set(s.destroyed);
-    if (this.between('neighbour', 'burst', step)) return FlightSetup.resolve(FlightSetup.preferred(s), source, used);
+    const source = s.planningSource || object(s.current), used = new Set(s.destroyed),
+      setup = resolved ? FlightSetup.resolve(FlightSetup.preferred(s), source, used) : FlightSetup.preferred(s);
+    if (this.between('neighbour', 'burst', step)) return setup;
     if (!this.between('star', 'collector', step)) return null;
-    return {...FlightSetup.resolve(FlightSetup.preferred(s), source, used), burst: false};
+    return {...setup, burst: false};
   },
   guided(f) {
     const step = state.tutorialStep;
@@ -547,6 +621,19 @@ const ExpeditionTutorial = {
   recommends(id) {
     return state.tutorialStep === 'quests' && id === Quests.starterId;
   },
+  reachFigure() {
+    const far = (x, y, side = '') => '<g class="tutorial-reach-far' + side + '"><circle cx="' + x + '" cy="' + y + '" r="1.5"/><path d="M' +
+      (x + (side ? -3.5 : 3.5)) + ' ' + y + 'h' + (side ? -5 : 5) + 'm' + (side ? 2 : -2) + ' -1.6l' + (side ? -2 : 2) + ' 1.6l' + (side ? 2 : -2) + ' 1.6"/></g>';
+    return '<figure class="tutorial-figure tutorial-reach" role="img" aria-label="Предел полёта: до галактик внутри штрихпунктирной окружности корабль долетит, галактики за ней удаляются быстрее, чем он успевает их догнать">' +
+      '<svg viewBox="-91 -36 182 72" aria-hidden="true">' +
+      '<circle class="tutorial-reach-limit" cy="3" r="25"/>' +
+      '<path class="tutorial-reach-course" d="M4 0L14 -8M-4 0L-13 -9M-3 5L-15 10"/>' +
+      '<g class="tutorial-reach-near"><circle cx="15.5" cy="-9" r="1.6"/><circle cx="-14.5" cy="-10.5" r="1.6"/><circle cx="-16.5" cy="11" r="1.6"/></g>' +
+      '<path class="tutorial-reach-ship" d="M5 2L-3 -1L-1 2L-3 5Z"/>' +
+      far(40, -9) + far(58, 9) + far(44, 23) + far(-40, -12, ' left') + far(-58, 4, ' left') + far(-43, 21, ' left') +
+      '<text y="-27">ПРЕДЕЛ ПОЛЁТА</text><text y="20">долетит</text><text class="muted" x="62" y="-22">не догнать</text><text class="muted" x="-64" y="-22">не догнать</text>' +
+      '</svg></figure>';
+  },
   brakingFigure() {
     const gas = Array.from({length: 15}, (_, i) =>
       '<rect x="65" y="' + ((i % 5) - 2) * 10 + '" width="1.6" height="1.6" style="animation-delay:-' +
@@ -572,7 +659,8 @@ const ExpeditionTutorial = {
       title: 'Добро пожаловать на «Ковчег»',
       text: () => '«Ковчег» — межзвёздный корабль. На нём можно долететь до соседней звезды или пересечь всю Вселенную.\n' +
         (OrbitalMotion.onEarth(state) ? 'Экспедиция стартует с Земли. ' : '') +
-        'Обучение покажет приборы корабля и поможет проложить первый курс.',
+        'Обучение покажет приборы корабля и поможет проложить первый курс.' +
+        (ExpeditionTutorial.touch() ? '\nПодсказки появляются внизу экрана. Потяните карточку вниз, чтобы свернуть её, и вверх — чтобы вернуть.' : ''),
     },
     time: {
       title: 'Темп времени', anchor: 'timeControls',
@@ -620,8 +708,7 @@ const ExpeditionTutorial = {
     launch: {
       title: 'Полёт к Альфе Центавра', anchor: 'launchBtn',
       text: () => (ExpeditionTutorial.touch()
-        ? 'Нажмите {launch} в карточке звезды. В полёте над карточкой появятся два прибора: скорость «Ковчега» в процентах от скорости света (c) ' +
-          'и замедление времени — сколько лет проходит на Земле за один год на корабле.'
+        ? 'Нажмите {launch} в карточке звезды. В полёте справа от линейки появятся скорость «Ковчега» и замедление времени.'
         : 'Нажмите «Лететь» в карточке звезды. Следите за картой и приборами: в полёте меняются скорость, масса и ход часов.') +
         ExpeditionTutorial.tempoText(),
     },
@@ -644,10 +731,13 @@ const ExpeditionTutorial = {
     sail: {
       title: 'Расстояние до цели', anchor: 'arrivalEstimate',
       text: () => {
-        const setup = FlightSetup.read();
+        const setup = FlightSetup.read(), touch = ExpeditionTutorial.touch();
         if (setup.sail && !setup.collector)
           return 'Парус раскрыт, но рассеянного света звезды для разгона мало. Включите ' +
-            (ExpeditionTutorial.touch() ? 'коллектор {collector}' : '«Коллектор»') + ': он соберёт свет в луч.';
+            (touch ? 'коллектор {collector}' : '«Коллектор»') + ': он соберёт свет в луч.';
+        if (!setup.sail && FlightSetup.chosen().collector)
+          return 'Коллектор соберёт свет звезды в луч, но без паруса этому лучу нечего толкать. Включите ' +
+            (touch ? 'парус {sail}' : '«Парус»') + '.';
         return 'До Стрельца A* ' + ExpeditionTutorial.shown('targetDistance') + '. Только на тяге двигателя перелёт займёт ' +
           ExpeditionTutorial.shown('arrivalProper') + ' по бортовым часам.\n' +
           'С фотонным парусом «Ковчег» долетит намного быстрее. Солнечные паруса уже летали: японский IKAROS в 2010 году, ' +
@@ -696,7 +786,8 @@ const ExpeditionTutorial = {
         return (rows.length ? 'Пунктирные линии — пути звёзд вокруг Стрельца A*. На карте ' + rows.length +
             ' звёзд с измеренными траекториями. ' : '') +
           (host?.e < 1 ? '«Ковчег» стоит у ' + host.name + ': она обходит чёрную дыру за ' +
-            ExpeditionTutorial.yearsText(NuclearStars.period(host)) + (host === fastest ? ' — быстрее остальных' : '') + '.' : '') + '\n' +
+            ExpeditionTutorial.yearsText(NuclearStars.period(host)) + (host === fastest ? ' — быстрее остальных' : '') + '.' : '') +
+          (rows.length || host?.e < 1 ? '\n{more}\n' : '\n') +
           'Рядом с чёрной дырой время идёт чуть медленнее из-за её гравитации. Когда звезда S2 проходит ближайшую к чёрной дыре точку орбиты, ' +
           'её часы отстают примерно на минуту в сутки: сказываются гравитация чёрной дыры и скорость самой звезды. ' +
           'Это измерили по покраснению света звезды.';
@@ -720,12 +811,14 @@ const ExpeditionTutorial = {
     supernova: {
       title: 'Расстояние до цели', anchor: 'arrivalEstimate',
       text: () => {
-        const setup = FlightSetup.read(), light = setup.sail && setup.collector,
+        const setup = FlightSetup.read(), light = setup.sail && setup.collector, touch = ExpeditionTutorial.touch(),
           time = QuickFlight.issueReason ? '' : (light ? ' С парусом и коллектором перелёт займёт ' : ' Сейчас перелёт займёт ') +
             ExpeditionTutorial.shown('arrivalProper') + ' по бортовым часам.';
+        if (!setup.sail && FlightSetup.chosen().burst)
+          return 'Сверхновая выбрана, но без паруса её свет не разгонит корабль. Включите ' + (touch ? 'парус {sail}' : '«Парус»') + '.';
         return 'До Андромеды ' + ExpeditionTutorial.shown('targetDistance') + '.' + time + '\n' +
           'Для межгалактических перелётов есть более мощный способ разгона — вспышка сверхновой. ' +
-          (ExpeditionTutorial.touch() ? 'Включите сверхновую {burst} в карточке цели.' : 'Включите «Сверхновая» в карточке цели.');
+          (touch ? 'Включите сверхновую {burst} в карточке цели.' : 'Включите «Сверхновая» в карточке цели.');
       },
     },
     burst: {
@@ -767,7 +860,8 @@ const ExpeditionTutorial = {
       text: () => {
         const limit = ExpeditionTutorial.flightLimit();
         return 'Чем дальше галактика, тем быстрее она удаляется. Самые далёкие «Ковчег» не догонит никогда, даже на скорости, близкой к световой.\n' +
-          (limit ? 'Граница достижимого отмечена на карте штрихпунктирной окружностью вокруг корабля с подписью «Предел полёта». Сейчас её радиус — ' + limit.text + '.'
+          (limit ? (ExpeditionTutorial.touch() ? 'Сейчас радиус предела полёта — ' + limit.text + '.\n{reach}'
+              : 'Граница достижимого отмечена на карте штрихпунктирной окружностью вокруг корабля с подписью «Предел полёта». Сейчас её радиус — ' + limit.text + '.')
             : 'Расширение Вселенной сейчас выключено в настройках, поэтому границы достижимого на карте нет.');
       },
     },
@@ -808,7 +902,9 @@ const ExpeditionTutorial = {
     },
     zen: {
       title: 'Режим дзен',
-      text: 'Режим дзен убирает с экрана приборы и панели: остаётся только карта. Выйти из него можно той же кнопкой.',
+      text: () => zenMode
+        ? 'Режим дзен включён: на экране осталась только карта. «Далее» вернёт приборы и панели.'
+        : 'Режим дзен убирает с экрана приборы и панели: остаётся только карта. Выйти из него можно той же кнопкой.\nПопробуйте включить его.',
     },
     quests: {
       title: () => Quests.isOpen ? 'Выберите квест' : 'Квесты',
@@ -868,13 +964,26 @@ const ExpeditionTutorial = {
     this.sync();
     this.followApproach();
     this.layout();
-    const step = state.tutorialStep, card = $('tutorialCard');
+    const step = state.tutorialStep, card = $('tutorialCard'), sheet = !!step && this.touch();
+    const cruising = sheet && step === 'flight' && !!state.flight;
     const hideCard = !step || step === 'card' || step === 'holecard' ||
-      ((step === 'flight' || step === 'voyage' || step === 'crossing') && !!state.flight);
+      ((step === 'flight' || step === 'voyage' || step === 'crossing') && !!state.flight && !cruising);
+    if (this.sheetStep !== step) {
+      this.sheetStep = step;
+      this.folded = false;
+    }
+    const busy = sheet && this.moving(), mode = !sheet ? '' : this.folded || busy ? 'folded' : 'open', drift = busy ? 'true' : '';
+    if (card.dataset.sheet !== mode) card.dataset.sheet = mode;
+    if ((card.dataset.moving || '') !== drift) card.dataset.moving = drift;
+    UIPatch.toggle($('app'), 'has-sheet', sheet && !hideCard);
     UIPatch.set(card, 'hidden', hideCard);
     if (hideCard) return;
     const lesson = this.lessons[step];
-    let body = typeof lesson.text === 'function' ? lesson.text() : lesson.text;
+    let body = cruising
+      ? 'Справа от линейки — два показателя полёта.\n' +
+        'Скорость показана в процентах от скорости света (c). Достичь скорости света корабль не может.\n' +
+        'Замедление времени 1 : 2 означает, что за один год на корабле на Земле проходит два. Чем ближе скорость к световой, тем медленнее идут бортовые часы.'
+      : typeof lesson.text === 'function' ? lesson.text() : lesson.text;
     let action = 'Далее', alt = '', waiting = false, library = '', spotOn = null;
     const anchorId = typeof lesson.anchor === 'function' ? lesson.anchor() : lesson.anchor;
     let anchor = anchorId && $(anchorId).getBoundingClientRect();
@@ -932,7 +1041,7 @@ const ExpeditionTutorial = {
     } else if (this.allows('propulsion')) {
       sides = ['left', 'above', 'below', 'right'];
       frame = $('flightCard').getBoundingClientRect();
-      if (step === 'flight' || step === 'voyage' || step === 'crossing') action = 'Завершить обучение';
+      if (step === 'flight' || step === 'voyage' || step === 'crossing') action = cruising ? '' : 'Завершить обучение';
       if (step === 'star' || ready) action = '';
       if (ready) anchor = $('objectCardBtn').getBoundingClientRect();
       if (step === 'propulsion' || step === 'sail' || step === 'supernova')
@@ -954,19 +1063,40 @@ const ExpeditionTutorial = {
         if (!blocked && step !== 'launch') library = step === 'burst' ? 'Сверхновая в библиотеке' : 'Как летает «' + SHIP_NAME + '»';
       }
     }
-    UIContent.text($('tutorialTitle'), typeof lesson.title === 'function' ? lesson.title() : lesson.title);
-    UIContent.html($('tutorialText'), body.split('\n').map(line =>
-      line === '{figure}' ? this.brakingFigure() : line === '{legend}' ? this.legendFigure() : this.paragraph(line)).join(''));
+    UIContent.text($('tutorialTitle'), cruising ? 'Скорость и замедление времени' : typeof lesson.title === 'function' ? lesson.title() : lesson.title);
+    const mark = this.tour[step] && $(this.tour[step]).querySelector('svg')?.innerHTML;
+    UIContent.html($('tutorialIcon'), mark ? mark.replace(/ id="[^"]*"/g, '') : '<use href="#tip-icon"/>');
+    const lines = body.split('\n'), cut = sheet ? lines.indexOf('{more}') : -1,
+      block = line => line === '{figure}' ? this.brakingFigure() : line === '{legend}' ? this.legendFigure()
+        : line === '{reach}' ? this.reachFigure() : this.paragraph(line),
+      blocks = part => part.filter(line => line !== '{more}').map(block).join('');
+    UIContent.html($('tutorialText'), cut < 0 ? blocks(lines) : blocks(lines.slice(0, cut)) +
+      '<button type="button" class="tutorial-more-hint">Подробнее ↓</button><div class="tutorial-more">' + blocks(lines.slice(cut + 1)) + '</div>');
     const next = $('tutorialNext'), shortcut = !!action;
     UIContent.text(next, shortcut && !this.touch() ? action + ' [Пробел]' : action);
     UIPatch.set(next, 'ariaKeyShortcuts', shortcut ? 'Space' : null);
-    UIPatch.set(next, 'hidden', !action);
+    UIPatch.set(next, 'hidden', !action || (sheet && waiting));
     UIContent.text($('tutorialAlt'), alt);
     UIPatch.set($('tutorialAlt'), 'hidden', !alt);
     UIPatch.set($('skipTutorial'), 'hidden', step !== 'welcome');
     UIContent.text($('tutorialLibraryLabel'), library);
     UIPatch.set($('tutorialLibrary'), 'hidden', !library);
-    UIPatch.style(card, 'visibility', waiting ? 'hidden' : '');
+    UIPatch.style(card, 'visibility', waiting && !sheet ? 'hidden' : '');
+    if (sheet) {
+      const handle = $('tutorialHandle');
+      UIPatch.attr(handle, 'aria-expanded', String(!this.folded));
+      UIPatch.attr(handle, 'aria-label', this.folded ? 'Развернуть подсказку' : 'Свернуть подсказку');
+      UIPatch.style(card, 'left', '');
+      UIPatch.style(card, 'top', '');
+      const copy = card.querySelector('.tutorial-copy'), more = mode === 'open' && $('tutorialText').querySelector('.tutorial-more'),
+        limit = more?.offsetParent ? more.offsetTop - copy.offsetTop : 0, root = document.documentElement.style;
+      UIPatch.style(copy, 'maxHeight', limit > 0 ? limit + 'px' : '');
+      const tall = Math.round(card.getBoundingClientRect().height) + 'px';
+      if (root?.getPropertyValue('--sheet-height') !== tall) root?.setProperty('--sheet-height', tall);
+      const low = Math.round($('flightCard').getBoundingClientRect().height) + 'px';
+      if (root?.getPropertyValue('--card-height') !== low) root?.setProperty('--card-height', low);
+      return;
+    }
     this.tracked = panel ? {panel, sides, x: NaN, y: NaN} : spotOn && !waiting ? {spot: spotOn, sides, x: NaN, y: NaN} : null;
     if (this.tracked) this.follow();
     else if (anchor && !waiting) this.place(card, anchor, sides, frame);

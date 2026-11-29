@@ -277,8 +277,10 @@ assert.ok(FlightSetup.read().sail&&FlightSetup.read().collector&&!FlightSetup.re
 assert.equal(state.manualSetup,undefined,'guided switches leave the automatic phone preset in place');
 assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Подробный план')&&!lesson().includes('Нажмите «Лететь»'));
 delete window.matchMedia;
-QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');assert.ok(!FlightSetup.read().collector);
-QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');
+QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');assert.ok(!FlightSetup.read().collector&&FlightSetup.chosen().collector,'the sail leaves the collector switch alone');
+assert.equal(lesson(),'<p>Коллектор соберёт свет звезды в луч, но без паруса этому лучу нечего толкать. Включите «Парус».</p>');
+QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'collector','the kept collector returns with the sail');
+QuickFlight.toggle('collector');assert.equal(state.tutorialStep,'sail');
 assert.equal(lesson(),'<p>Парус раскрыт, но рассеянного света звезды для разгона мало. Включите «Коллектор»: он соберёт свет в луч.</p>');
 QuickFlight.toggle('collector');assert.equal(state.tutorialStep,'collector');assert.equal($('launchBtn').disabled,false);assert.equal(ExpeditionTutorial.marksDistance(),false);
 assert.ok(lesson().includes('<p>Разгонять парус собранным светом звезды пока никто не пробовал — это допущение игры. Ближе всего нереализованный проект Роберта Форварда 1984 года: лазеры на солнечной энергии и линза диаметром 1000 км, которая фокусирует их луч на парусе за световые годы от Солнца.</p><p>С лучом «Ковчег» разгонится до '),'the collector lesson says that nobody has pushed a sail with gathered starlight and names the nearest proposal');
@@ -341,6 +343,10 @@ assert.equal(NuclearStars.rows.length,40);assert.deepEqual(NuclearStars.rows.map
 for(const q of NuclearStars.rows)assert.ok(object(q.id)?.orbit===q&&object(q.id).navigable,q.name+' is a map object with its trajectory');
 assert.ok(!lesson().includes('S111')&&!lesson().includes('вместе с часами')&&lesson().split('<p>').length===3,'the lesson names one star and stays short');
 assert.ok(lesson().endsWith('<p>Рядом с чёрной дырой время идёт чуть медленнее из-за её гравитации. Когда звезда S2 проходит ближайшую к чёрной дыре точку орбиты, её часы отстают примерно на минуту в сутки: сказываются гравитация чёрной дыры и скорость самой звезды. Это измерили по покраснению света звезды.</p>'));
+{const rate=speed;window.matchMedia=()=>({matches:true});renderUI();speed=rate;
+ const [lead,rest]=lesson().split('<button type="button" class="tutorial-more-hint">Подробнее ↓</button>');
+ assert.ok(lead.endsWith('быстрее остальных.</p>')&&rest.startsWith('<div class="tutorial-more"><p>Рядом с чёрной дырой')&&rest.endsWith('</p></div>'),'a phone keeps the note about clocks below the fold');
+ delete window.matchMedia;renderUI();assert.ok(!lesson().includes('tutorial-more'));}
 {const p=screen(object('sgr')),held=ExpeditionTutorial.tracked;assert.equal(held.spot,object('sgr'),'the lesson is tied to the black hole, not to a moving star');assert.ok(Math.abs(held.x-p.x)<1e-9);}
 assert.deepEqual([1,2,5,12,21,22,37,111].map(n=>ExpeditionTutorial.yearsText(n)),['1 год','2 года','5 лет','12 лет','21 год','22 года','37 лет','111 лет']);
 globalThis.sessionStorage=storage();state=restore(FlightHistory.snapshot());cam={x:0,y:0,span:50};cameraGoal=null;ExpeditionTutorial.openSession(true);ExpeditionTutorial.showMap();renderUI();
@@ -434,8 +440,15 @@ state=restore({...initial(),quests:Quests.blank()});
 $('startTutorial').onclick();$('confirmReset').onclick();$('skipTutorial').onclick();assert.deepEqual(state.quests.active,['neighbours']);
 {window.matchMedia=()=>({matches:true});state=restore(firstTutorial);globalThis.sessionStorage=storage();speed=.1;renderUI();
  assert.equal(state.tutorialStep,'welcome');assert.equal(speed,1,'a phone has no tempo rail, so the tutorial runs at 1×');
+ assert.equal($('tutorialCard').dataset.sheet,'open','a phone shows every lesson as a bottom sheet');
+ assert.ok(lesson().endsWith('<p>Подсказки появляются внизу экрана. Потяните карточку вниз, чтобы свернуть её, и вверх — чтобы вернуть.</p>'));
+ ExpeditionTutorial.fold(true);assert.equal($('tutorialCard').dataset.sheet,'folded');assert.equal($('tutorialCard').hidden,false);
+ $('tutorialHandle').onclick();assert.equal($('tutorialCard').dataset.sheet,'open');
+ ExpeditionTutorial.fold(true);
  assert.equal($('tutorialNext').textContent,'Начать обучение','a phone gets no keyboard hint');assert.equal($('tutorialNext').ariaKeyShortcuts,'Space');
  ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'zoom','the tempo rail and the clocks are not introduced');
+ assert.equal($('tutorialCard').dataset.sheet,'open','a new lesson unfolds the sheet');
+ assert.equal($('tutorialCard').style.left||'','');assert.equal($('tutorialCard').style.top||'','','the sheet is not anchored to the ruler');
  assert.ok(lesson().startsWith('<p>Карту можно приближать и отдалять двумя пальцами.')&&lesson().includes('Линейка слева внизу'));
  assert.equal($('tutorialNext').textContent,'Далее');
  ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'destination','mass, acceleration, speed and dilation readouts are not introduced');
@@ -445,10 +458,32 @@ $('startTutorial').onclick();$('confirmReset').onclick();$('skipTutorial').oncli
  }
  select('alpha');assert.equal(state.tutorialStep,'propulsion');ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'launch');
  assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Нажмите «Лететь»'),'the launch button is named by its icon');
- assert.ok(lesson().includes('над карточкой появятся два прибора')&&!lesson().includes('масса')&&!lesson().includes('темп'));
+ assert.ok(lesson().includes('справа от линейки появятся скорость «Ковчега» и замедление времени')&&!lesson().includes('масса')&&!lesson().includes('темп'));
  delete window.matchMedia;speed=.1;
  ExpeditionTutorial.setStep('mass');renderUI();assert.equal(state.tutorialStep,'mass','a wide screen keeps every lesson');assert.equal(speed,.1);
- assert.equal($('tutorialNext').textContent,'Далее [Пробел]');
+ assert.equal($('tutorialNext').textContent,'Далее [Пробел]');assert.equal($('tutorialCard').dataset.sheet,'');
+ window.matchMedia=()=>({matches:true});ExpeditionTutorial.setStep('launch');renderUI();paused=false;
+ $('launchBtn').onclick();assert.equal(state.tutorialStep,'flight');
+ Simulation.tick(state.flight.mission.proper*.25);renderUI();assert.ok(state.flight);
+ assert.equal($('tutorialCard').hidden,false,'a phone explains the two readouts during the first flight');
+ assert.equal($('tutorialTitle').textContent,'Скорость и замедление времени');assert.equal($('tutorialNext').hidden,true);
+ assert.ok(lesson().includes('в процентах от скорости света (c)')&&lesson().includes('Замедление времени 1 : 2 означает'));
+ assert.equal($('readoutVelocity').textContent,percentC(state.beta));assert.match($('readoutDilation').textContent,/^1 : \\d/);
+ const total=durationText(state.flight.summary.proper),observed=durationText(state.flight.summary.earth);
+ const passed=id=>Number($(id).textContent.split(' / ')[0].replace(',','.'));
+ assert.ok($('arrivalProper').textContent.endsWith(' / '+total)&&$('arrivalEarth').textContent.endsWith(' / '+observed),'the phone card counts elapsed time against the whole leg');
+ const early=passed('arrivalProper');assert.ok(early>0&&early<state.flight.summary.proper);
+ Simulation.tick(state.flight.mission.proper*.25);renderUI();assert.ok(passed('arrivalProper')>early&&passed('arrivalEarth')>0);
+ assert.equal(elapsedDuration(0,14.31),'0,00 / '+durationText(14.31));assert.equal(elapsedDuration(20,14.31),durationText(14.31).split(/\\s/)[0]+' / '+durationText(14.31));
+ assert.equal(elapsedDuration(1.25e6,2.5e6),'1,25 / '+durationText(2.5e6));assert.equal(elapsedDuration(1,Infinity),durationText(Infinity));
+ assert.equal(elapsedDuration(24400,27000),'24,4 / '+durationText(27000));
+ {const near=[26900,26950,26990,26999,26999.9].map(t=>elapsedDuration(t,27000)),value=s=>Number(s.split(' / ')[0].replace(',','.'));
+  assert.ok(near.every((s,i)=>s.endsWith(' / '+durationText(27000))&&value(s)<27&&(!i||value(s)>value(near[i-1]))),'the elapsed clock gains digits near the end instead of standing at the total: '+near.join('; '));
+  assert.equal(near[2],'26,9900 / '+durationText(27000));assert.equal(elapsedDuration(27000,27000),'27,0 / '+durationText(27000));}
+ delete window.matchMedia;renderUI();
+ assert.equal($('tutorialCard').hidden,true,'a wide screen keeps the flight clear of lessons');
+ assert.equal($('arrivalProper').textContent,total);assert.equal($('arrivalEarth').textContent,observed);
+ assert.ok($('progressRemaining').textContent.startsWith('Осталось на борту · '));speed=.1;
 }
 const legacy=initial();delete legacy.tutorialStep;delete legacy.startYear;legacy.timeScale=.5;
 const migrated=restore(legacy);

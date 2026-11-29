@@ -3,6 +3,42 @@
 const Notices={
   labels:{info:'Сообщение',tip:'Подсказка',warning:'Предупреждение',orbit:'Выход на орбиту',arrival:'Прибытие',route:'Маршрут',reset:'Состояние экспедиции',quest:'Квест'},
   action:null,
+  shown:'',
+  scope:null,
+  dismissed:new Set(),
+  dismiss(){
+    const node=$('toast');if(node.hidden)return;
+    if(node.dataset.kind!=='notice')this.dismissed.add(this.shown);
+    this.action=null;
+    UIPatch.apply(node,'.has-action',false);
+    UIPatch.apply($('toastAction'),'hidden',true);
+    clearTimeout(toastTimer);
+    node.hidden=true;
+  },
+  setup(){
+    const node=$('toast');let start=null,last=null;
+    const settle=()=>{node.style.removeProperty('--toast-dx');node.style.removeProperty('--toast-dy');node.style.opacity='';start=last=null;};
+    $('toastClose').onclick=e=>{e?.stopPropagation();this.dismiss();};
+    node.addEventListener('touchstart',e=>{
+      const t=e.touches[0];last=null;
+      start=e.touches.length===1?{x:t.clientX,y:t.clientY,fixed:node.scrollHeight<=node.clientHeight+1}:null;
+    },{passive:true});
+    node.addEventListener('touchmove',e=>{
+      if(!start)return;
+      const t=e.touches[0],x=t.clientX-start.x,y=start.fixed?Math.min(0,t.clientY-start.y):0;
+      if(!last&&Math.hypot(x,y)<8)return;
+      last=Math.abs(x)>=-y?{x,y:0}:{x:0,y};
+      if(e.cancelable)e.preventDefault();
+      node.style.setProperty('--toast-dx',last.x+'px');
+      node.style.setProperty('--toast-dy',last.y+'px');
+      node.style.opacity=String(Math.max(.2,1-Math.hypot(last.x,last.y)/140));
+    },{passive:false});
+    node.addEventListener('touchend',()=>{
+      const away=last&&(Math.abs(last.x)>56||last.y<-28);
+      settle();if(away)this.dismiss();
+    });
+    node.addEventListener('touchcancel',settle);
+  },
   run(){
     const action=this.action;
     if(!action||$('toast').hidden)return;
@@ -14,7 +50,12 @@ const Notices={
     action.run();
   },
   render(text,icon='info',kind='notice',action=null){
-    const node=$('toast');if(!this.labels[icon])icon='info';
+    const node=$('toast'),shown=kind+'\n'+text;if(!this.labels[icon])icon='info';
+    if(kind!=='notice'){
+      if(this.scope!==state.flight){this.scope=state.flight;this.dismissed.clear();}
+      if(this.dismissed.has(shown))return;
+    }
+    this.shown=shown;
     if(this.action!==action){
       this.action=action;
       UIPatch.apply(node,'.has-action',!!action);

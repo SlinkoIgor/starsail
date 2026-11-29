@@ -57,9 +57,13 @@ run(`{
   state=restore(JSON.parse(JSON.stringify(state)));
   assert.equal(state.manualSetup,true);assert.ok(FlightSetup.read().sail&&!FlightSetup.read().burst,'the manual choice survives a reload');
   QuickFlight.toggle('sail');
-  {const c=FlightSetup.read();assert.ok(c.engine&&!c.sail&&!c.collector&&!c.burst,'the sail takes its optics along');}
+  {const c=FlightSetup.read();assert.ok(c.engine&&!c.sail&&!c.collector&&!c.burst,'optics without the sail stay out of the plan');}
+  assert.ok(FlightSetup.chosen().collector&&!FlightSetup.chosen().burst,'the collector choice outlives the sail');
   QuickFlight.toggle('burst');
-  {const c=FlightSetup.read();assert.ok(c.sail&&c.burst&&!c.collector,'a manual setup follows the desktop dependencies');}
+  {const c=FlightSetup.read();assert.ok(c.engine&&!c.sail&&!c.burst,'a supernova alone does not switch the sail on');}
+  assert.ok(FlightSetup.chosen().burst&&FlightSetup.chosen().collector&&!FlightSetup.chosen().sail);
+  QuickFlight.toggle('collector');QuickFlight.toggle('sail');
+  {const c=FlightSetup.read();assert.ok(c.sail&&c.burst&&!c.collector,'a manual setup accepts any combination');}
   window.matchMedia=()=>({matches:false});
   assert.ok(FlightSetup.read().sail&&FlightSetup.read().burst&&!FlightSetup.read().collector,'a wide screen reads the same manual setup');
   window.matchMedia=()=>({matches:true});

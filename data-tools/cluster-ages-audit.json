@@ -1,0 +1,84 @@
+{
+  "revision": "87de337cb53b",
+  "rule": "Published median logAge50 of every Hunt & Reffert cluster with an age, keyed by the catalogue ID. Nothing is averaged or extrapolated; clusters without a published age have no entry.",
+  "clusters": 6956,
+  "types": {
+    "m": 1309,
+    "o": 5647
+  },
+  "skipped": {
+    "noAge": 211
+  },
+  "logAge": {
+    "min": 6.462,
+    "median": 8.129,
+    "max": 9.978
+  },
+  "knots": [
+    [
+      6.5,
+      -0.241
+    ],
+    [
+      6.75,
+      -0.1
+    ],
+    [
+      7.0,
+      0.059
+    ],
+    [
+      7.25,
+      0.064
+    ],
+    [
+      7.5,
+      0.067
+    ],
+    [
+      7.75,
+      0.09
+    ],
+    [
+      8.0,
+      0.11
+    ],
+    [
+      8.25,
+      0.151
+    ],
+    [
+      8.5,
+      0.249
+    ],
+    [
+      8.75,
+      0.382
+    ],
+    [
+      9.0,
+      0.594
+    ],
+    [
+      9.25,
+      0.733
+    ],
+    [
+      9.5,
+      0.815
+    ],
+    [
+      9.75,
+      0.877
+    ],
+    [
+      10.0,
+      0.94
+    ],
+    [
+      10.25,
+      0.987
+    ]
+  ],
+  "frozenSha256": "e77f9893c4c1be6128ae2131b118ad3754981b46428b4a519447fe83cd5a6336"
+}

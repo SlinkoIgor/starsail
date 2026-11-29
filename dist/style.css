@@ -916,7 +916,7 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
 
 /* Preserve the hidden UI's geometry while revealing the map below the HUD. */
 .zen-mode .map-panel{bottom:0}
-.zen-mode #app>:not(.map-panel),
+.zen-mode #app>:not(.map-panel):not(.tutorial-card),
 .zen-mode .map-panel>:not(#map):not(.map-actions),
 .zen-mode .map-actions>:not(#zenBtn),
 .zen-mode body>:not(#app):not(.svg-library):not(script):not(#infoDialog[open][data-object-id]){visibility:hidden!important;pointer-events:none!important}
@@ -1015,14 +1015,18 @@ html[data-theme="dark"] .mission-builder{--muted:#b0b0b0}
 
 
 .map-heading .eyebrow #expeditionNumber{padding-left:0;color:inherit}
-.toast.has-action{pointer-events:auto;cursor:pointer}
+.toast{pointer-events:auto;padding:9px 8px 9px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:none;transform:translate(calc(-50% + var(--toast-dx,0px)),var(--toast-dy,0px));touch-action:pan-y}
+.toast.has-action{cursor:pointer}
+.toast-close{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-4px 0;padding:0;color:var(--muted)}
+.toast-close:hover{color:var(--ink)}
+.toast-close svg{width:14px;height:14px;stroke-width:1.5}
 .toast>span{white-space:pre-line}
 .flight-card .card-plan-controls:not(:has(#quickResult:not([hidden]),#configureFlight:not([hidden]),#flightHint:not([hidden]))){display:none}
 .flight-card .card-actions:not(:has(#blackHoleArrival:not([hidden]),.launch-actions>button:not([hidden]),#flightControls:not([hidden]))){display:none}
 .target-heading h2 button{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:8px;padding:0;vertical-align:middle;position:relative;top:-2px;border-radius:50%;color:var(--ink)}
 .target-heading h2 button svg{display:block;width:22px;height:22px}.target-heading h2 button circle{fill:currentColor;stroke:none}.target-heading h2 button path{stroke:var(--paper);stroke-width:2.2;stroke-linecap:round}
 .target-heading h2 #objectFocus circle{fill:none;stroke:currentColor;stroke-width:1.8}.target-heading h2 #objectFocus path{stroke:currentColor;stroke-width:1.8}.target-heading h2 #objectFocus{margin-left:6px}.target-tools{white-space:nowrap}
-.toast-action{flex:none;margin-left:4px;padding:5px 10px;border:1px solid currentColor;color:inherit;font:10px var(--mono);letter-spacing:.6px;text-transform:uppercase;--button-hover-bg:var(--button-solid-hover)}
+.toast-action{flex:none;margin-left:4px;padding:5px 10px;border:1px solid currentColor;color:inherit;font:10px var(--mono);letter-spacing:.6px;text-transform:uppercase;--button-hover-bg:var(--button-surface-hover)}
 .quests-body{display:flex;flex-direction:column;gap:13px}
 .quest-text{margin:0;font-size:12px;line-height:1.7;color:var(--ink)}
 .quest-status{font:8px var(--mono);letter-spacing:1.2px;color:var(--muted)}
@@ -1195,11 +1199,10 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
 
 /* Phones keep the map, the top actions and a compact, edge-to-edge target. */
 @media(max-width:700px),(max-height:500px) and (pointer:coarse){
- :root{--hud:0px;--flight-strip:47px}
+ :root{--hud:0px}
  .telemetry,.map-heading,#app .map-rails{display:none}
  #app .map-sidebar{display:contents}
- #app .map-scale{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--card-height,0px) + 10px);z-index:3;order:0;margin:0;gap:4px;align-items:flex-start;background:none;font-size:10px}
- #app.is-flying .map-scale{bottom:calc(var(--card-height,0px) + var(--flight-strip) + 10px)}
+ #app .map-scale{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--card-height,0px) + var(--sheet-height,0px) + 10px);z-index:3;order:0;margin:0;gap:4px;align-items:flex-start;background:none;font-size:10px}
  .map-panel{bottom:0}
  .map-actions{top:0;left:0;right:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--paper);border-bottom:1px solid var(--line)}
  .map-actions .menu-button{width:100%;min-width:0;height:40px;padding:0;display:grid;place-items:center;border-width:0 0 0 1px}
@@ -1209,7 +1212,7 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  .zen-mode .map-actions{background:transparent;border-color:transparent}
  .menu-popover,.theme-picker{top:calc(env(safe-area-inset-top) + 44px);right:max(8px,env(safe-area-inset-right))}
  .catalog-drawer{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
- .flight-card,.flight-card.in-flight{left:0;right:0;bottom:0;width:100%;max-height:calc(100dvh - max(4px,env(safe-area-inset-top)) - 56px);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px 12px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-width:1px 0 0;border-color:var(--line);z-index:7}
+ .flight-card,.flight-card.in-flight{left:0;right:0;bottom:var(--sheet-height,0px);width:100%;max-height:calc(100dvh - max(4px,env(safe-area-inset-top)) - 56px - var(--sheet-height,0px));display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px 12px;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-width:1px 0 0;border-color:var(--line);z-index:7}
  .flight-card{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
  .flight-card .card-scroll{display:contents}
  .flight-card .card-overview,.flight-card.is-planning .card-overview{grid-column:1/-1;grid-row:1;padding:0;border:0}
@@ -1221,14 +1224,15 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  .flight-card .target-heading h2 button{margin-left:7px;top:0;width:24px;height:24px}
  .flight-card .target-tools #objectInfo,.flight-card .target-tools #objectFocus{margin-left:0}
  .flight-card .target-heading h2 button svg{width:20px;height:20px}
- .flight-card .target-meta{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:baseline;gap:12px}
+ .flight-card .target-meta{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:baseline;gap:0}
+ .flight-card .target-type:not(:empty)+.distance-row::before{content:"·";margin:0 .45em;color:var(--card-muted);font:10px/1.5 var(--sans)}
  .flight-card .target-type,.flight-card.is-planning .target-type{font:10px/1.5 var(--sans);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .flight-card .distance-row{display:flex;align-items:baseline}
  .flight-card .target-range{display:flex;gap:0}
  .flight-card .distance-caption{display:none}
  .flight-card .distance-row strong{max-width:none;font:11px/1.5 var(--mono);letter-spacing:0;text-align:left}
  .flight-card .distance-row small{font-size:10px}
  .flight-card .card-content{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:0}
- .flight-card.in-flight .card-content{grid-column:1/-1}
  .flight-card .card-content>*{grid-column:1/-1}
  .flight-card .card-content>.arrival-estimate{grid-column:1;grid-row:2}
  .flight-card .card-content>.quick-flight{grid-column:2;grid-row:2;padding:0}
@@ -1258,11 +1262,11 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  .flight-card .launch-actions>.primary-action span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .flight-card .target-approach{grid-column:1/-1;grid-row:4;margin:0}
  .flight-card .target-approach>.eyebrow{display:none}
- .flight-card #flightControls{grid-column:1/-1;grid-row:auto}
- .flight-card .flight-progress>div:first-child{font-size:9px}
- .flight-card .progress-track{margin-top:3px}
- .flight-card .progress-remaining{font-size:9px;margin-top:4px}
- .flight-card #repairRoute{margin:0;font-size:10px}
+ .flight-card #flightControls:not([hidden]),.flight-card #flightControls:not([hidden]) .flight-progress{display:contents}
+ .flight-card .flight-progress>:is(.flight-progress-heading,.progress-track,.progress-remaining){display:none}
+ .flight-card .cancel-flight{grid-column:2;grid-row:2;align-self:center}
+ .flight-card #repairRoute{grid-column:1/-1;grid-row:5;justify-self:start;margin:0;font-size:10px}
+ #app.has-sheet .flight-card{padding-bottom:10px}
  #infoDialog:has(.object-card){--object-pad-top:calc(52px + env(safe-area-inset-top));--object-pad-right:max(20px,env(safe-area-inset-right));inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:var(--object-pad-top) var(--object-pad-right) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));border:0;box-shadow:none;overscroll-behavior:contain}
  #infoDialog:has(.object-card)>.modal-close{top:calc(env(safe-area-inset-top) + 4px - var(--object-pad-top));margin-top:calc(env(safe-area-inset-top) + 4px - var(--object-pad-top));margin-right:calc(max(4px,env(safe-area-inset-right)) - var(--object-pad-right))}
  .toast{top:calc(env(safe-area-inset-top) + 48px);bottom:auto;max-height:40dvh;overflow-y:auto}
@@ -1434,6 +1438,18 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { border: 
 body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { background: var(--tutorial-ink); color: var(--paper); }
 #skipTutorial { color: var(--card-muted, var(--muted)); }
 #skipTutorial:hover { color: var(--ink); }
+.tutorial-handle, .flight-readout { display: none; }
+.tutorial-reach-limit { stroke-width: .8; stroke-dasharray: 7 2.5 1 2.5; }
+.tutorial-reach-course { stroke: var(--muted); stroke-width: .6; stroke-dasharray: 2 2; }
+.tutorial-reach-near circle { fill: currentColor; stroke: none; }
+.tutorial-reach-far { color: var(--muted); stroke-width: .7; animation: tutorial-reach-far 3.2s linear infinite; }
+.tutorial-reach-far.left { --drift: -7px; }
+.tutorial-reach-ship { fill: currentColor; stroke: none; }
+.tutorial-reach svg { height: auto; aspect-ratio: 182 / 72; }
+.tutorial-figure text { fill: currentColor; stroke: none; font: 5px var(--mono); letter-spacing: .1px; text-anchor: middle; }
+.tutorial-figure text.muted { fill: var(--muted); }
+@keyframes tutorial-reach-far { from { transform: translateX(0); opacity: 1; } to { transform: translateX(var(--drift, 7px)); opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .tutorial-reach-far { animation-play-state: paused; } }
 .tutorial-pointer, .tutorial-pointer::after { position: absolute; pointer-events: none; }
 .tutorial-pointer { background: var(--tutorial-ink); }
 .tutorial-pointer::after {
@@ -1519,32 +1535,52 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
     display: grid; visibility: hidden;
   }
   #app[data-tutorial-parts~="universe"] #questBtn[hidden] { display: grid !important; visibility: hidden; }
-  #app[data-tutorial="objects"] .tutorial-legend { grid-template-rows: none; grid-auto-flow: row; grid-auto-rows: minmax(26px, auto); }
+  #app[data-tutorial="objects"] .tutorial-legend { grid-auto-columns: minmax(0, 1fr); gap: 0 10px; white-space: normal; line-height: 1.25; }
+  #app[data-tutorial="objects"] .tutorial-legend li { gap: 6px; }
   #app[data-tutorial="quests"]:has(#quests:not([hidden])) .tutorial-pointer { display: none; }
   #app[data-tutorial-parts~="welcome"]:not([data-tutorial-parts~="universe"]) .map-actions .menu-button { border-width: 1px; border-color: var(--line); }
   #tutorialNext:hover { background: var(--tutorial-ink); border-color: var(--tutorial-ink); }
 
   #app .telemetry { display: none; }
-  #app.is-flying .telemetry.telemetry--flight {
-    display: grid; position: fixed; inset: auto 0 var(--card-height, 0px); height: var(--flight-strip);
-    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; align-items: center; gap: 0 16px;
-    padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
-    background: var(--paper); border: 0; border-top: 1px solid var(--line); box-shadow: none; pointer-events: none; z-index: 7;
+  #app.is-flying .flight-readout {
+    position: fixed; z-index: 3; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+    bottom: calc(var(--card-height, 0px) + var(--sheet-height, 0px) + 10px);
+    display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; align-items: flex-end; gap: 6px 12px;
+    pointer-events: none; color: var(--ink); filter: drop-shadow(0 1px 2px var(--paper)); font: 10px/1.3 var(--sans);
   }
-  #app .telemetry.telemetry--flight > :not(.velocity-cell, .dilation-cell),
-  #app .telemetry.telemetry--flight :is(.velocity-ticks, .dilation-ticks, #dilationMarker) { display: none; }
-  #app .telemetry.telemetry--flight > .telemetry-cell {
-    grid-column: auto; grid-row: 1; grid-template-rows: auto auto 3px; gap: 1px; align-content: center;
-    padding: 0; border: 0; background: none; box-shadow: none; visibility: visible;
+  .flight-readout::before { content: ""; flex: none; width: var(--ruler-width, 0px); height: 24px; margin-right: auto; }
+  .flight-readout dl { min-width: 0; max-width: 100%; margin: 0; }
+  .flight-readout dl > div { display: flex; justify-content: flex-end; align-items: baseline; gap: 5px; min-width: 0; }
+  .flight-readout dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .flight-readout dd { flex: none; margin: 0; font: 500 10px/1.3 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  #app .tutorial-card:not([hidden]) {
+    left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-height: 50dvh; transform: none;
+    display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0; border-color: var(--line); pointer-events: auto; z-index: 7;
   }
-  #app .telemetry.telemetry--flight .eyebrow { font-size: 7px; line-height: 1.4; letter-spacing: .4px; }
-  #app .telemetry.telemetry--flight .telemetry-cell #velocity,
-  #app .telemetry.telemetry--flight .telemetry-cell .dilation-reading { font-size: 13px; line-height: 1.35; margin: 0 0 3px; align-self: baseline; }
-  #app .telemetry.telemetry--flight #velocity small { font-size: 9px; margin-left: 4px; }
-  #app .telemetry.telemetry--flight #timeDilation { font-size: 13px; line-height: 1.35; }
-  #app .telemetry.telemetry--flight #dilationUnit { max-width: none; font-size: 9px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #app .telemetry.telemetry--flight :is(.velocity-bar, .dilation-bar) { height: 3px; border: 0; background: var(--line); }
-  #app .telemetry.telemetry--flight :is(.velocity-bar, .dilation-bar) > i { background: var(--ink); }
+  #app[data-tutorial="quests"] .tutorial-card { z-index: 12; }
+  #app[data-tutorial="quests"] #quests { padding-bottom: calc(var(--sheet-height, 0px) + 8px); }
+  .tutorial-pointer { display: none; }
+  .tutorial-handle { display: block; position: relative; flex: none; width: 100%; height: 16px; padding: 0; --button-hover-bg: transparent; }
+  .tutorial-handle i { position: absolute; left: 50%; top: 7px; width: 32px; height: 3px; margin-left: -16px; border-radius: 2px; background: var(--muted); }
+  .tutorial-handle span { display: none; }
+  .tutorial-copy { min-height: 0; padding: 2px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .tutorial-actions { flex: none; padding: 6px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
+  .tutorial-actions button { min-height: 36px; }
+  .tutorial-card[data-sheet="folded"] :is(#tutorialText, .tutorial-actions) { display: none; }
+  .tutorial-card[data-sheet="folded"] .tutorial-copy { padding-top: 18px; padding-bottom: 12px; overflow: hidden; }
+  .tutorial-card[data-sheet="folded"] .tutorial-heading { margin: 0; padding-right: 112px; }
+  .tutorial-card[data-sheet="folded"] .tutorial-heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tutorial-card[data-sheet="folded"] .tutorial-handle { position: absolute; inset: 0; height: auto; z-index: 1; }
+  .tutorial-card[data-sheet="folded"] .tutorial-handle span {
+    display: block; position: absolute; right: max(14px, env(safe-area-inset-right)); top: 18px;
+    color: var(--muted); font: 10px/1.6 var(--mono);
+  }
+  .tutorial-card[data-sheet="folded"][data-moving="true"] .tutorial-handle span { display: none; }
+  .tutorial-card[data-sheet="folded"][data-moving="true"] .tutorial-heading { padding-right: 0; }
+  .tutorial-more-hint { display: block; margin: 4px 0 0; padding: 2px 0 8px; color: var(--muted); font: 10px/1.6 var(--mono); --button-hover-bg: transparent; }
+  .tutorial-more { padding-top: 2px; }
 }
 
 .info-pop.planet-tooltip{position:fixed;z-index:30;inset:auto;width:max-content;max-width:min(260px,calc(100vw - 16px));margin:0;padding:7px 10px;pointer-events:none;white-space:pre-line;line-height:1.45}
@@ -1575,6 +1611,8 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 .planet-link:hover strong,.planet-link:focus-visible strong{text-decoration-color:currentColor}
 .exoplanets details li>.planet-link{padding:0}
 .exoplanet-icon[data-planet-card]{cursor:pointer}
-.flight-card:not([data-planet]) #planetFacts,.flight-card[data-planet] .card-content>:not(#planetFacts),.flight-card[data-planet] .card-plan-controls,.flight-card[data-planet] .card-actions>:not(.launch-actions),.flight-card[data-planet] .launch-actions>:not(#objectCardBtn),.flight-card[data-planet] #targetPlanets{display:none}
 .exoplanet-icon.in-zone{background:linear-gradient(currentColor,currentColor) 50% 100%/9px 1px no-repeat}
 .exoplanets dl>div{position:relative}.exoplanets dl .info-pop{display:block;left:0;right:0;width:auto;margin-top:4px}
+.flight-card:not([data-planet]) #planetFacts,.flight-card[data-planet] .card-content>:not(#planetFacts),.flight-card[data-planet] .card-plan-controls,.flight-card[data-planet] .card-actions>:not(.launch-actions),.flight-card[data-planet] .launch-actions>:not(#objectCardBtn),.flight-card[data-planet] #targetPlanets{display:none}
+.theme-picker i{flex:none}
+.theme-picker button[data-color-theme="dark-spectrum"]{grid-column:1/-1}

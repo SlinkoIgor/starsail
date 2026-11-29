@@ -44,7 +44,7 @@ run(`{
    }
   }
   const filament=MapLayers.sample('filament'),boundCluster=MapLayers.sample('galaxy-cluster');
-  assert.equal(MapDetails.opacity(filament,2.7e9*a*width/1440,width),0);assert.equal(MapDetails.opacity(filament,2.7e9*a*width/1440*.7,width),1);
+  const network=width<700?2.7e9*width/1440:6.9e9;assert.equal(MapDetails.opacity(filament,network*a,width),0);assert.equal(MapDetails.opacity(filament,network*a*.7,width),1);
   assert.equal(MapDetails.opacity(boundCluster,1.8e9*width/1440,width),0,'bound clusters do not grow with expansion');
   assert.equal(JSON.stringify(state),physical,'landmark rendering never edits the expedition');
  }

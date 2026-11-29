@@ -187,9 +187,9 @@ const RegionMap={
   else if(runs.length){ctx.beginPath();for(const run of runs)trace(run);ctx.stroke();}
  },
  draw(){
-  const layers=globalThis.MapLayers,fade=[...ExtendedCatalog.transitions.values()].some(q=>q.o.region&&(!layers?.active||!layers.manages(q.o))&&q.alpha!==q.to),key=[cam.span,width,height,dpr,theme,state.selected,globalThis.MapFilters?.key,filter,globalThis.MapSlice?.mode,ExtendedCatalog.pinned.size,OBJECTS.length,fade?performance.now():0].join(':'),cache=this.renderCache,scale=Cosmology.scale(),pad=96;
+  const layers=globalThis.MapLayers,fade=[...ExtendedCatalog.transitions.values()].some(q=>q.o.region&&q.alpha!==q.to&&(!layers?.active||!layers.manages(q.o)||this.eligible(q.o)&&!this.shadowed(q.o,true))),key=[cam.span,width,height,dpr,theme,state.selected,globalThis.MapFilters?.key,filter,globalThis.MapSlice?.mode,ExtendedCatalog.pinned.size,OBJECTS.length,fade?performance.now():0].join(':'),cache=this.renderCache,scale=Cosmology.scale(),pad=96;
   const cosmicShift=cache?Math.abs(scale/cache.scale-1)*(2+Math.hypot(cam.x,cam.y)/cam.span)*Math.max(width,height):Infinity,dx=cache?(cache.x-cam.x)*width/cam.span:0,dy=cache?(cache.y-cam.y)*width/cam.span:0;
-  if(cache&&cache.key===key&&cache.points===ExtendedCatalog.visible&&cache.layers===layers?.visible&&cosmicShift<.15&&Math.abs(dx)<=pad&&Math.abs(dy)<=pad){
+  if(cache&&cache.key===key&&cosmicShift<.15&&Math.abs(dx)<=pad&&Math.abs(dy)<=pad&&this.current(cache,dx,dy)){
    // Reuse a padded raster while panning. Move only disposable screen geometry;
    // world vertices, catalogue positions and label anchors stay untouched.
    this.hits=cache.hits;const sx=dx-cache.shiftX,sy=dy-cache.shiftY;
@@ -198,12 +198,40 @@ const RegionMap={
    cache.shiftX=dx;cache.shiftY=dy;MapLabels.queue.push(...cache.labels);this.blit(cache);this.drawHighlight();return;
   }
   const surface=cache?.canvas||document.createElement('canvas'),w=Math.round((width+2*pad)*dpr),h=Math.round((height+2*pad)*dpr);if(surface.width!==w)surface.width=w;if(surface.height!==h)surface.height=h;const target=surface.getContext('2d');target.setTransform(dpr,0,0,dpr,pad*dpr,pad*dpr);target.clearRect(-pad,-pad,width+2*pad,height+2*pad);
-  const first=MapLabels.queue.length;this.render(target,pad);this.renderCache={key,scale,x:cam.x,y:cam.y,shiftX:0,shiftY:0,pad,points:ExtendedCatalog.visible,layers:layers?.visible,canvas:surface,hits:this.hits,labels:MapLabels.queue.slice(first)};this.blit(this.renderCache);this.drawHighlight();
+  const first=MapLabels.queue.length;this.render(target,pad);this.renderCache={key,scale,x:cam.x,y:cam.y,shiftX:0,shiftY:0,pad,points:ExtendedCatalog.visible,layers:layers?.visible,readiness:this.readiness(),canvas:surface,hits:this.hits,labels:MapLabels.queue.slice(first)};this.blit(this.renderCache);this.drawHighlight();
+ },
+ readiness(){const layers=globalThis.MapLayers;let mask=layers?.active?1:0;if(mask)layers.categories.forEach((category,i)=>{if(layers.ready.get(category)===true)mask|=2<<i;});return mask;},
+ reaches(o,pad,dx,dy){const p=screen(this.center(o));return MapGeometry.intersectsView(o,pad,0,{x:p.x-dx,y:p.y-dy},width/cam.span*Cosmology.regionScale(o));},
+ eligible(o){return!!o.region&&!o.atlasOnly&&ExtendedCatalog.matchesMap(o,true)&&(!MapLayers.active||MapLayers.admits(o))&&MapDetails.visible(o,cam.span);},
+ shadowed(o,stream){return!!(stream&&globalThis.MapLayers?.visibleMap.has(o.id)||ExtendedCatalog.pinned.has(o.id)||globalThis.MapFilters?.objects.has(o.id)||(MapDetails.frameObjects||MapDetails.objectsIndex()).has(o.id));},
+ regional(list){const set=new Set();for(const o of list||[])if(o.region)set.add(o);return set;},
+ disturbs(cache,slot,before,after,dx,dy,stream){
+  const old=cache[slot]??=this.regional(before),next=this.regional(after);let kept=0;
+  for(const o of next){if(old.has(o))kept++;else if(this.eligible(o)&&!this.shadowed(o,stream)&&this.reaches(o,cache.pad,dx,dy))return true;}
+  if(kept!==old.size){
+   const drawn=cache.drawn??=new Set(cache.hits.map(h=>h.o)),gone=new Set();
+   for(const o of old)if(!next.has(o)&&drawn.has(o)){
+    const twin=ExtendedCatalog.visibleMap?.get(o.id)||globalThis.MapLayers?.visibleMap.get(o.id);
+    if(twin&&twin!==o&&this.eligible(twin)||this.reaches(o,0,0,0))return true;
+    gone.add(o);
+   }
+   if(gone.size){for(const o of gone)drawn.delete(o);cache.hits=cache.hits.filter(h=>!gone.has(h.o));cache.labels=cache.labels.filter(label=>!gone.has(label.object));}
+  }
+  cache[slot]=next;return false;
+ },
+ current(cache,dx,dy){
+  const points=ExtendedCatalog.visible,members=globalThis.MapLayers?.visible;
+  if(cache.points===points&&cache.layers===members)return true;
+  if(cache.readiness!==this.readiness())return false;
+  if(cache.points!==points){if(this.disturbs(cache,'pointRegions',cache.points,points,dx,dy,true))return false;cache.points=points;}
+  if(cache.layers!==members){if(this.disturbs(cache,'layerRegions',cache.layers,members,dx,dy,false))return false;cache.layers=members;}
+  return true;
  },
  blit(cache){ctx.drawImage(cache.canvas,(cache.pad-cache.shiftX)*dpr,(cache.pad-cache.shiftY)*dpr,width*dpr,height*dpr,0,0,width,height);},
  render(target,padding=0){const ctx=target;this.hits=[];
-  const objects=[...new Map([...ExtendedCatalog.visible,...(globalThis.MapLayers?.visible||[]),...ExtendedCatalog.pinned.values(),...(globalThis.MapFilters?.objects.values()||[]),...OBJECTS].map(o=>[o.id,o])).values()];
-  ctx.save();try{for(const o of objects.filter(o=>o.region&&!o.atlasOnly&&ExtendedCatalog.matchesMap(o,true)&&(!MapLayers.active||MapLayers.admits(o))&&MapDetails.visible(o,cam.span)&&ExtendedCatalog.opacity(o,true,true)>.015).sort((a,b)=>b.region.major-a.region.major)){
+  const layers=globalThis.MapLayers,members=layers?layers.near?layers.near(padding+16):layers.visible:[];
+  const objects=[...new Map([...ExtendedCatalog.visible,...(members||[]),...ExtendedCatalog.pinned.values(),...(globalThis.MapFilters?.objects.values()||[]),...OBJECTS].map(o=>[o.id,o])).values()];
+  ctx.save();try{for(const {o} of objects.filter(o=>o.region&&!o.atlasOnly&&ExtendedCatalog.matchesMap(o,true)&&(!MapLayers.active||MapLayers.admits(o))&&MapDetails.visible(o,cam.span)&&ExtendedCatalog.opacity(o,true,true)>.015).map(o=>({o,major:o.region.major})).sort((a,b)=>b.major-a.major)){
    const r=o.region,c=screen(this.center(o)),scale=width/cam.span*Cosmology.regionScale(o),polyline=r.shape==='polyline';
    const stellar=StellarClusters.is(o),nebula=o.kind==='nebula',area=stellar?StellarClusters.view(o).area:nebula?Nebulae.view(o).area:1;
    if(area<=.03||!MapGeometry.intersectsView(o,padding,0,c,scale))continue;
@@ -213,7 +241,7 @@ const RegionMap={
    const {segments,runs}=spine||this.clipPaths(paths,padding+10);
    if(!segments.length)continue;
    const selected=o.id===state.selected,opacity=ExtendedCatalog.opacity(o)*area;
-   ctx.globalAlpha=opacity;ctx.strokeStyle=paint(selected?'#454545':'#777777');ctx.lineWidth=selected?1.25:.7;ctx.setLineDash(polyline?[]:MapSymbols.dash(o)||[3,6]);this.strokePaths(ctx,runs);
+   ctx.globalAlpha=opacity;ctx.strokeStyle=paint(MapColors.ink(o,selected?'#454545':'#777777'));ctx.lineWidth=selected?1.25:.7;ctx.setLineDash(polyline?[]:MapSymbols.dash(o)||[3,6]);this.strokePaths(ctx,runs);
    const hit={o,points,paths,segments,runs,opacity,label:null,closed:paths.every(path=>path.closed),...(spine?{panPoints:spine.panPoints}:{})};this.hits.push(hit);
    if((stellar||nebula?area>=.5&&extent>=3:extent>=18)&&MapDetails.mapLabelName(o)!==null){
     const anchor=geometry.points.reduce((a,p)=>p.y>a.y?p:a,geometry.points[0]),label={x:c.x+anchor.x*scale,y:c.y+anchor.y*scale-9,align:'center'};
@@ -225,7 +253,7 @@ const RegionMap={
  // their collision grid. Selection still rebuilds the persistent selected style.
  drawHighlight(){
   if(!hover||hover.id===state.selected)return;const h=this.hits.find(h=>h.o.id===hover.id);if(!h)return;
-  ctx.save();ctx.globalAlpha=h.opacity;ctx.strokeStyle=paint('#454545');ctx.lineWidth=1.25;ctx.setLineDash(h.segments?[]:MapSymbols.dash(h.o)||(h.o.region.shape==='ring'?[7,5]:[3,6]));ctx.beginPath();
+  ctx.save();ctx.globalAlpha=h.opacity;ctx.strokeStyle=paint(MapColors.ink(h.o,'#454545'));ctx.lineWidth=1.25;ctx.setLineDash(h.segments?[]:MapSymbols.dash(h.o)||(h.o.region.shape==='ring'?[7,5]:[3,6]));ctx.beginPath();
   if(h.runs)this.strokePaths(ctx,h.runs);else{if(h.segments){for(const [a,b] of h.segments){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}}else{h.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(h.closed)ctx.closePath();}ctx.stroke();}ctx.restore();
  },
  hit(x,y){for(const h of [...this.hits].reverse()){if(h.label&&x>=h.label.x&&x<=h.label.x+h.label.w&&y>=h.label.y&&y<=h.label.y+h.label.h)return h.o;for(const [a,b] of h.segments||h.points.slice(1).map((p,i)=>[h.points[i],p])){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x-a.x-t*dx,y-a.y-t*dy)<9)return h.o;}}return null;}

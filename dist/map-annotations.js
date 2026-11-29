@@ -153,7 +153,7 @@ const MapAnnotations = {
     if(q.structure)this.structureLabels.push({object:q.object,box,leader,anchor:q.leaderAnchor});
     ctx.save();
     ctx.globalAlpha = alpha;
-    text(q.name, x, y + offset, size, ExpeditionTutorial.target(q.object) ? 'tutorial' : active ? '#171717' : q.color || '#454545', 'left', 'sans');
+    text(q.name, x, y + offset, size, ExpeditionTutorial.target(q.object) ? 'tutorial' : MapColors.ink(q.object, active ? '#171717' : q.color || '#454545'), 'left', 'sans');
     ctx.restore();
     q.onPlace?.(box);
   },
@@ -199,7 +199,8 @@ const MapAnnotations = {
     const offscreen = new Set([...local.keys(), ...filtered.keys()]);
     const beyond = p => p.x + 12 >= width || p.y - 22 >= height || p.y - 2 <= 0 || p.x < -4096;
     for (const source of [OBJECTS, ExtendedCatalog.pinned.values(), ExtendedCatalog.visible,
-      MapLayers.visible, globalThis.MapFilters?.objects.values() || []]) for (const o of source) {
+      !sparse && MapLayers.pointCandidates?.() || MapLayers.visible,
+      globalThis.MapFilters?.objects.values() || []]) for (const o of source) {
       if (offscreen.has(o.id) || o.synthetic) continue;
       offscreen.add(o.id);
       const promoted = globalThis.MapFilters?.promotes(o);

@@ -1187,7 +1187,7 @@ const ExtendedCatalog = {
       seen = new Set();
     const sources = [
       globalThis.MapFilters?.objects.values() || [],
-      globalThis.MapLayers?.visible || [],
+      globalThis.MapLayers?.pointCandidates?.() || globalThis.MapLayers?.visible || [],
       this.visible,
       this.pinned.values(),
       OBJECTS,
@@ -1232,9 +1232,9 @@ const ExtendedCatalog = {
         // identity/hit record below without overpainting the compact-object ink.
         ctx.globalAlpha = globalThis.BlackHoleCatalog?.renderedHosts?.has(o.id)
           ? 0 : (o.kind === 'star' ? 0.65 : 0.9) * opacity;
-        if (MapSymbols.handles(o)) MapSymbols.draw(o, p, '#555555');
+        if (MapSymbols.handles(o)) MapSymbols.draw(o, p, MapColors.ink(o, '#555555'));
         else {
-          ctx.fillStyle = paint(o.kind === 'star' ? '#858585' : '#555555');
+          ctx.fillStyle = paint(MapColors.ink(o, o.kind === 'star' ? '#858585' : '#555555'));
           ctx.beginPath();
           ctx.arc(p.x, p.y, o.kind === 'star' ? 1.25 : 1.85, 0, Math.PI * 2);
           ctx.fill();

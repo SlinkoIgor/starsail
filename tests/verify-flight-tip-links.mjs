@@ -70,5 +70,23 @@ try {
  assert.equal(physics(),beforeHorizon);FlightTips.render();assert.equal($('toast').hidden,true,'reading cannot repeat the one-off horizon warning');
  assert.equal(state.flightTips.solarHorizonShown,true);
  console.log('PASS the solar horizon warning opens its explanation and retains one-off accounting');
+
+ const dismissed=FlightTips.entries.find(t=>t.id==='time-dilation');
+ prepare(dismissed);remaining=100;FlightTips.render();assert.equal($('toast').hidden,false);assert.ok(Notices.action);
+ const kept=physics(),ledger=JSON.stringify(state.flightTips);
+ $('toastClose').onclick();
+ assert.equal($('toast').hidden,true);assert.equal(Notices.action,null);assert.equal($('toastAction').hidden,true);
+ for(let i=0;i<5;i++)FlightTips.render();
+ assert.equal($('toast').hidden,true,'a dismissed tip stays away while its flight keeps rendering it');
+ assert.equal(physics(),kept);assert.equal(JSON.stringify(state.flightTips),ledger,'dismissal neither learns nor spends a tip');
+ toast('Новое сообщение',4200,'warning');assert.equal($('toast').hidden,false);assert.equal($('toastText').textContent,'Новое сообщение');
+ Notices.dismiss();assert.equal($('toast').hidden,true);
+ toast('Новое сообщение',4200,'warning');assert.equal($('toast').hidden,false,'a repeated user notice is shown again');
+ $('toast').hidden=true;remaining=2;FlightTips.render();
+ assert.equal($('toast').dataset.kind,'arrival');assert.equal($('toast').hidden,false,'other notices of the same flight still appear');
+ Notices.dismiss();FlightTips.render();assert.equal($('toast').hidden,true);
+ state.flight={...state.flight};FlightTips.clear();remaining=100;FlightTips.render();
+ assert.equal($('toast').hidden,false,'the next flight starts with nothing dismissed');assert.equal($('toastText').textContent,dismissed.text);
+ console.log('PASS the cross dismisses tips and arrival notices for the current flight only, keeps tip accounting and never blocks new notices');
 } finally {FlightEstimate.get=estimate;Quests.flightStory=story;}
 }`);

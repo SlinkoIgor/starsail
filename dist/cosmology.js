@@ -2,7 +2,7 @@
 // Flat matter + Lambda background, Planck 2018. Catalog coordinates remain the reference epoch.
 // Bound groups translate as a whole: their internal separations do not scale with a(t).
 const Cosmology={
- H0:67.4/3.0856775814913673e19*31557600,omegaM:.315,omegaL:.685,time:0,enabled:true,cache:new Map(),cacheLimit:32768,
+ H0:67.4/3.0856775814913673e19*31557600,omegaM:.315,omegaL:.685,time:0,enabled:true,cache:new Map(),cacheLimit:65536,
  localGroup:Object.freeze({id:'local-group',p3:Object.freeze([0,0,0]),map:Object.freeze({x:0,y:0})}),
  catalogObject(id,extended=true){return (typeof MapDetails!=='undefined'
   ?(MapDetails.frameObjects||MapDetails.objectsIndex()).get(id):OBJECTS.find(q=>q.id===id))||(extended?ExtendedCatalog.get(id):undefined);},
@@ -32,13 +32,35 @@ const Cosmology={
    // quadratic. Reuse the draw snapshot, or build a fresh index for this call.
    let objects=typeof MapDetails==='undefined'?null:MapDetails.frameObjects||MapDetails.objectsIndex();
    if(!objects){objects=new Map();for(const q of OBJECTS)if(!objects.has(q.id))objects.set(q.id,q);}
-   for(const g of GALAXIES){const c=objects.get(g.id)||ExtendedCatalog.get(g.id);if(c?.p3&&Space.distance(c,o)<g.diameterLy*.6){anchor=c;break;}}
+   anchor=this.galaxyAnchor(o,objects)||o;
   }
   const result={id:anchor.id||null,p3:anchor.p3,map:MapLayout.baseProject(anchor)};
   // A complete filament layer plus its points exceeds the old 16000 entries.
   // Clearing everything mid-draw made every following frame cold again. Evict
   // only the oldest memo, with enough bounded space for the complete hot view.
-  if(o.id){if(this.cache.size>=this.cacheLimit)this.cache.delete(this.cache.keys().next().value);this.cache.set(o.id,result);}return result;
+  if(o.id){if(this.cache.size>=this.cacheLimit){let spare=Math.max(1,this.cacheLimit>>>6);for(const key of this.cache.keys()){this.cache.delete(key);if(--spare<=0)break;}}this.cache.set(o.id,result);}return result;
+ },
+ galaxyCell(x,y,z){return Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791);},
+ galaxyIndex(objects,memo){
+  const count=GALAXIES.length,first=GALAXIES[0],last=GALAXIES[count-1];let index=memo.get('cosmology:galaxies');
+  if(index&&index.count===count&&index.first===first&&index.last===last&&index.objects===objects)return index;
+  const entries=[],always=[],cells=new Map();let size=0;
+  for(let order=0;order<count;order++){
+   const g=GALAXIES[order],c=objects.get(g.id)||ExtendedCatalog.get(g.id),radius=g.diameterLy*.6;
+   if(!c?.p3||!(radius>0))continue;
+   if(Number.isFinite(radius)&&c.p3.every(Number.isFinite)){entries.push({order,c,radius});size=Math.max(size,radius);}else always.push({order,c,radius});
+  }
+  size*=1.0001;
+  for(const e of entries){const key=this.galaxyCell(Math.floor(e.c.p3[0]/size),Math.floor(e.c.p3[1]/size),Math.floor(e.c.p3[2]/size)),cell=cells.get(key);if(cell)cell.push(e);else cells.set(key,[e]);}
+  index={count,first,last,objects,size,cells,always};memo.set('cosmology:galaxies',index);return index;
+ },
+ galaxyAnchor(o,objects){
+  const memo=typeof MapDetails==='undefined'?null:MapDetails.frameMemo;
+  if(!memo||!o.p3.every(Number.isFinite)){for(const g of GALAXIES){const c=objects.get(g.id)||ExtendedCatalog.get(g.id);if(c?.p3&&Space.distance(c,o)<g.diameterLy*.6)return c;}return null;}
+  const index=this.galaxyIndex(objects,memo),size=index.size,x=Math.floor(o.p3[0]/size),y=Math.floor(o.p3[1]/size),z=Math.floor(o.p3[2]/size);let best=null;
+  const visit=e=>{if((!best||e.order<best.order)&&Space.distance(e.c,o)<e.radius)best=e;};
+  if(size>0)for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const cell=index.cells.get(this.galaxyCell(x+dx,y+dy,z+dz));if(cell)cell.forEach(visit);}
+  index.always.forEach(visit);return best?.c||null;
  },
  project(o,base){if(this.time===0)return base;if(!o?.p3&&o?.id)o=this.catalogObject(o.id,false)||o;if(!o?.p3)return base;const a=this.scale(),g=this.group(o);if(g?.id==='local-group')return base;const c=g?.map||base;return{x:base.x+c.x*(a-1),y:base.y+c.y*(a-1)};},
  isCosmic(from,to){if(!from?.p3||!to?.p3||Space.distance(from,to)<1e6)return false;const a=this.group(from),b=this.group(to);return !!(a&&b&&a.id!==b.id);},

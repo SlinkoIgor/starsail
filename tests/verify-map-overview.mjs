@@ -18,7 +18,7 @@ for(const mode of ['full','radial']){
   for(const id of ['andromeda','triangulum','3c273']){
    state.selected=id;assert.equal(MapVisibility.overviewPoint(object(id)),false);assert.equal(MapDetails.opacity(object(id),cam.span),0,'ordinary galaxies and quasars keep their class cutoff');
   }
-  for(const kind of ['galaxy-cluster','filament'])assert.equal(MapDetails.opacity(MapLayers.sample(kind),3e9),0);
+  for(const [kind,end] of [['galaxy-cluster',3e9],['filament',6.9e9]]){assert.equal(MapDetails.opacity(MapLayers.sample(kind),end),0);assert.equal(MapDetails.opacity(MapLayers.sample(kind),cam.span),0);}
   for(const id of ['hyperion','shapley','bootes'])assert.equal(RegionMap.asPoint(object(id)),false,'native region must not become an icon');
   drawObjects();MapLabels.begin();MapAnnotations.draw();
   for(const id of ['mom-z14','jades-z14']){

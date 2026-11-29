@@ -22,7 +22,8 @@ for(const mode of ['full','radial']){
  run(`{
   for(const id of ['andromeda','triangulum']){const o=object(id);assert.equal(MapDetails.opacity(o,5e9),0);assert.ok(MapVisibility.limit(o)<=3e8/1440);}
   for(const [kind,end] of [['filament',2.7e9],['galaxy-cluster',1.8e9]])for(const w of [390,1440]){
-   const o=MapLayers.sample(kind),limit=end*w/1440;
+   const o=MapLayers.sample(kind),limit=kind==='filament'&&w>=700?6.9e9:end*w/1440;
+   assert.equal(MapVisibility.opacity(o,limit*.8,w),1);assert.equal(MapVisibility.opacity(o,limit,w),0);assert.ok(Math.abs(MapVisibility.focusSpan(o,1e12,w)/(limit*.7)-1)<1e-12);assert.equal(MapVisibility.focusSpan(o,1e3,w),1e3);
    assert.equal(MapDetails.opacity(o,limit*.7,w),1);assert.ok(MapDetails.opacity(o,limit*.9,w)>0&&MapDetails.opacity(o,limit*.9,w)<1);
    assert.equal(MapDetails.opacity(o,limit,w),0);assert.equal(MapDetails.opacity(o,1.15e11,w),0);assert.equal(MapLayers.enabled(kind,{span:limit},w),false,'hidden layers must not load tiles');
   }
