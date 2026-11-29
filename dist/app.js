@@ -106,6 +106,7 @@ function frame(now) {
       drawShip(now);
       MapLabels.draw();
       globalThis.ExoplanetTooltip?.refresh();
+      globalThis.Planets?.drawMarks();
       Route.drawEncounter();
       drawHover();
       // Paint the distance backing over objects and their names as well as the grid.
@@ -153,7 +154,7 @@ const MapPointer = {
     this.pending = false;
     hover = null;
     this.title('');
-    globalThis.ExoplanetTooltip?.hideMap();
+    globalThis.Planets?.hoverAt(null);
   },
   cursor(value) {
     if (canvas.style.cursor !== value) canvas.style.cursor = value;
@@ -176,11 +177,11 @@ const MapPointer = {
     if (planet) {
       hover = null;
       this.title('');
-      globalThis.ExoplanetTooltip?.showMap(planet, x, y, this.hoverX, this.hoverY);
+      Planets.hoverAt(planet, x, y);
       this.cursor('pointer');
       return;
     }
-    globalThis.ExoplanetTooltip?.hideMap();
+    globalThis.Planets?.hoverAt(null);
     const visits = MapVisits.hit(x, y);
     this.title(MapVisits.title(visits));
     hover =
@@ -352,7 +353,7 @@ canvas.addEventListener('pointerup', (e) => {
     if (!id) MapTouch.lastTap = null;
     doubleClickTarget = id && id === clickedMapTarget ? id : null;
     clickedMapTarget = id || null;
-    if (planet) Exoplanets.show(planet);
+    if (planet) Planets.select(planet);
     else if (visits) MapVisits.focus(visits);
     else if (traffic) { if (!zenMode) GalacticTraffic.show(traffic); }
     else if (id) {
@@ -367,7 +368,7 @@ canvas.addEventListener('pointerup', (e) => {
         clickedMapTarget = doubleClickTarget = null;
       }
     }
-    else FlightQueue.dismiss();
+    else if (!globalThis.Planets?.dismiss()) FlightQueue.dismiss();
   }
   pointer.down = false;
   MapPointer.cursor('crosshair');
@@ -535,10 +536,13 @@ let objectCardByPointer = false;
 for (const id of objectCardOpeners) {
   $(id).addEventListener('pointerdown', () => { objectCardByPointer = true; });
   $(id).addEventListener('keydown', () => { objectCardByPointer = false; });
-  $(id).onclick = () => showObject(FlightQueue.browsing() ? state.selected : state.flight?.target || state.selected);
+  $(id).onclick = () => globalThis.Planets?.active()
+    ? Planets.show(Planets.preview)
+    : showObject(FlightQueue.browsing() ? state.selected : state.flight?.target || state.selected);
 }
-$('objectFocus').onclick = () =>
-  focusObject(object(FlightQueue.browsing() ? state.selected : state.flight?.target || state.selected));
+$('objectFocus').onclick = () => globalThis.Planets?.active()
+  ? Planets.locate(Planets.preview)
+  : focusObject(object(FlightQueue.browsing() ? state.selected : state.flight?.target || state.selected));
 globalThis.ExoplanetTooltip?.setup();
 $('closeDialog').onclick = () => $('infoDialog').close();
 $('infoDialog').addEventListener('close', () => {
@@ -629,6 +633,7 @@ window.addEventListener('keydown', (e) => {
       $('themeBtn').setAttribute('aria-expanded', 'false');
       $('themeBtn').focus();
     } else if (e.target.closest?.('input:not([type="range"]),textarea,select,[contenteditable]')) return;
+    else if (globalThis.Planets?.dismiss()) MapPointer.leave();
     else if (state.flight) FlightHistory.cancel();
     else if (state.itinerary.length) Route.undo();
     else if (state.selected != null) {

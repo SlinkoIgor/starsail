@@ -172,6 +172,7 @@ function renderPanels() {
       : locationFrom);
   renderShipTelemetry();
   UIPatch.toggle($('app'), 'is-flying', active);
+  if (globalThis.Planets?.renderCard()) return null;
   UIPatch.set($('flightCard'), 'hidden', !target);
   if (!target) return null;
   const boost = wantsBoost(), arrived = !active && state.current === target.id;

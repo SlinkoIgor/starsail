@@ -265,9 +265,6 @@ const Exoplanets = {
   hit(x, y) {
     return this.exoplanetHit(x, y) || Planets.hit(x, y);
   },
-  show(hit) {
-    Planets.show(hit);
-  },
 
   systemURL(row) {
     return this.archive + '/overview/' + encodeURIComponent(row[1]);
@@ -311,14 +308,13 @@ const Exoplanets = {
   planetTitle(planet, planets) {
     const group = planet.typeGroup || this.typeGroups[planet.type];
     const count = planets.filter(p => (p.typeGroup || this.typeGroups[p.type]) === group).length;
-    return planet.name + '\n' + group + ' · ' + count;
-  },
-  hoverTitle({planet, host, solar}) {
-    return solar ? Planets.hoverTitle(planet) : this.planetTitle(planet, this.planets(this.system(host)));
+    const mark = Planets.zoneMark(planet);
+    return planet.name + '\n' + group + ' · ' + count + (mark ? '\n' + mark[0].toLocaleUpperCase('ru') + mark.slice(1) : '');
   },
   iconsHTML(planets, host) {
     const escape = SkyGuide.escape;
-    return planets.map(p => '<span class="exoplanet-icon ' + p.type + '" aria-hidden="true" data-planet-tooltip="' +
+    return planets.map(p => '<span class="exoplanet-icon ' + p.type + (Planets.zoneKind(p) === 'zone' ? ' in-zone' : '') +
+      '" aria-hidden="true" data-planet-tooltip="' +
       escape(this.planetTitle(p, planets)) + '"' + (host ? ' data-planet-card="' + escape(p.solar || p.name) + '"' +
         (p.solar ? ' data-planet-solar' : ' data-planet-host="' + escape(host.id) + '"') : '') + '></span>').join('');
   },
@@ -337,7 +333,7 @@ const Exoplanets = {
     const icons = this.iconsHTML(planets, o);
     const content = planets.map(p => '<li><button class="planet-link" data-planet-card="' + escape(p.name) +
       '" data-planet-host="' + escape(o.id) + '"><strong>' + escape(p.name) +
-      '</strong><span class="exoplanet-type">' + this.types[p.type] + '</span></button>' + this.factsHTML(p) + '</li>').join('');
+      '</strong><span class="exoplanet-type">' + this.types[p.type] + Planets.zoneSuffix(p) + '</span></button>' + this.factsHTML(p) + '</li>').join('');
     return '<section class="object-section exoplanets"><h3>Подтверждённые экзопланеты <span>' + planets.length +
       '</span></h3><div class="exoplanet-icons" aria-hidden="true">' + icons + '</div>' +
       (canFocus ? '<button class="map-size-action" id="viewExoplanets">Показать орбиты ↗</button>' : '') +
@@ -367,14 +363,6 @@ const ExoplanetTooltip = {
     UIPatch.style(node, 'left', clamp(anchor.left, pad, Math.max(pad, maxX)) + 'px');
     UIPatch.style(node, 'top', clamp(below > maxY ? above : below, pad, Math.max(pad, maxY)) + 'px');
   },
-  showMap(hit, x, y, clientX, clientY) {
-    const node = $('planetTooltip');
-    this.show(node, Exoplanets.hoverTitle(hit), {left:clientX + 12, top:clientY, bottom:clientY});
-    this.active = {node, hit, x, y};
-  },
-  hideMap() {
-    if (this.active?.hit) this.hide();
-  },
   hide() {
     if (!this.active) return;
     this.active.node.hidden = true;
@@ -382,12 +370,6 @@ const ExoplanetTooltip = {
   },
   refresh() {
     if (this.active?.icon && !this.active.icon.isConnected) this.hide();
-    if (!this.active?.hit) return;
-    const {hit, x, y} = this.active;
-    if (Exoplanets.hit(x, y)?.planet !== hit.planet) {
-      this.hide();
-      MapPointer.pending = true;
-    }
   },
   setup() {
     const iconAt = target => target?.closest?.('[data-planet-tooltip]');

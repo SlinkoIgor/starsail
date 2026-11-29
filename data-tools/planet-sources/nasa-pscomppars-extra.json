@@ -2,11 +2,11 @@
   "version": 1,
   "source": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
   "table": "pscomppars",
-  "query": "select pl_name,hostname,disc_year,disc_facility,pl_eqt,pl_eqterr1,pl_eqterr2,pl_eqtlim,pl_eqt_reflink,pl_insol,pl_insolerr1,pl_insolerr2,pl_insollim,pl_insol_reflink,pl_dens,pl_denserr1,pl_denserr2,pl_denslim,pl_dens_reflink from pscomppars order by hostname, pl_name",
-  "retrieved": "2026-11-28",
+  "query": "select pl_name,hostname,disc_year,disc_facility,pl_eqt,pl_eqterr1,pl_eqterr2,pl_eqtlim,pl_eqt_reflink,pl_insol,pl_insolerr1,pl_insolerr2,pl_insollim,pl_insol_reflink,pl_dens,pl_denserr1,pl_denserr2,pl_denslim,pl_dens_reflink,st_teff,st_tefferr1,st_tefferr2,st_tefflim,st_teff_reflink from pscomppars order by hostname, pl_name",
+  "retrieved": "2026-11-29",
   "rows": 6473,
   "ignoredNewerPlanets": 0,
-  "sha256": "234dd3122f3375c61f49be48b2f3c76e784e9e023567ac77c8c42aee9eec8fbf",
+  "sha256": "5308c69961e5d375cc31ffa6c3d8f1fd89db2f2f2ac19eafa3f390705dd6d39f",
   "base": "data-tools/stellar-sources/nasa-pscomppars.csv.gz",
   "baseSha256": "5a3c7854433dcd6808a9174eb99fb2b9bb35e76ef15e396634f1fd022bb874a3"
 }

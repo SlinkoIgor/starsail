@@ -484,6 +484,7 @@ function select(id, fit = false, {deferPreview = false, routeAnchor = true} = {}
   if(routeAnchor)Route.selection=o&&!Route.future().length?{id,state}:null;
   else if(!Route.future().length)Route.selection={id:state.selected,state};
   if (state.selected !== id) $('flightCard').scrollTop = $('flightCard').querySelector('.card-scroll').scrollTop = 0;
+  if (globalThis.Planets?.dismiss(false)) deferPreview = false;
   state.selected = id;
   if (ExpeditionTutorial.choose(o)) deferPreview = false;
   if(deferPreview)Route.deferFeedback({selectionOnly:true});

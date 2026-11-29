@@ -1575,3 +1575,6 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 .planet-link:hover strong,.planet-link:focus-visible strong{text-decoration-color:currentColor}
 .exoplanets details li>.planet-link{padding:0}
 .exoplanet-icon[data-planet-card]{cursor:pointer}
+.flight-card:not([data-planet]) #planetFacts,.flight-card[data-planet] .card-content>:not(#planetFacts),.flight-card[data-planet] .card-plan-controls,.flight-card[data-planet] .card-actions>:not(.launch-actions),.flight-card[data-planet] .launch-actions>:not(#objectCardBtn),.flight-card[data-planet] #targetPlanets{display:none}
+.exoplanet-icon.in-zone{background:linear-gradient(currentColor,currentColor) 50% 100%/9px 1px no-repeat}
+.exoplanets dl>div{position:relative}.exoplanets dl .info-pop{display:block;left:0;right:0;width:auto;margin-top:4px}

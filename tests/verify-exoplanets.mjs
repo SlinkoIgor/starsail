@@ -92,8 +92,17 @@ await run(`(async () => {
     if (id === 'proxima') {
       assert.match(icons.innerHTML,/data-planet-tooltip="Proxima Cen [bd]\\s+Планеты неизвестного типа · 2/);
       assert.ok(!icons.innerHTML.includes(' title='));
+      assert.match(icons.innerHTML,/class="exoplanet-icon unknown in-zone" aria-hidden="true" data-planet-tooltip="Proxima Cen b\\s+Планеты неизвестного типа · 2\\s+В зоне обитаемости"/);
+      assert.equal((icons.innerHTML.match(/in-zone/g) || []).length,1,'Proxima Cen d is too close to the star');
+    }
+    if (id === 'trappist') {
+      assert.equal((icons.innerHTML.match(/ in-zone"/g) || []).length,3,'TRAPPIST-1 e, f and g');
+      assert.match(icons.innerHTML,/data-planet-tooltip="TRAPPIST-1 d\\s+Вероятно каменистые планеты · 7\\s+У края зоны обитаемости"/);
+      assert.match(icons.innerHTML,/class="exoplanet-icon rocky" aria-hidden="true" data-planet-tooltip="TRAPPIST-1 b\\s+Вероятно каменистые планеты · 7"/);
     }
     if (id === 'sol') {
+      assert.equal((icons.innerHTML.match(/ in-zone"/g) || []).length,2,'Earth and Mars');
+      assert.match(icons.innerHTML,/data-planet-tooltip="Земля\\s+Каменистые планеты · 4\\s+В зоне обитаемости"/);
       assert.match(icons.innerHTML,/Газовые гиганты · 2/);
       assert.match(icons.innerHTML,/Ледяные гиганты · 2/);
     }
@@ -105,7 +114,10 @@ await run(`(async () => {
     state.selected = trappist.id;
     showObject(trappist.id);
     const html = $('dialogContent').innerHTML;
-    assert.equal((html.match(/class="exoplanet-icon rocky"/g) || []).length, 7);
+    assert.equal((html.match(/class="exoplanet-icon rocky(?: in-zone)?"/g) || []).length, 7);
+    assert.equal((html.match(/<span class="exoplanet-type">Вероятно каменистая · в зоне обитаемости<\\/span>/g) || []).length, 3);
+    assert.equal((html.match(/<span class="exoplanet-type">Вероятно каменистая · у края зоны обитаемости<\\/span>/g) || []).length, 1);
+    assert.equal((html.match(/<span class="exoplanet-type">Вероятно каменистая<\\/span>/g) || []).length, 3);
     assert.match(html, /Подтверждённые экзопланеты <span>7<\\/span>/);
     assert.match(html, /Период.*Большая полуось.*Масса/);
     assert.match(html,/Вероятно каменистые планеты · 7/);
@@ -154,27 +166,32 @@ await run(`(async () => {
   MapPointer.move(event.clientX,event.clientY);
   MapPointer.flush();
   assert.equal(canvas.style.cursor,'pointer');
-  assert.equal(canvas.title,'','planet hover avoids browser tooltip delay');
-  const tip = $('planetTooltip');
-  assert.ok(!tip.hidden);
-  assert.equal(tip.textContent,Exoplanets.hoverTitle(pick));
-  assert.match(tip.textContent,/Вероятно каменистые планеты · 7/);
+  assert.equal(canvas.title,'','planet hover uses no browser tooltip');
+  assert.ok(!ExoplanetTooltip.active,'the map shows no tooltip over a planet');
+  assert.equal(Planets.hover.key,pick.key,'the hovered planet is ringed like a hovered star');
   MapPointer.leave();
-  assert.ok(tip.hidden,'leaving the map hides the tooltip');
+  assert.equal(Planets.hover,null,'leaving the map clears the hover mark');
   MapPointer.move(event.clientX,event.clientY);
   MapPointer.flush();
   canvas.listeners.pointerdown(event);
   state.universeElapsed += pick.planet.orbit.periodYears / 2;
   drawPlanets();
   assert.notEqual(Exoplanets.hit(pick.p.x,pick.p.y)?.planet,pick.planet);
-  ExoplanetTooltip.refresh();
-  assert.ok(tip.hidden,'tooltip does not linger when the animated planet moves away');
+  MapPointer.pending = false;
+  Planets.drawMarks();
+  assert.ok(Planets.hover === null && MapPointer.pending,'the hover mark does not linger when the animated planet moves away');
   const beforeClick = JSON.stringify(state);
   canvas.listeners.pointerup(event);
   assert.equal(JSON.stringify(state),beforeClick,'planet inspection preserves navigation');
+  assert.ok(!$('infoDialog').open,'a click opens the small planet card first');
+  assert.equal(Planets.preview.key,pick.key);
+  assert.equal($('targetName').textContent,pick.planet.name);
+  assert.ok($('launchBtn').hidden && !$('objectCardBtn').hidden,'planets are inspected, not flown to');
+  $('objectCardBtn').onclick();
   assert.ok($('dialogContent').innerHTML.includes('<h2>' + pick.planet.name + '</h2>'));
   assert.match($('dialogContent').innerHTML,/Большая полуось.*NASA Exoplanet Archive/);
   $('infoDialog').close();
+  assert.ok(Planets.dismiss() && !('planet' in $('flightCard').dataset));
   const label = MapLabels.placed.find(b => b.key.startsWith('exoplanet-'));
   assert.ok(label);
   const labelled = Exoplanets.hits.find(hit => hit.key === label.key);

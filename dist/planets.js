@@ -22,11 +22,16 @@ const Planets = {
     'Astrometry': 'астрометрия',
     'Disk Kinematics': 'кинематика диска',
   },
+  zoneShort: {zone: 'в зоне', inner: 'у внутреннего края', outer: 'у внешнего края', hot: 'слишком близко',
+    cold: 'слишком далеко', unrated: 'не оценена'},
+  zoneMarks: {zone: 'в зоне обитаемости', inner: 'у края зоны обитаемости', outer: 'у края зоны обитаемости'},
   storyLabels: {observing: 'Наблюдателю', name: 'Название', history: 'История', facts: 'Интересные факты', culture: 'В культуре'},
   cache: new Map(),
   pending: new Map(),
   failed: new Set(),
   hits: [],
+  preview: null,
+  hover: null,
 
   number(value, digits = 4) {
     return Number(value).toLocaleString('ru-RU', {maximumSignificantDigits: digits});
@@ -56,12 +61,63 @@ const Planets = {
   icon(p) {
     return {name: p.name, type: this.group(p)[2], typeGroup: this.group(p)[1], solar: p.key};
   },
+  zoneLimits(kelvin) {
+    const m = PLANETS_DATA.habitableZone,
+      t = Math.min(m.maxTemperatureK, Math.max(m.minTemperatureK, kelvin)) - m.solarTemperatureK;
+    return Object.fromEntries(Object.entries(m.limits).map(([key, c]) =>
+      [key, c.reduce((sum, value, power) => sum + value * t ** power, 0)]));
+  },
+  zoneClass(flux, limits) {
+    return flux > limits.recentVenus ? 'hot' : flux > limits.runawayGreenhouse ? 'inner'
+      : flux >= limits.maximumGreenhouse ? 'zone' : flux >= limits.earlyMars ? 'outer' : 'cold';
+  },
+  solarZone(q) {
+    return this.zoneClass(1 / q.a ** 2, this.zoneLimits(PLANETS_DATA.habitableZone.solarTemperatureK));
+  },
+  exoZone(name) {
+    if (!this.zoneIndex) {
+      this.zoneIndex = new Map();
+      for (const [kind, names] of Object.entries(PLANETS_DATA.habitableZone.planets))
+        for (const planet of names) this.zoneIndex.set(planet, kind);
+    }
+    return this.zoneIndex.get(name) || 'hot';
+  },
+  zoneKind(p) {
+    return p.solar ? this.solarZone(OrbitalMotion.planets.find(q => q.name === p.solar)) : this.exoZone(p.name);
+  },
+  zoneMark(p) {
+    return this.zoneMarks[this.zoneKind(p)] || '';
+  },
+  zoneSuffix(p) {
+    const mark = this.zoneMark(p);
+    return mark ? ' · ' + mark : '';
+  },
+  zoneText(kind, solar) {
+    return {
+      zone: 'да', inner: 'у внутреннего края — только по оптимистической оценке',
+      outer: 'у внешнего края — только по оптимистической оценке',
+      hot: 'нет — слишком близко к ' + (solar ? 'Солнцу' : 'звезде'),
+      cold: 'нет — слишком далеко от ' + (solar ? 'Солнца' : 'звезды'), unrated: 'не оценена',
+    }[kind];
+  },
+  zoneNotes() {
+    return [
+      'Оценка по потоку излучения звезды на орбите планеты: модель <a href="' + PLANETS_DATA.habitableZone.source +
+        '" target="_blank" rel="noopener">Kopparapu et al. 2014 ↗</a> для планеты массой с Землю.',
+      'Зона лежит между пределами «неудержимого парника» и «максимального парника». Край зоны — между ними и оптимистическими пределами «недавней Венеры» и «раннего Марса».',
+      'Положение в зоне ничего не говорит о воде, атмосфере и жизни. У планет-гигантов оценка относится только к расстоянию от звезды.',
+    ];
+  },
+  atmospheres(bar) {
+    const atm = bar / 1.01325, source = Number(bar.toPrecision(2));
+    for (let digits = 1; digits < 6; digits++) {
+      const rounded = Number(atm.toPrecision(digits));
+      if (Number((rounded * 1.01325).toPrecision(2)) === source) return rounded;
+    }
+    return atm;
+  },
   icons() {
     return PLANETS_DATA.solar.map(p => this.icon(p));
-  },
-  hoverTitle(q) {
-    const p = this.solar.get(q.name);
-    return p.name + '\n' + this.group(p)[1] + ' · ' + PLANETS_DATA.solar.filter(n => n.group === p.group).length;
   },
   mark(q, p, sun) {
     if (p.x < -6 || p.x > width + 6 || p.y < -6 || p.y > height + 6) return;
@@ -82,6 +138,105 @@ const Planets = {
     const label = MapLabels.placed.find(b => b.key.startsWith('planet-') &&
       x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
     return label && this.hits.find(hit => hit.key === label.key);
+  },
+
+  located(key) {
+    if (!key.startsWith('planet-')) return Exoplanets.hits.find(hit => hit.key === key);
+    return cam.span < 0.01 ? this.hits.find(hit => hit.key === key) : undefined;
+  },
+  active() {
+    const p = this.preview;
+    if (!p) return null;
+    if (p.state === state && p.flying === !!state.flight && !state.tutorialStep && !zenMode &&
+        !state.destroyed.includes(p.host.id)) return p;
+    this.dismiss(false);
+    return null;
+  },
+  select(hit) {
+    const card = $('flightCard');
+    if (this.preview?.key !== hit.key) card.scrollTop = card.querySelector('.card-scroll').scrollTop = 0;
+    this.preview = {key: hit.key, solar: !!hit.solar, planet: hit.planet, host: hit.host, state, flying: !!state.flight};
+    card.dataset.planet = '';
+    if (Route.feedbackPending) Route.flushFeedback();
+    else renderUI();
+  },
+  dismiss(render = true) {
+    if (!this.preview) return false;
+    this.preview = null;
+    delete $('flightCard').dataset.planet;
+    if (render) renderUI();
+    return true;
+  },
+  hoverAt(hit, x, y) {
+    this.hover = hit ? {key: hit.key, x, y} : null;
+  },
+  drawMarks() {
+    const preview = this.active(), chosen = preview && this.located(preview.key), hover = this.hover;
+    if (chosen) circle(chosen.p.x, chosen.p.y, chosen.planet.type === 'giant' ? 9 : 7, '#646464', 0.8, [2, 3]);
+    if (!hover) return;
+    const hit = Exoplanets.hit(hover.x, hover.y);
+    if (hit?.key !== hover.key) {
+      this.hover = null;
+      MapPointer.pending = true;
+    } else if (hit.key !== preview?.key) circle(hit.p.x, hit.p.y, hit.planet.type === 'giant' ? 9 : 7, '#969696', 0.6, [2, 4]);
+  },
+  shipDistance(p) {
+    if (p.solar) {
+      if (p.planet === OrbitalMotion.earth && OrbitalMotion.onEarth(state)) return 0;
+      const sun = Cosmology.physicalDistance(state.ship, p.host);
+      return sun < 1
+        ? Space.distance(state.ship, Space.point(OrbitalMotion.planetPosition(p.planet, OrbitalMotion.phase(p.planet))))
+        : sun;
+    }
+    return !state.flight && state.current === p.host.id ? 0 : Cosmology.physicalDistance(state.ship, p.host);
+  },
+  distanceHTML(d) {
+    const au = d / OrbitalMotion.AU;
+    return d < 0.01
+      ? this.number(au, 3) + ' <small>а.е.</small>'
+      : compact(d) + ' <small>св. лет</small>';
+  },
+  summary(p) {
+    const d = this.shipDistance(p), fact = ([label, key]) => key.value ? [label, key.value] : null;
+    if (p.solar) {
+      const planet = this.solar.get(p.planet.name), keys = this.solarKeys(planet, p.planet, this.solar.get(OrbitalMotion.earth.name));
+      return {name: planet.name, here: d === 0,
+        type: this.group(planet)[0] + ' · ' + this.ordinals[planet.order - 1].toLocaleLowerCase('ru') + ' от Солнца',
+        caption: 'РАССТОЯНИЕ ДО ПЛАНЕТЫ', distance: d > 0 ? this.distanceHTML(d) : '',
+        facts: [...[keys[0], keys[1], keys[2], keys[3]].map(fact), ['Зона обитаемости', this.zoneShort[this.solarZone(p.planet)]]]};
+    }
+    const keys = this.exoKeys(p.host, p.planet, null, 'ready'), orbit = keys[4][1].value, near = d < 0.01,
+      facts = [keys[1], keys[2], keys[3], keys[4]].map(fact).filter(Boolean),
+      zone = ['Зона обитаемости', this.zoneShort[this.exoZone(p.planet.name)]];
+    return {name: p.planet.name, here: false,
+      type: 'Экзопланета · ' + Exoplanets.types[p.planet.type].toLocaleLowerCase('ru') + ' · система ' + p.host.name,
+      caption: d > 0 && near ? 'РАССТОЯНИЕ ДО ЗВЕЗДЫ ПЛАНЕТЫ' : 'РАССТОЯНИЕ ДО ПЛАНЕТЫ',
+      distance: d === 0 ? (orbit ? '≈ ' + orbit.replace(' а.е.', ' <small>а.е.</small>') : '')
+        : Number.isFinite(d) ? this.distanceHTML(d) : '',
+      facts: [...facts.length ? facts : [['Радиус, масса и орбита', 'не измерены']], zone]};
+  },
+  renderCard() {
+    const p = this.active();
+    if (!p) return false;
+    const info = this.summary(p), esc = SkyGuide.escape;
+    UIPatch.set($('flightCard'), 'hidden', false);
+    UIPatch.toggle($('flightCard'), 'in-flight', false);
+    UIContent.text($('phaseTag'), paused ? 'ПАУЗА' : info.here ? 'ВЫ ЗДЕСЬ' : 'ПЛАНЕТА');
+    UIContent.text($('targetName'), info.name);
+    UIContent.text($('targetType'), info.type);
+    UIPatch.set($('distanceRow'), 'hidden', !info.distance);
+    UIContent.text($('distanceCaption'), info.caption);
+    UIContent.html($('targetDistance'), info.distance);
+    UIContent.html($('planetFacts'), '<span class="eyebrow">О ПЛАНЕТЕ</span>' + info.facts.map(([label, value]) =>
+      '<div><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>').join(''));
+    UIPatch.set($('launchBtn'), 'hidden', true);
+    UIPatch.set($('objectCardBtn'), 'hidden', false);
+    return true;
+  },
+  locate(p) {
+    if (p.solar) return this.focusSolar(this.solar.get(p.planet.name));
+    Exoplanets.focus(p.host);
+    if (!this.preview) this.select(p);
   },
 
   shard(name) {
@@ -108,7 +263,7 @@ const Planets = {
     const text = v => typeof v === 'string' && v.length > 0 && v.length < 4000;
     const measured = v => v === undefined || Array.isArray(v) && Number.isFinite(v[0]);
     return !!d && (d.year === undefined || Number.isInteger(d.year)) && (d.facility === undefined || text(d.facility)) &&
-      ['temperature', 'insolation', 'density'].every(k => measured(d[k])) &&
+      ['temperature', 'insolation', 'density', 'starTemperature'].every(k => measured(d[k])) &&
       (d.wikipedia === undefined || [d.wikipedia.en, d.wikipedia.ru].some(text)) &&
       (d.story === undefined || text(d.story.title) && text(d.story.lead)) &&
       (d.image === undefined || this.validPicture(d.image));
@@ -191,9 +346,9 @@ const Planets = {
     return [
       ['От Солнца сейчас', {value: this.number(distance, 3) + ' а.е.', note: this.number(distance * this.AU_KM / 1e6, 3) + ' млн км',
         info: ['Положение на кеплеровой орбите с элементами JPL на эпоху J2000 по времени наблюдателя. Взаимные возмущения планет не учитываются.']}],
-      ['Средний радиус', {value: this.number(f.meanRadiusKm[0], 5) + ' км',
-        note: home ? '' : this.number(ratio, ratio >= 10 ? 4 : 3) + ' радиуса Земли',
-        info: this.cited(p, 'meanRadiusKm')}],
+      ['Радиус', {value: home ? this.number(f.meanRadiusKm[0], 5) + ' км' : this.number(ratio, ratio >= 10 ? 4 : 3) + ' R⊕',
+        note: home ? 'средний' : this.number(f.meanRadiusKm[0], 5) + ' км',
+        info: ['Средний радиус' + (home ? '.' : ' в радиусах Земли.'), ...this.cited(p, 'meanRadiusKm')]}],
       ['Масса', {value: home ? this.number(f.mass1e24Kg[0], 5) + ' × 10²⁴ кг' : this.number(f.mass1e24Kg[0] / earth.physical.mass1e24Kg[0], 3) + ' M⊕',
         note: home ? '' : this.number(f.mass1e24Kg[0], 5) + ' × 10²⁴ кг', info: this.cited(p, 'mass1e24Kg')}],
       ['Год', {value: days < 800 ? this.number(days, 4) + ' сут.' : this.years(Number(f.orbitYears[0].toPrecision(4))),
@@ -203,6 +358,13 @@ const Planets = {
       ['Спутники', {value: moons ? String(moons) : 'нет', note: moons ? this.plural(moons, 'известный', 'известных', 'известных') : '',
         info: ['Число известных естественных спутников по сводке JPL Solar System Dynamics.']}],
     ];
+  },
+  solarZoneRow(q) {
+    const limits = this.zoneLimits(PLANETS_DATA.habitableZone.solarTemperatureK), au = flux => this.number(1 / Math.sqrt(flux), 3);
+    return ['Зона обитаемости', this.zoneText(this.solarZone(q), true) + ' <small>зона у Солнца: ' +
+      au(limits.runawayGreenhouse) + '–' + au(limits.maximumGreenhouse) + ' а.е., с оптимистическими краями ' +
+      au(limits.recentVenus) + '–' + au(limits.earlyMars) + ' а.е.</small>',
+      [...this.zoneNotes(), 'Планета отнесена к зоне по большой полуоси орбиты.']];
   },
   solarOrbitRows(p, q) {
     const f = p.physical, km = au => this.number(au * this.AU_KM / 1e6, 4) + ' млн км';
@@ -215,6 +377,7 @@ const Planets = {
       ['Период обращения', this.number(f.orbitYears[0], 6) + ' года <small>' + this.number(f.orbitYears[0] * 365.25, 6) + ' сут.</small>',
         ['Сидерический период.', ...this.cited(p, 'orbitYears')]],
       ['Средняя орбитальная скорость', this.number(p.sheet.orbitalSpeedKmS, 4) + ' км/с'],
+      this.solarZoneRow(q),
     ];
   },
   solarBodyRows(p, earth) {
@@ -224,7 +387,9 @@ const Planets = {
     return [
       ['Тип', this.group(p)[0]],
       ['Экваториальный радиус', this.measured(p, 'equatorialRadiusKm', 'км'), [...level, ...this.cited(p, 'equatorialRadiusKm')]],
-      ['Средний радиус', this.measured(p, 'meanRadiusKm', 'км'), this.cited(p, 'meanRadiusKm')],
+      ['Средний радиус', this.measured(p, 'meanRadiusKm', 'км') +
+        (p === earth ? '' : ' <small>' + this.number(f.meanRadiusKm[0] / earth.physical.meanRadiusKm[0], 4) + ' радиуса Земли</small>'),
+        this.cited(p, 'meanRadiusKm')],
       ['Масса', this.measured(p, 'mass1e24Kg', '× 10²⁴ кг') +
         (p === earth ? '' : ' <small>' + this.number(f.mass1e24Kg[0] / earth.physical.mass1e24Kg[0], 4) + ' массы Земли</small>'),
         this.cited(p, 'mass1e24Kg')],
@@ -242,7 +407,9 @@ const Planets = {
       ['Геометрическое альбедо', this.measured(p, 'geometricAlbedo', ''), this.cited(p, 'geometricAlbedo')],
       kelvin === undefined ? null : [giant ? 'Температура на уровне 1 бар' : 'Средняя температура',
         this.number(kelvin, 4) + ' K <small>' + this.number(kelvin - 273.15, 3).replace('-', '−') + ' °C</small>', level],
-      s.pressureBar === undefined ? null : ['Давление у поверхности', this.number(s.pressureBar, 3) + ' бар'],
+      s.pressureBar === undefined ? null : ['Давление у поверхности', '≈ ' + this.number(this.atmospheres(s.pressureBar), 3) +
+        ' атм <small>' + this.number(s.pressureBar, 3) + ' бар в листе JPL Horizons</small>',
+        ['JPL Horizons приводит давление в барах с двумя значащими цифрами. 1 атм = 1,01325 бар; значение в атмосферах округлено до точности источника.']],
       ['Спутники', p.moons.count ? String(p.moons.count) : 'известных нет'],
     ];
   },
@@ -252,7 +419,7 @@ const Planets = {
     return '<article class="object-card"><div class="modal-eyebrow">КАТАЛОГ / ПЛАНЕТА</div><h2>' + p.name + '</h2>' +
       this.wikipediaLink(p.story.title, 'ru') +
       '<p class="object-designation">' + this.ordinals[p.order - 1] + ' планета от Солнца · ' +
-      this.group(p)[0].toLocaleLowerCase('ru') + '</p>' + this.storyHTML(p.story) + SkyGuide.gallery(o) +
+      this.group(p)[0].toLocaleLowerCase('ru') + this.zoneSuffix(this.icon(p)) + '</p>' + this.storyHTML(p.story) + SkyGuide.gallery(o) +
       ObjectCard.keysHTML(this.solarKeys(p, q, earth)) +
       '<div class="object-actions"><button class="map-size-action" id="viewPlanetOrbit">Показать орбиту ↗</button>' +
       '<button class="map-size-action" id="viewPlanetHost">Карточка Солнца</button></div>' +
@@ -297,7 +464,7 @@ const Planets = {
       '<button class="map-size-action" data-planet-system>Показать орбиты ↗</button>' +
       '<ol class="planet-links">' + planets.map(p => '<li><button class="planet-link" data-planet-card="' + p.key +
         '" data-planet-solar><strong>' + p.name + '</strong><span class="exoplanet-type">' + this.group(p)[0] + ' · ' +
-        this.number(this.orbit(p).a, 3) + ' а.е. от Солнца</span></button></li>').join('') + '</ol>' +
+        this.number(this.orbit(p).a, 3) + ' а.е. от Солнца' + this.zoneSuffix(this.icon(p)) + '</span></button></li>').join('') + '</ol>' +
       '<p class="object-note">Орбиты показаны на карте при приближении к Солнцу. Нажмите на планету на карте или в этом списке, чтобы открыть её карточку.</p></section>';
   },
 
@@ -324,7 +491,28 @@ const Planets = {
         this.number(d.temperature[0] - 273.15, 3).replace('-', '−') + ' °C')],
       d.insolation && ['Освещённость', this.detail(d.insolation, references, '', 'в единицах земной')],
       d.density && ['Средняя плотность', this.detail(d.density, references, 'г/см³')],
+      d.starTemperature && ['Температура звезды', this.detail(d.starTemperature, references, 'K')],
     ].filter(Boolean);
+  },
+  exoZoneRow(planet) {
+    const name = planet.name, kind = this.exoZone(name), d = this.details(name), m = PLANETS_DATA.habitableZone,
+      flux = d?.insolation, star = d?.starTemperature, n = value => this.number(value, 3), parts = [];
+    if (kind === 'unrated') {
+      if (this.detailsState(name) === 'ready') parts.push('в NASA Exoplanet Archive ' +
+        (!flux ? 'нет потока излучения на орбите планеты' : !star ? 'нет температуры звезды' : 'температура звезды дана только пределом'));
+    } else if (star) {
+      const limits = this.zoneLimits(star[0]), others = !flux ? [] :
+        [...new Set([flux[1], flux[2]].filter(Number.isFinite).map(error => this.zoneClass(flux[0] + error, limits)))]
+          .filter(other => other !== kind);
+      parts.push(flux ? 'поток ' + n(flux[0]) + ' земного при зоне ' + n(limits.maximumGreenhouse) + '–' + n(limits.runawayGreenhouse)
+        : 'поток излучения в таблице NASA округлён до нуля');
+      if (others.length) parts.push('в пределах погрешности потока также: ' + others.map(other => this.zoneText(other)).join('; '));
+      if (star[0] < m.minTemperatureK || star[0] > m.maxTemperatureK) parts.push('приблизительно: температура звезды ' +
+        this.number(star[0]) + ' K вне диапазона модели ' + this.number(m.minTemperatureK) + '–' + this.number(m.maxTemperatureK) +
+        ' K, взята его граница');
+    }
+    return ['Зона обитаемости' + ObjectCard.tip('Зона обитаемости', this.zoneNotes()),
+      this.zoneText(kind) + parts.map(part => ' · ' + part).join('')];
   },
   exoKeys(host, planet, details, state) {
     const [, discovery, massKind, period, axis, eccentricity, mass, radius] = planet.raw, best = p => Exoplanets.best(p),
@@ -351,12 +539,12 @@ const Planets = {
       href = Exoplanets.archive + '/overview/' + encodeURIComponent(name);
     return '<article class="object-card"><div class="modal-eyebrow">КАТАЛОГ / ЭКЗОПЛАНЕТА</div><h2>' + esc(name) + '</h2>' +
       (wiki ? this.wikipediaLink(wiki.ru || wiki.en, wiki.ru ? 'ru' : 'en') : '') +
-      '<p class="object-designation">' + Exoplanets.types[planet.type] + ' · система ' + esc(host.name) + '</p>' +
+      '<p class="object-designation">' + Exoplanets.types[planet.type] + ' · система ' + esc(host.name) + this.zoneSuffix(planet) + '</p>' +
       this.storyHTML(details?.story) + SkyGuide.gallery(o) + ObjectCard.keysHTML(this.exoKeys(host, planet, details, state)) +
       '<div class="object-actions">' +
       (canFocus ? '<button class="map-size-action" id="viewPlanetOrbit">Показать орбиты ↗</button>' : '') +
       (hostCard ? '<button class="map-size-action" id="viewPlanetHost">Карточка звезды</button>' : '') + '</div>' +
-      '<section class="object-section exoplanets"><h3>Орбита и параметры</h3>' + Exoplanets.factsHTML(planet, this.exoExtra(name)) +
+      '<section class="object-section exoplanets"><h3>Орбита и параметры</h3>' + Exoplanets.factsHTML(planet, [...this.exoExtra(name), this.exoZoneRow(planet)]) +
       (state === 'failed' ? '<p class="object-note">Дополнительные данные сейчас недоступны. <button id="planetDetailsRetry">Повторить загрузку</button></p>' : '') +
       '</section>' +
       '<section class="object-section"><h3>Открытие</h3>' + this.rowsHTML([
@@ -367,7 +555,7 @@ const Planets = {
       '<section class="object-section exoplanets"><h3>Система ' + esc(host.name) + ' <span>' + planets.length + '</span></h3>' +
       (others.length ? '<ol class="planet-links">' + others.map(p => '<li><button class="planet-link" data-planet-card="' + esc(p.name) +
         '" data-planet-host="' + esc(host.id) + '"><strong>' + esc(p.name) + '</strong><span class="exoplanet-type">' +
-        Exoplanets.types[p.type] + '</span></button></li>').join('') + '</ol>'
+        Exoplanets.types[p.type] + this.zoneSuffix(p) + '</span></button></li>').join('') + '</ol>'
         : '<p>Других подтверждённых планет в системе нет.</p>') + '</section>' +
       '<section class="object-section"><h3>Источники</h3>' + this.flightNote +
       this.sourcesHTML([[href, 'NASA Exoplanet Archive · ' + esc(name)]]) + '</section></article>';

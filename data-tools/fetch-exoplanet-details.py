@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Freeze the supplementary sources for exoplanet cards.
 
-1. Discovery year and facility, equilibrium temperature, insolation and density
-   from the NASA Exoplanet Archive PSCompPars table, restricted to the planets
-   of the frozen stellar-sources/nasa-pscomppars.csv.gz snapshot.
+1. Discovery year and facility, equilibrium temperature, insolation, density
+   and the effective temperature of the host star from the NASA Exoplanet
+   Archive PSCompPars table, restricted to the planets of the frozen
+   stellar-sources/nasa-pscomppars.csv.gz snapshot.
 2. Wikipedia articles of individual planets. Identity comes from the Wikidata
    property P5667 (NASA Exoplanet Archive exoplanet ID) equal to pl_name, never
    from a name search. Russian leads are kept when the Russian article resolves
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'data-tools/planet-sources'
 BASE = ROOT / 'data-tools/stellar-sources/nasa-pscomppars.csv.gz'
 TAP = 'https://exoplanetarchive.ipac.caltech.edu/TAP/sync'
-PARAMETERS = ['pl_eqt', 'pl_insol', 'pl_dens']
+PARAMETERS = ['pl_eqt', 'pl_insol', 'pl_dens', 'st_teff']
 QUERY = ('select pl_name,hostname,disc_year,disc_facility,' +
          ','.join(p + suffix for p in PARAMETERS for suffix in ('', 'err1', 'err2', 'lim', '_reflink')) +
          ' from pscomppars order by hostname, pl_name')
@@ -119,11 +120,14 @@ def main():
     parser.add_argument('--cache', type=Path, default=Path(tempfile.gettempdir()) / 'parus-exoplanet-details')
     parser.add_argument('--interval', type=float, default=1.1)
     parser.add_argument('--skip-archive', action='store_true')
+    parser.add_argument('--skip-wikipedia', action='store_true')
     args = parser.parse_args()
     today = datetime.now(timezone.utc).date().isoformat()
     names = {row['pl_name'] for row in csv.DictReader(io.StringIO(gzip.decompress(BASE.read_bytes()).decode()))}
     if not args.skip_archive:
         archive(names, today)
+    if args.skip_wikipedia:
+        return
     client = stories.Client(args.cache, args.interval)
     found, reasons, digest = identities(names)
     russian = pages(client, 'ru', {v['russian'] for v in found.values() if v['russian']}, 20,

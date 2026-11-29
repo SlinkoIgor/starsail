@@ -514,9 +514,10 @@ python3 data-tools/build-planets.py --check
 - `fetch-exoplanet-details.py` пишет `planet-sources/nasa-pscomppars-extra.csv.gz`
   с описанием запроса в `nasa-pscomppars-extra.json` и
   `planet-sources/exoplanet-wikipedia.json`. Ключ `--skip-archive` обновляет
-  только статьи.
+  только статьи, `--skip-wikipedia` — только ответ архива.
 - `build-planets.py` пишет `dist/planets-data.js` и 16 файлов
-  `dist/planet-details-N.json`.
+  `dist/planet-details-N.json`. Он же относит каждую экзопланету к зоне
+  обитаемости по `pl_insol` и `st_teff`; правила — в `docs/exoplanets.md`.
 
 `build-standalone.py` включает части `planet-details-N.json` в однофайловый
 экспорт. После пересборки обновить хеши `?v=` в `dist/index.html`.

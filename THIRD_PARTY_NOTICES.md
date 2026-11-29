@@ -459,9 +459,15 @@ property P5667 (CC0). Their lead images keep the Commons file page, author and
 licence of each file, as described in the Wikipedia section above.
 
 The exoplanet supplement (discovery year and facility, equilibrium temperature,
-insolation and density) is a `pscomppars` query of the NASA Exoplanet Archive
-for the planets of the frozen snapshot, kept in
+insolation, density and the effective temperature of the host star) is a
+`pscomppars` query of the NASA Exoplanet Archive for the planets of the frozen
+snapshot, retrieved again on 29 November 2026 and kept in
 `data-tools/planet-sources/nasa-pscomppars-extra.csv.gz`. This research has made
 use of the NASA Exoplanet Archive, which is operated by the California Institute
 of Technology, under contract with the National Aeronautics and Space
 Administration under the Exoplanet Exploration Program.
+
+Habitable-zone limits follow Kopparapu, R. K., et al. 2014, "Habitable Zones
+around Main-sequence Stars: Dependence on Planetary Mass", ApJ 787, L29
+(https://ui.adsabs.harvard.edu/abs/2014ApJ...787L..29K/abstract): equation 4
+with the coefficients of table 1 for one Earth mass.
