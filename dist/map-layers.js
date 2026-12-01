@@ -14,7 +14,7 @@ const MapLayers={
   this.cancelLoads([]);
   this.boot=boot||MAP_LAYER_BOOT;this.waitingGeometry=globalThis.MapSlice?.mode==='radial'&&!boot;
   this.cache.clear();this.errors.clear();this.slices.clear();this.ready.clear();this.admitted.clear();
-  this.visible=[];this.visibleMap.clear();this.wanted.clear();this.landmarkContext=null;this.aheadBox=null;this.lastUpdate=-Infinity;
+  this.visible=[];this.visibleMap.clear();this.wanted.clear();this.prefetch=[];this.landmarkContext=null;this.aheadBox=null;this.lastUpdate=-Infinity;
  },
  category(o){return MapDetails.group(o);},
  manages(o){const category=this.category(o);return Object.hasOwn(this.boot.roots,category)&&(category!=='galaxy'||!!MapGeometry.model(o));},
@@ -44,6 +44,8 @@ const MapLayers={
   return result;
  },
  packLimit:4,unpackBudgetMs:6,urgentBudgetMs:40,packCategory:'filament',lookahead:2,aheadBox:null,
+ // Tiles of the view the camera is heading to: fetched early, published by the usual whole-view rule.
+ prefetch:[],spare:48,
  packed(file){const pack=globalThis.MapFilaments;return pack?.covers(this.boot,file)?pack:null;},
  ahead(){
   const pack=globalThis.MapFilaments;
@@ -84,15 +86,25 @@ const MapLayers={
  },
  update(now){
   if(!this.active||this.waitingGeometry)return;
-  const ahead=this.ahead();if(now-this.lastUpdate<180&&(!ahead||this.within(ahead.need,this.aheadBox)))return;this.lastUpdate=now;
+  const ahead=this.ahead(),going=typeof cameraGoal!=='undefined'&&!!cameraGoal,departed=going&&!this.going;this.going=going;
+  // A new animated move is served at once; its destination leaves start loading in the same frame.
+  if(now-this.lastUpdate<180&&!departed&&(!ahead||this.within(ahead.need,this.aheadBox)))return;this.lastUpdate=now;
   const groups=this.filesForView(cam,width,height);
   this.aheadBox=ahead?ahead.wide:null;if(ahead)groups.set(this.packCategory,this.boxFiles(this.packCategory,ahead.wide));
-  this.wanted=new Set([...groups.values()].flat());
-  this.cancelLoads([...this.wanted].map(file=>this.boot.dataRoot+'/'+file));
   // Load the structural context before its smaller objects. A pending larger
   // cut keeps the previous complete one, while newly exposed detail waits.
   const ordered=['filament','galaxy-cluster','galaxy','stellar-cluster','nebula','supercluster','void'];
-  const missing=ordered.flatMap(category=>(groups.get(category)||[]).filter(file=>!this.cache.has(file))),packed=missing.filter(file=>this.packed(file));
+  // The filament pack prepares its own wider area; only its tile fallback is fetched here.
+  const next=ExtendedCatalog.lookahead?.(now),early=next?this.filesForView(next,width,height):null;
+  if(early){const leaves=early.get(this.packCategory);early.set(this.packCategory,leaves.filter(file=>!this.packed(file)));if(next.goal&&leaves.length>this.packLimit&&this.packed(leaves[0])?.status()==='pending')MapFilaments.request().catch(()=>{});}
+  this.prefetch=early?ordered.flatMap(category=>early.get(category)||[]):[];
+  this.wanted=new Set([...groups.values()].flat().concat(this.prefetch));
+  this.cancelLoads([...this.wanted].map(file=>this.boot.dataRoot+'/'+file));
+  const present=ordered.flatMap(category=>(groups.get(category)||[]).filter(file=>!this.cache.has(file))),arriving=new Set(this.prefetch.filter(file=>!this.cache.has(file)));
+  // An animated camera loads its destination first, then the views it only
+  // passes. Those wait until the destination points are requested as well.
+  const passing=next?.goal===true,hold=passing&&ExtendedCatalog.aheadPending(now)>0;
+  const missing=[...new Set(passing?[...arriving,...present]:[...present,...arriving])],packed=missing.filter(file=>this.packed(file));
   const pack=packed.length?MapFilaments.status():null,started=performance.now();let unpacked=0,waiting=0;
   const budget=ahead&&!this.within(ahead.need,this.slices.get(this.packCategory)?.box)?this.urgentBudgetMs:this.unpackBudgetMs;
   if(pack==='pending'&&packed.length>this.packLimit)MapFilaments.request().catch(()=>{});
@@ -101,18 +113,29 @@ const MapLayers={
     if(pack==='ready'){if(!unpacked||performance.now()-started<budget){this.unpack(file);unpacked++;}else waiting++;continue;}
     if(packed.length>this.packLimit)continue;
    }
-   if(this.inflight.size+ExtendedCatalog.inflight.size<4&&now-(this.errors.get(file)??-Infinity)>3000)this.load(file).catch(()=>{});
+   if(hold&&!arriving.has(file))continue;
+   if(this.inflight.size+ExtendedCatalog.inflight.size<(ExtendedCatalog.requestLimit||4)&&now-(this.errors.get(file)??-Infinity)>3000)this.load(file).catch(()=>{});
   }
   if(waiting)this.lastUpdate=-Infinity;
   let changed=false;
+  const part=file=>({box:this.leafBox(file),objects:this.cache.get(file)});
   for(const [category,files] of groups){
    const key=files.join('|'),ready=files.every(file=>this.cache.has(file));this.ready.set(category,ready);
-   if(ready&&this.slices.get(category)?.key!==key){const parts=files.map(file=>({box:this.leafBox(file),objects:this.cache.get(file)}));this.slices.set(category,{key,parts,objects:parts.flatMap(part=>part.objects)});changed=true;}
+   // The present view is published whole, as before. A complete destination
+   // view of a class already shown here is added early: layers carry no
+   // representatives, so the extra leaves only widen the same full coverage.
+   const slice=this.slices.get(category),base=ready?slice?.key===key?slice.base:files.map(part):slice?.base;
+   if(!base)continue;
+   const own=new Set(files),more=files.length?(early?.get(category)||[]).filter(file=>!own.has(file)):[];
+   const added=more.length&&more.every(file=>this.cache.has(file))?{key:more.join('|'),parts:slice?.added?.key===more.join('|')?slice.added.parts:more.map(part)}:ready?null:slice?.added||null;
+   const full=(ready?key:slice.key)+'#'+(added?.key||'');
+   if(slice?.full!==full){const parts=added?[...base,...added.parts]:base;this.slices.set(category,{key:ready?key:slice.key,full,base,added,parts,objects:parts.flatMap(q=>q.objects),box:slice?.box});changed=true;}
    if(ready&&category===this.packCategory)this.slices.get(category).box=this.aheadBox;
   }
   if(changed){this.visible=[...this.slices.values()].flatMap(q=>q.objects);this.visibleMap=new Map(this.visible.map(o=>[o.id,o]));this.parts={members:this.visible,list:[...this.slices.values()].flatMap(q=>q.parts)};}
   // Full visible layers are protected. Only old, offscreen tiles are evicted.
-  if(this.cache.size>this.wanted.size+16)for(const file of this.cache.keys()){if(!this.wanted.has(file))this.cache.delete(file);if(this.cache.size<=this.wanted.size+16)break;}
+  const spare=width<700?this.spare>>1:this.spare;
+  if(this.cache.size>this.wanted.size+spare)for(const file of this.cache.keys()){if(!this.wanted.has(file))this.cache.delete(file);if(this.cache.size<=this.wanted.size+spare)break;}
   if(this.admitted.size>this.admittedLimit)this.pruneAdmitted();
  },
  admittedLimit:32768,

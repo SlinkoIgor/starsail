@@ -9,6 +9,16 @@ const ExtendedCatalog = {
   visibleMap: new Map(),
   visible: [],
   wanted: [],
+  // Tiles of the view the camera is heading to. They are fetched before the
+  // camera arrives and stay protected from cancellation and eviction.
+  ahead: [],
+  aheadMs: 500,
+  cacheLimit: 192,
+  requestLimit: 12,
+  motion: null,
+  predicted: null,
+  baseCut: null,
+  aheadCut: null,
   worker: null,
   seq: 0,
   searchLimit: 100,
@@ -649,10 +659,14 @@ const ExtendedCatalog = {
         if(load?.controller.signal.aborted)throw Object.assign(new Error('Cancelled map request'),{name:'AbortError'});
         const objects = rows.map((r) => this.decode(r));
         this.cache.set(file, objects);
-        while (this.cache.size > 48) {
-          const key = [...this.cache.keys()].find((k) => !this.wanted.includes(k));
-          if (!key) break;
-          this.cache.delete(key);
+        // A phone keeps half of the tiles a desktop does.
+        const limit = typeof width === 'number' && width < 700 ? Math.ceil(this.cacheLimit / 2) : this.cacheLimit;
+        if (this.cache.size > limit) {
+          const keep = new Set([...this.wanted, ...this.ahead]);
+          for (const key of this.cache.keys()) {
+            if (this.cache.size <= limit) break;
+            if (!keep.has(key)) this.cache.delete(key);
+          }
         }
         this.errors.delete(file);
         return objects;
@@ -759,9 +773,58 @@ const ExtendedCatalog = {
     GalaxyRegistry.retain((g) => !g.catalogGeometry || live.has(g.id));
     this.galaxyLimit = Math.max(2048, GALAXIES.length * 2);
   },
+  // The view the camera will show next: the destination of an animated move,
+  // otherwise an extrapolation of the current drag or ship follow.
+  lookahead(now) {
+    // Nothing can be fetched ahead without a loader, and data saver asks for
+    // the present view only.
+    if (typeof fetch !== 'function' && !globalThis.PARUS_CATALOG_FILES) return null;
+    if (globalThis.navigator?.connection?.saveData) return null;
+    const goal = typeof cameraGoal === 'undefined' ? null : cameraGoal;
+    if (goal && [goal.x, goal.y, goal.span].every(Number.isFinite)) {
+      this.motion = this.predicted = null;
+      return { x: goal.x, y: goal.y, span: goal.span, goal: true };
+    }
+    const last = this.motion;
+    if (last && now - last.t < 100) return this.predicted;
+    this.motion = { x: cam.x, y: cam.y, span: cam.span, t: now };
+    this.predicted = null;
+    if (!last || now - last.t > 600 || !(cam.span > 0) || !(last.span > 0)) return null;
+    const steps = this.aheadMs / (now - last.t),
+      pixel = cam.span / Math.max(1, width),
+      dx = cam.x - last.x,
+      dy = cam.y - last.y,
+      shift = Math.hypot(dx, dy);
+    // Only a drag at one scale is extrapolated. Tiles belong to a level of
+    // detail: the files of a guessed scale are rarely those of the scale the
+    // wheel reaches, so fetching them added requests and no complete frames.
+    if (Math.abs(Math.log(cam.span / last.span)) >= 0.01) return null;
+    // A resting or barely drifting camera needs nothing beyond its own view;
+    // an instant jump (search, focus, restored view) is not a velocity.
+    if (shift < 8 * pixel || shift > cam.span) return null;
+    // At most 0.6 of the view ahead.
+    const limit = 0.6 * cam.span,
+      k = shift * steps > limit ? limit / shift : steps;
+    return (this.predicted = { x: cam.x + dx * k, y: cam.y + dy * k, span: cam.span });
+  },
+  // Destination tiles not yet requested. Structural layers leave their
+  // intermediate views waiting while this is non-zero.
+  aheadPending(now) {
+    let n = 0;
+    for (const file of this.ahead)
+      if (!this.cache.has(file) && !this.inflight.has(file) && now - (this.errors.get(file) || -Infinity) > 3000) n++;
+    return n;
+  },
+  // A new animated move is served at once rather than at the next interval.
+  departing() {
+    const going = typeof cameraGoal !== 'undefined' && !!cameraGoal,
+      started = going && !this.going;
+    this.going = going;
+    return started;
+  },
   update(now) {
     this.advanceVisibility(now);
-    if (now - this.lastUpdate < 180) return;
+    if (now - this.lastUpdate < 180 && !this.departing()) return;
     this.lastUpdate = now;
     this.sweepGalaxies();
     if (
@@ -769,11 +832,17 @@ const ExtendedCatalog = {
       (!globalThis.MapRadial?.active() || MapRadial.manifest)
     ) {
       this.wanted = this.nodesForView(cam, width, height);
-      this.cancelViewLoads(this.wanted);
-      for (const file of this.wanted)
+      const view = this.lookahead(now),
+        current = new Set(this.wanted);
+      this.ahead = view ? this.nodesForView(view, width, height).filter((file) => !current.has(file)) : [];
+      this.cancelViewLoads(this.ahead.length ? [...this.wanted, ...this.ahead] : this.wanted);
+      // An animated camera passes its intermediate views within a second;
+      // its destination loads first. A drag or wheel keeps the present view first.
+      for (const file of view?.goal ? [...this.ahead, ...this.wanted] : [...this.wanted, ...this.ahead])
         if (
           !this.cache.has(file) &&
-          this.inflight.size + (globalThis.MapLayers?.inflight.size || 0) < 4 &&
+          !this.inflight.has(file) &&
+          this.inflight.size + (globalThis.MapLayers?.inflight.size || 0) < this.requestLimit &&
           now - (this.errors.get(file) || -Infinity) > 3000
         )
           this.tile(file, { view: true })
@@ -781,17 +850,35 @@ const ExtendedCatalog = {
               this.lastUpdate = -Infinity;
             })
             .catch(() => {});
-      if (this.wanted.every((file) => this.cache.has(file))) {
-        const key = this.wanted.join('|');
-        if (key !== this.cutKey) {
-          this.cutKey = key;
-          this.adoptCut(
-            this.wanted.flatMap((file) => this.cache.get(file)),
-            now,
-          );
-        }
-      }
+      this.publish(now);
     }
+  },
+  // A cut is always a complete view. The present view replaces the previous
+  // one only when every tile is ready. A complete destination view is added
+  // early: in the fixed hierarchy a tile only supplies coverage, and each
+  // object keeps its own threshold, so the union cannot show an extra point.
+  publish(now) {
+    const ready = (files) => files.every((file) => this.cache.has(file)),
+      rows = (files) => files.flatMap((file) => this.cache.get(file));
+    if (this.cutKey == null) this.baseCut = this.aheadCut = null;
+    const key = this.wanted.join('|'),
+      present = ready(this.wanted);
+    if (present && this.baseCut?.key !== key) this.baseCut = { key, rows: rows(this.wanted) };
+    if (this.ahead.length && globalThis.MapVisibility?.active && ready(this.ahead)) {
+      const aheadKey = this.ahead.join('|');
+      if (this.aheadCut?.key !== aheadKey) this.aheadCut = { key: aheadKey, rows: rows(this.ahead) };
+    } else if (present) {
+      // Everything visible is covered again; the early tiles are released.
+      this.aheadCut = null;
+    }
+    if (!this.baseCut && !this.aheadCut) return;
+    const cut = (this.baseCut?.key ?? '') + (this.aheadCut ? '#' + this.aheadCut.key : '');
+    if (cut === this.cutKey) return;
+    this.cutKey = cut;
+    this.adoptCut(
+      this.aheadCut ? [...(this.baseCut?.rows || []), ...this.aheadCut.rows] : this.baseCut.rows,
+      now,
+    );
   },
   pin(o) {
     if (!o) return o;
@@ -1193,8 +1280,13 @@ const ExtendedCatalog = {
       OBJECTS,
     ];
     const outside = (q) => q.x < 0 || q.y < 0 || q.x > width || q.y > height;
-    for (const source of sources)
+    const floor = MapDetails.ceilingFloor();
+    for (const source of sources) {
+      // The long lists reject a point past its fixed threshold at once.
+      const ceilings = Array.isArray(source) ? MapDetails.ceilings(source) : null;
+      let i = 0;
       for (const o of source) {
+        if (ceilings && MapDetails.ceilingAt(ceilings, i++, o) <= floor) continue;
         // Reject foreground objects before their visibility/geometry calculations.
         if (
           seen.has(o.id) ||
@@ -1254,6 +1346,7 @@ const ExtendedCatalog = {
             opacity,
           });
       }
+    }
   },
   drawSystems() {
     const get = (id) => {

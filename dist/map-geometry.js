@@ -5,6 +5,9 @@ const MapGeometry={
  version:2,models:MAP_GEOMETRY_MODELS,cache:new WeakMap(),spines:new WeakMap(),
  resolve(o){
   if(o?.historicalCoordinateNavigation)return o;
+  return globalThis.MapLayout?.canonical?globalThis.MapLayout.canonical(o,this.resolveNow):this.resolveNow(o);
+ },
+ resolveNow(o){
   const canonical=o?.id&&globalThis.MapLayout?.lookup(o.id);
   return canonical?.galaxySystem?canonical:o?.id&&(globalThis.MapLayout?.resolve?.(o.id)||globalThis.OBJECTS?.find(q=>q.id===o.id))||o;
  },

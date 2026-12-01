@@ -127,6 +127,7 @@ const detailedChecks = [
   'tests/verify-filament-performance.mjs',
   'tests/verify-filament-pack.mjs',
   'tests/verify-wishlist.mjs',
+  'tests/verify-map-prefetch.mjs',
   'tests/verify-map-colors.mjs',
   'tests/verify-route-camera.mjs',
   'tests/verify-ship-camera.mjs',

@@ -563,17 +563,28 @@ function drawObjects() {
   };
   const candidates = new Map(),
     views = new Map();
+  // A point past its own fixed threshold yields no view below. The three
+  // long lists drop such points by one comparison; the short ones stay whole.
+  const floor = MapDetails.ceilingFloor(),
+    shown = (ceilings, i, o) => !ceilings || MapDetails.ceilingAt(ceilings, i, o) > floor;
   for (const source of [globalThis.Exoplanets?.visibleHosts() || [], OBJECTS,
-    ExtendedCatalog.pinned.values(), globalThis.MapFilters?.objects.values() || []])
-    for (const o of source) candidates.set(o.id, o);
-  for (const source of [ExtendedCatalog.visible, MapLayers.pointCandidates?.() || MapLayers.visible])
-    for (const o of source) {
+    ExtendedCatalog.pinned.values(), globalThis.MapFilters?.objects.values() || []]) {
+    const ceilings = source === OBJECTS ? MapDetails.ceilings(source) : null;
+    let i = 0;
+    for (const o of source) if (shown(ceilings, i++, o)) candidates.set(o.id, o);
+  }
+  for (const source of [ExtendedCatalog.visible, MapLayers.pointCandidates?.() || MapLayers.visible]) {
+    const ceilings = MapDetails.ceilings(source);
+    for (let i = 0; i < source.length; i++) {
+      const o = source[i];
+      if (!shown(ceilings, i, o)) continue;
       const q = pointView(o);
       if (q && (!q.bg || q.sparse)) {
         candidates.set(o.id, o);
         views.set(o.id, q);
       }
     }
+  }
   const visible = [];
   for (const [id, candidate] of candidates) {
     if (candidate.cosmicEpoch) continue;
@@ -589,20 +600,30 @@ function drawObjects() {
       continue;
     const p = screenOf(o);
     if (!inView(p)) continue;
+    // The ordering keys are copied into records of one shape: the comparator
+    // runs tens of thousands of times a frame and catalogue records differ.
     visible.push({
-      ...q,
+      o: q.o,
+      sparse: q.sparse,
+      bg: q.bg,
       p,
       level: MapDetails.level(o),
       mass: MapDetails.mass(o),
       rank: priority(o),
+      notable: Number(!!o.notableLandmark),
+      landmark: o.landmarkPriority || 0,
+      magnitude: o.apparentV ?? 20,
+      id: o.id,
     });
   }
+  const narrow = !!globalThis.MapFilters?.narrow,
+    originFirst = narrow || !!globalThis.MapFilters?.promoted.size;
   visible.sort(
     (a, b) =>
-      (globalThis.MapFilters?.narrow || globalThis.MapFilters?.promoted.size ? Number(MapDetails.origin(b.o)) - Number(MapDetails.origin(a.o)) : 0) ||
-      (globalThis.MapFilters?.narrow ? Number(MapFilters.anchor(b.o)) - Number(MapFilters.anchor(a.o)) : 0) ||
-      Number(!!b.o.notableLandmark) - Number(!!a.o.notableLandmark) ||
-      (b.o.landmarkPriority||0) - (a.o.landmarkPriority||0) ||
+      (originFirst ? Number(MapDetails.origin(b.o)) - Number(MapDetails.origin(a.o)) : 0) ||
+      (narrow ? Number(MapFilters.anchor(b.o)) - Number(MapFilters.anchor(a.o)) : 0) ||
+      b.notable - a.notable ||
+      b.landmark - a.landmark ||
       b.level - a.level ||
       (a.mass !== null && b.mass !== null
         ? b.mass - a.mass
@@ -612,8 +633,8 @@ function drawObjects() {
             ? 1
             : 0) ||
       b.rank - a.rank ||
-      (a.o.apparentV ?? 20) - (b.o.apparentV ?? 20) ||
-      a.o.id.localeCompare(b.o.id),
+      a.magnitude - b.magnitude ||
+      a.id.localeCompare(b.id),
   );
   // Keep the host's resolved contour, but let its nucleus own the coincident
   // point and click target. No anonymous galaxy dot covers the black-hole ring.

@@ -43,7 +43,48 @@ const MapLayout={
   return this.offset(o,base);
  },
  place(o,base=this.base(o.p3),resolve){const d=o.mapOffset?{x:o.mapOffset[0],y:o.mapOffset[1]}:this.displacement(o,base,resolve);return{x:base.x+d.x,y:base.y+d.y};},
- project(p){const base=globalThis.OrbitalMotion?.position(p)||this.baseProject(p);return typeof Cosmology==='undefined'?base:Cosmology.project(p,base);},
+ project(p){const base=globalThis.OrbitalMotion?.position(p)||this.steady(p);return typeof Cosmology==='undefined'?base:Cosmology.project(p,base);},
+ // The reference-epoch layout of a full catalogue record depends on its own
+ // position, the projection and the records its host and canonical instance
+ // are resolved from, never on the camera. Inside a frame it is reused until
+ // one of those changes. Render helpers without a class always resolve anew.
+ positions:new WeakMap(),positionsKey:null,positionsEpoch:0,positionsNow:NaN,positionsCount:0,
+ beginFrame(now=performance.now()){
+  // Top-level const bindings are not properties of globalThis.
+  const radial=globalThis.MapRadial,stream=typeof ExtendedCatalog==='undefined'?null:ExtendedCatalog,filters=typeof MapFilters==='undefined'?null:MapFilters,quests=typeof Quests==='undefined'?null:Quests;
+  // Sources that precede the streamed points when an identifier is resolved,
+  // by identity or size. Streamed points resolve to themselves; their fades
+  // replace the list every frame and must not empty this cache.
+  const key=[globalThis.MapSlice?.mode,radial?.manifest,radial?.key,MapDetails.frameObjects,stream?.coreIndex,globalThis.MapLayers?.visibleMap,stream?.pinned.size,filters?.objects.size,quests?.objects?.size,stream?.identityCache?.size],old=this.positionsKey;
+  if(!old||key.some((value,i)=>value!==old[i])){this.positionsKey=key;this.positionsEpoch++;}
+  this.positionsNow=now;
+ },
+ endFrame(){this.positionsNow=NaN;},
+ // The record that stands for an identifier: the curated galaxy system, else
+ // the first loaded instance, else the caller's own. Projection and geometry
+ // ask this for every point of every frame; the answer changes only with the
+ // loaded sets, so it shares the lifetime of the positions above.
+ canonicals:new WeakMap(),
+ canonical(o,resolve){
+  const now=this.positionsNow;
+  if(!(now>=0)||!o?.id||!o.kind)return resolve(o);
+  const saved=this.canonicals.get(o);
+  if(saved&&saved.epoch===this.positionsEpoch&&now<saved.until&&now>=saved.since)return saved.value;
+  const value=resolve(o);
+  this.canonicals.set(o,{value,epoch:this.positionsEpoch,since:now,until:now+1000+(this.positionsCount++&1023)});
+  return value;
+ },
+ steady(p){
+  const now=this.positionsNow;
+  if(!(now>=0)||!p.p3||!p.id||!p.kind)return this.baseProject(p);
+  const saved=this.positions.get(p);
+  if(saved&&saved.epoch===this.positionsEpoch&&saved.p3===p.p3&&saved.offset===p.mapOffset&&now<saved.until&&now>=saved.since)return saved.at;
+  // Every entry also expires after one to two seconds, at a staggered time,
+  // which bounds a dependency that the signature above does not see.
+  const at=this.baseProject(p);
+  this.positions.set(p,{p3:p.p3,offset:p.mapOffset,at,epoch:this.positionsEpoch,since:now,until:now+1000+(this.positionsCount++&1023)});
+  return at;
+ },
  baseProject(p){return globalThis.MapRadial?.active()?MapRadial.project(p):this.ordinaryProject(p);},
  ordinaryProject(p){
   if(p.atlasOnly)return{x:NaN,y:NaN};

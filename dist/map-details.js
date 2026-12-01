@@ -38,11 +38,14 @@ const MapDetails = {
     this.frameMemo = new Map();
     this.frameSpan = cam.span;
     this.frameWidth = width;
+    globalThis.MapLayout?.beginFrame?.();
+    if (globalThis.MapVisibility?.active) this.thresholdEpoch();
   },
   endFrame() {
     this.frameObjects = this.frameOpacity = this.framePoints = this.frameSpines = this.frameModels =
       this.frameMatches = this.frameScreen = this.frameMemo = null;
     this.frameSpan = this.frameWidth = NaN;
+    globalThis.MapLayout?.endFrame?.();
   },
   massCache: new WeakMap(),
   nameCache: new WeakMap(),
@@ -862,7 +865,7 @@ const MapDetails = {
     const cache = span === this.frameSpan && viewportWidth === this.frameWidth ? this.frameOpacity : null,
       cached = cache?.get(o);
     if (cached !== undefined) return cached;
-    const limit = globalThis.MapVisibility?.active ? MapVisibility.limit(o, viewportWidth) : Infinity,
+    const limit = globalThis.MapVisibility?.active ? this.limitOf(o, viewportWidth) : Infinity,
       value = limit !== Infinity
         ? MapVisibility.opacity(o, span, viewportWidth, limit)
         : this.classOpacity(o, span, viewportWidth);
@@ -916,6 +919,81 @@ const MapDetails = {
       o.p3.every(Number.isFinite) &&
       Number.isFinite(this.maxSpan(o))
     );
+  },
+  // The scale, in reference ly per CSS pixel, at and beyond which `opacity`
+  // is exactly zero for this object. It is the object's own fixed threshold,
+  // so a frame can reject it before any projection. Infinity means that the
+  // rule is not a fixed threshold and the object takes the complete path.
+  ceiling(o, viewportWidth = width) {
+    // Atlas-only records never reach the map; `visible` rejects them at any scale.
+    if (o.atlasOnly) return 0;
+    if (!o.kind || this.origin(o) || o.kind === 'blackhole') return Infinity;
+    const limit = MapVisibility.limit(o, viewportWidth);
+    if (limit !== Infinity) return limit;
+    if (this.group(o) === 'filament') return Infinity;
+    const max = this.maxSpan(o);
+    return Number.isFinite(max) ? max / Math.max(1, viewportWidth) : Infinity;
+  },
+  // The fixed hierarchy threshold of a record, kept with the thresholds above
+  // for the same projection and width. Black-hole limits follow their host
+  // and are read afresh.
+  limitOf(o, viewportWidth) {
+    // Only inside a frame, where `beginFrame` has just validated the epoch.
+    const epoch = this.frameObjects ? this.ceilingEpoch : null;
+    if (!epoch || epoch.width !== viewportWidth || o.kind === 'blackhole' || !o.kind)
+      return MapVisibility.limit(o, viewportWidth);
+    let value = epoch.limits.get(o);
+    if (value === undefined) epoch.limits.set(o, (value = MapVisibility.limit(o, viewportWidth)));
+    return value;
+  },
+  ceilingEpoch: null,
+  // Thresholds of one catalogue list, in list order. Null when a live rule
+  // (a promoted filter class, an open system) can show a point past its
+  // threshold; the legacy sparse mode never uses them either.
+  ceilings(list, now = performance.now()) {
+    if (
+      !globalThis.MapVisibility?.active ||
+      globalThis.MapFilters?.promoted?.size ||
+      ExtendedCatalog.systemView
+    )
+      return null;
+    const epoch = this.thresholdEpoch(now);
+    let cached = epoch.lists.get(list);
+    if (!cached || cached.objects.length !== list.length) {
+      const n = list.length,
+        values = new Float64Array(n),
+        objects = new Array(n);
+      for (let i = 0; i < n; i++) values[i] = this.ceilingOf((objects[i] = list[i]), epoch);
+      epoch.lists.set(list, (cached = { values, objects, epoch }));
+    }
+    return cached;
+  },
+  // Catalogue records are immutable in practice; the short lifetime bounds
+  // the effect of any later enrichment of a long-lived record.
+  thresholdEpoch(now = performance.now()) {
+    let epoch = this.ceilingEpoch;
+    if (!epoch || epoch.mode !== MapSlice.mode || epoch.width !== width || !(now - epoch.built <= 2000) || now < epoch.built)
+      epoch = this.ceilingEpoch = { mode: MapSlice.mode, width, built: now, values: new WeakMap(), lists: new WeakMap(), limits: new WeakMap() };
+    return epoch;
+  },
+  ceilingOf(o, epoch) {
+    let value = epoch.values.get(o);
+    if (value === undefined) epoch.values.set(o, (value = this.ceiling(o, epoch.width)));
+    return value;
+  },
+  // A list edited in place is detected by identity at the same position.
+  ceilingAt(cached, i, o) {
+    if (cached.objects[i] !== o) {
+      cached.objects[i] = o;
+      cached.values[i] = this.ceilingOf(o, cached.epoch);
+    }
+    return cached.values[i];
+  },
+  // Every threshold at or below this value is invisible in the present frame.
+  // Expanding envelopes are compared at the reference epoch, others at the
+  // present one, and the scale factor never falls below one.
+  ceilingFloor() {
+    return cam.span / Math.max(1, width) / Math.max(1, Cosmology.scale());
   },
   sparse(o, span) {
     if (globalThis.MapFilters?.collapsedStar(o, span)) return false;
