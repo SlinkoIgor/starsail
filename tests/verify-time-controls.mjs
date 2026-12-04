@@ -176,20 +176,32 @@ state.flightSetup={...FlightSetup.defaults(),engine:false,sail:true,collector:tr
 const savedOptions=JSON.stringify(state.flightSetup);
 assert.equal(ExpeditionTutorial.choose(object('proxima')),false,'only the guided star continues the tutorial');
 select('alpha');assert.equal($('app').dataset.tutorial,'propulsion');assert.equal(ExpeditionTutorial.marksDistance(),true);
+assert.equal($('flightCard').hidden,false);assert.equal($('tutorialCard').hidden,false);
+assert.equal($('launchBtn').hidden,false);assert.equal($('launchBtn').disabled,false);assert.equal($('tutorialNext').hidden,true);
+assert.equal(cameraGoal,null,'selecting a visible target leaves the camera in place');
 assert.equal(ExpeditionTutorial.target(object('alpha')),false);assert.equal(ExpeditionTutorial.mapTarget(),null);
 for(const id of ['arrivalProper','arrivalEarth']){
  const duration=$(id).textContent;assert.ok(duration && duration!=='—');assert.ok(lesson().includes(duration));
 }
 assert.ok($('quickSpeed').textContent.endsWith('% c'));
-assert.ok(lesson().endsWith(flat(' по часам на Земле. Бортовые часы отстают из-за высокой скорости: «Ковчег» разгонится до '+$('quickSpeed').textContent+'.</p>')),'the lesson names the speed that slows the ship clock');
+assert.ok(lesson().includes(' по часам на Земле.</p><p>Нажмите «Лететь» в карточке звезды.'));
+assert.doesNotMatch(lesson(),/скорост|замедлен/i);
 assert.equal($('tutorialTitle').textContent,'Расстояние и время в пути');
 assert.ok(lesson().includes(flat('До Альфы Центавра '+$('targetDistance').textContent+'.')));
 assert.deepEqual(state.quests.active,[],'selecting the star is still part of the tutorial');
 const guided=FlightSetup.read();
 assert.ok(guided.engine && !guided.sail && !guided.collector && !guided.burst && guided.brakeEngine && guided.brakeSail);
-assert.equal(space(),true);assert.equal(state.tutorialStep,'launch');assert.equal(space(),false);
-assert.match(lesson(),/Выберите темп 1× — тогда перелёт займёт около [0-9]+ секунд/);
-assert.equal(lesson().split('<p>').length,2,'the launch hint is one paragraph');assert.equal(state.flight,null);
+assert.equal(space(),false);ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'propulsion');
+{const rate=speed;
+ setTimeRate(1);renderUI();assert.ok(lesson().endsWith('<p>Нажмите «Лететь» в карточке звезды.</p>'));
+ setTimeRate(.1);renderUI();assert.ok(lesson().endsWith('<p>Нажмите «Лететь» в карточке звезды. Выберите темп 1×.</p>'));
+ setTimeRate(rate);renderUI();assert.doesNotMatch(lesson(),/перелёт займёт[^.]*секунд/i);}
+assert.equal(lesson().split('<p>').length,4,'distance, flight time and the launch hint are in the same lesson');
+const previousLaunch={...FlightHistory.snapshot(),tutorialStep:'launch'};
+assert.equal(restore(previousLaunch).tutorialStep,'propulsion');
+sessionStorage.setItem(ExpeditionTutorial.storageKey,JSON.stringify({expedition:state.expedition,step:'launch'}));
+state=restore(previousLaunch);ExpeditionTutorial.openSession(true);renderUI();
+assert.equal(state.tutorialStep,'propulsion');assert.equal($('tutorialNext').hidden,true);assert.equal(state.flight,null);
 assertOnEarth();
 $('launchBtn').onclick();assert.equal($('tutorialCard').hidden,true);
 const departure=physicalEarth(),departureOnMap=OrbitalMotion.planetPoint(earthOrbit,OrbitalMotion.phase(earthOrbit));
@@ -206,7 +218,7 @@ globalThis.sessionStorage=storage();state=restore(guidedFlight);ExpeditionTutori
 assert.equal(state.tutorialStep,'flight');assert.equal(Quests.flightStory(),null);
 Simulation.tick(.2);assert.notDeepEqual(physicalEarth(),departure);
 assert.deepEqual(FlightView.at(state.flight,0),departureOnMap,'the departure point stays fixed');
-FlightHistory.cancel();assertOnEarth();assert.equal(state.tutorialStep,'launch');assert.equal(Quests.suspended,true);
+FlightHistory.cancel();assertOnEarth();assert.equal(state.tutorialStep,'propulsion');assert.equal(Quests.suspended,true);
 const arriveGuided=()=>{Simulation.tick(state.flight.mission.proper*1.00001);renderUI();};
 $('launchBtn').onclick();arriveGuided();
 assert.equal(state.current,'alpha');assert.equal(state.tutorialStep,'star','arrival continues the tutorial at the star card');
@@ -276,6 +288,7 @@ QuickFlight.toggle('collector');assert.equal(state.tutorialStep,'collector');
 assert.ok(FlightSetup.read().sail&&FlightSetup.read().collector&&!FlightSetup.read().burst);
 assert.equal(state.manualSetup,undefined,'guided switches leave the automatic phone preset in place');
 assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Подробный план')&&!lesson().includes('Нажмите «Лететь»'));
+assert.doesNotMatch(lesson(),/перелёт займёт [^.]*секунд/i,'the phone gives no wall-clock estimate for the trip to the Galactic Center');
 delete window.matchMedia;
 QuickFlight.toggle('sail');assert.equal(state.tutorialStep,'sail');assert.ok(!FlightSetup.read().collector&&FlightSetup.chosen().collector,'the sail leaves the collector switch alone');
 assert.equal(lesson(),'<p>Коллектор соберёт свет звезды в луч, но без паруса этому лучу нечего толкать. Включите «Парус».</p>');
@@ -300,9 +313,20 @@ const voyage=FlightHistory.snapshot();
 FlightHistory.cancel();renderUI();
 assert.equal(state.current,'alpha');assert.equal(state.tutorialStep,'collector','a cancelled guided flight returns to its plan');
 globalThis.sessionStorage=storage();state=restore(voyage);ExpeditionTutorial.openSession(true);renderUI();
-assert.equal(state.tutorialStep,'voyage','the guided flight survives a new session');arriveGuided();
+assert.equal(state.tutorialStep,'voyage','the guided flight survives a new session');
+{const rate=speed;window.matchMedia=()=>({matches:true});renderUI();
+ assert.equal($('tutorialCard').hidden,false,'the phone explains the readouts on the flight to the Galactic Center');
+ assert.equal($('tutorialTitle').textContent,'Скорость и замедление времени');assert.equal($('tutorialNext').hidden,true);
+ assert.ok(lesson().includes('в процентах от скорости света (c)')&&lesson().includes('Замедление времени 1 : 2 означает'));
+ assert.equal($('readoutVelocity').textContent,percentC(state.beta));assert.match($('readoutDilation').textContent,/^1 : \\d/);
+ delete window.matchMedia;speed=rate;renderUI();assert.equal($('tutorialCard').hidden,true);}
+arriveGuided();
 assert.equal(state.tutorialStep,'braking');assert.equal(state.current,'s55');assert.ok(state.visited.includes('sgr'));
 assert.equal(state.pendingQuestArrivals,undefined);assert.deepEqual(state.quests.active,[],'no quest starts during the tutorial');
+{const savedCam=cam, savedGoal=cameraGoal;
+ cam=centeredCamera(MapLayout.project(object('sgr')),1);cameraGoal=null;
+ MapVisits.draw();assert.deepEqual(MapVisits.groups,[],'the guided arrival has no map check marks');
+ cam=savedCam;cameraGoal=savedGoal;}
 assert.ok(lesson().startsWith('<p>«Ковчег» в центре Млечного Пути: он остановился у S55, одной из звёзд возле Стрельца A*.'));
 assert.ok(lesson().includes('class="tutorial-figure"')&&lesson().includes('tutorial-brake-gas')&&lesson().includes('1 атом на кубический сантиметр')&&lesson().includes('E = mc²'));
 assert.ok(lesson().endsWith('<p>Собранное вещество попадает в бак. Остаток скорости гасит фотонный двигатель. Он работает так же, как при разгоне на старте: целиком превращает вещество в свет по формуле E = mc². Только тяга теперь направлена против хода.</p>'));
@@ -326,6 +350,11 @@ const centred=()=>{const hole=screen(object('sgr'));return Math.abs(hole.x-width
  space();assert.equal(state.tutorialStep,'center','Space does not skip the approach');
  cameraGoal=null;renderUI();
  assert.equal(cameraGoal.glide.seconds,6);assert.equal(cameraGoal.span,near);assert.equal(gridMetrics(cameraGoal).unit,.02,'the ruler ends at 0,02 light years');
+ const desktopApproach=cameraGoal, desktopState=ExpeditionTutorial.approach;
+ window.matchMedia=query=>({matches:query.includes('max-width')});ExpeditionTutorial.showCenter(true);
+ const mobileWide=cameraGoal;cam={x:mobileWide.x,y:mobileWide.y,span:mobileWide.span};cameraGoal=null;
+ ExpeditionTutorial.followApproach();assert.equal(cameraGoal.glide.seconds,12,'the second approach takes twice as long on a phone');
+ delete window.matchMedia;cameraGoal=desktopApproach;ExpeditionTutorial.approach=desktopState;cam={x:wide.x,y:wide.y,span:wide.span};
  stepCameraGlide(.1);const early=cam.span;stepCameraGlide(2.9);
  assert.ok(early>wide.span*.99&&cam.span<Math.sqrt(wide.span*near)*1.001&&cam.span>Math.sqrt(wide.span*near)*.999&&centred(),'the slow stage eases in and keeps the black hole centred');
  assert.equal($('tutorialCard').style.visibility,'hidden');
@@ -354,7 +383,8 @@ assert.equal(state.tutorialStep,'center');assert.equal(gridMetrics(cameraGoal).u
 cam={...cameraGoal};cameraGoal=null;
 assert.equal(space(),true);assert.equal(state.tutorialStep,'hole');
 assert.equal($('tutorialTitle').textContent,'Стрелец A*');assert.ok(lesson().includes('4,3 млн масс Солнца, определили по движению этих звёзд'));
-assert.ok(!lesson().includes('не видно')&&!lesson().includes('ускоренная съёмка'));
+assert.ok(lesson().includes('В полной карточке есть таймлапс движения звёзд вокруг Стрельца A*, собранный из реальных наблюдений Европейской южной обсерватории.'));
+assert.ok(!lesson().includes('не видно'));
 assert.equal(state.selected,'sgr','the lesson selects the black hole');assert.equal(state.current,'s55');
 {const marks=[],caption=drawSegmentDistance,segment=drawPhysicalSegment;
  drawSegmentDistance=(from,to)=>marks.push(to.id);drawPhysicalSegment=(from,to)=>marks.push(to.id);
@@ -395,7 +425,8 @@ assert.equal(state.tutorialStep,'voyage','a guided flight that ended elsewhere o
 assert.equal(lesson(),'<p>Теперь можно завершить обучение и продолжить экспедицию.</p>');
 $('tutorialNext').onclick();assert.equal(state.tutorialStep,null);assert.deepEqual(state.quests.active,['neighbours']);
 // An already airborne tutorial from the old launch behaviour can resume on update.
-state=restore({...guidedFlight,tutorialStep:null,quests:{...Quests.blank(),active:['neighbours']}});
+state=restore({...guidedFlight,tutorialStep:null,flight:{...guidedFlight.flight,rollback:{...guidedFlight.flight.rollback,tutorialStep:'launch'}},
+ quests:{...Quests.blank(),active:['neighbours']}});
 globalThis.sessionStorage=storage();ExpeditionTutorial.openSession(true);renderUI();
 assert.equal(state.tutorialStep,'flight');assert.equal(Quests.flightStory(),null);
 ExpeditionTutorial.finish();state=restore(FlightHistory.snapshot());ExpeditionTutorial.openSession(true);
@@ -439,14 +470,22 @@ assert.deepEqual(state.quests.active,['neighbours'],'the deferred starter quest 
 state=restore({...initial(),quests:Quests.blank()});
 $('startTutorial').onclick();$('confirmReset').onclick();$('skipTutorial').onclick();assert.deepEqual(state.quests.active,['neighbours']);
 {window.matchMedia=()=>({matches:true});state=restore(firstTutorial);globalThis.sessionStorage=storage();speed=.1;renderUI();
- assert.equal(state.tutorialStep,'welcome');assert.equal(speed,1,'a phone has no tempo rail, so the tutorial runs at 1×');
+ assert.equal(state.tutorialStep,'welcome');assert.equal(ExpeditionTutorial.rate(),1,'a new phone tutorial starts at 1×');
+ assert.equal(speed,.1,'opening a saved step on a phone keeps the selected rate');
  assert.equal($('tutorialCard').dataset.sheet,'open','a phone shows every lesson as a bottom sheet');
  assert.ok(lesson().endsWith('<p>Подсказки появляются внизу экрана. Потяните карточку вниз, чтобы свернуть её, и вверх — чтобы вернуть.</p>'));
  ExpeditionTutorial.fold(true);assert.equal($('tutorialCard').dataset.sheet,'folded');assert.equal($('tutorialCard').hidden,false);
  $('tutorialHandle').onclick();assert.equal($('tutorialCard').dataset.sheet,'open');
  ExpeditionTutorial.fold(true);
  assert.equal($('tutorialNext').textContent,'Начать обучение','a phone gets no keyboard hint');assert.equal($('tutorialNext').ariaKeyShortcuts,'Space');
- ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'zoom','the tempo rail and the clocks are not introduced');
+ ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'time');
+ assert.ok(lesson().includes('При 1×')&&lesson().includes('Отметка 0'));
+ assert.equal($('compactTimeRate').textContent,'0,1×');
+ $('timeSlider').listeners.input({target:{value:'0'}});assert.equal(paused,true);assert.equal($('compactTimeRate').textContent,'Пауза');
+ $('timeSlider').listeners.input({target:{value:'2'}});assert.equal(paused,false);assert.equal(speed,.1);
+ assert.equal(FlightHistory.snapshot().timeScale,.1);
+ ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'clocks');assert.ok(lesson().includes('Возраст Вселенной'));
+ ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'zoom');
  assert.equal($('tutorialCard').dataset.sheet,'open','a new lesson unfolds the sheet');
  assert.equal($('tutorialCard').style.left||'','');assert.equal($('tutorialCard').style.top||'','','the sheet is not anchored to the ruler');
  assert.ok(lesson().startsWith('<p>Карту можно приближать и отдалять двумя пальцами.')&&lesson().includes('Линейка слева внизу'));
@@ -454,20 +493,20 @@ $('startTutorial').onclick();$('confirmReset').onclick();$('skipTutorial').oncli
  ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'destination','mass, acceleration, speed and dilation readouts are not introduced');
  for(const step of ExpeditionTutorial.desktopSteps){
   ExpeditionTutorial.setStep(step);renderUI();
-  assert.equal(state.tutorialStep,step==='time'||step==='clocks'?'zoom':'destination',step+' moves on when the screen becomes a phone');
+  assert.equal(state.tutorialStep,'destination',step+' moves on when the screen becomes a phone');
  }
- select('alpha');assert.equal(state.tutorialStep,'propulsion');ExpeditionTutorial.advance();assert.equal(state.tutorialStep,'launch');
+ select('alpha');assert.equal(state.tutorialStep,'propulsion');
+ assert.equal($('tutorialCard').dataset.sheet,'open');assert.equal($('tutorialNext').hidden,true);
+ assert.equal($('launchBtn').hidden,false);assert.equal($('launchBtn').disabled,false);
  assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Нажмите «Лететь»'),'the launch button is named by its icon');
- assert.ok(lesson().includes('справа от линейки появятся скорость «Ковчега» и замедление времени')&&!lesson().includes('масса')&&!lesson().includes('темп'));
+ assert.doesNotMatch(lesson(),/скорост|замедлен|масса|темп|перелёт займёт[^.]*секунд/i);
  delete window.matchMedia;speed=.1;
  ExpeditionTutorial.setStep('mass');renderUI();assert.equal(state.tutorialStep,'mass','a wide screen keeps every lesson');assert.equal(speed,.1);
  assert.equal($('tutorialNext').textContent,'Далее [Пробел]');assert.equal($('tutorialCard').dataset.sheet,'');
- window.matchMedia=()=>({matches:true});ExpeditionTutorial.setStep('launch');renderUI();paused=false;
+ window.matchMedia=()=>({matches:true});ExpeditionTutorial.setStep('propulsion');renderUI();paused=false;
  $('launchBtn').onclick();assert.equal(state.tutorialStep,'flight');
  Simulation.tick(state.flight.mission.proper*.25);renderUI();assert.ok(state.flight);
- assert.equal($('tutorialCard').hidden,false,'a phone explains the two readouts during the first flight');
- assert.equal($('tutorialTitle').textContent,'Скорость и замедление времени');assert.equal($('tutorialNext').hidden,true);
- assert.ok(lesson().includes('в процентах от скорости света (c)')&&lesson().includes('Замедление времени 1 : 2 означает'));
+ assert.equal($('tutorialCard').hidden,true,'the first flight has no tutorial sheet on a phone');
  assert.equal($('readoutVelocity').textContent,percentC(state.beta));assert.match($('readoutDilation').textContent,/^1 : \\d/);
  const total=durationText(state.flight.summary.proper),observed=durationText(state.flight.summary.earth);
  const passed=id=>Number($(id).textContent.split(' / ')[0].replace(',','.'));
@@ -476,6 +515,12 @@ $('startTutorial').onclick();$('confirmReset').onclick();$('skipTutorial').oncli
  Simulation.tick(state.flight.mission.proper*.25);renderUI();assert.ok(passed('arrivalProper')>early&&passed('arrivalEarth')>0);
  assert.equal(elapsedDuration(0,14.31),'0,00 / '+durationText(14.31));assert.equal(elapsedDuration(20,14.31),durationText(14.31).split(/\\s/)[0]+' / '+durationText(14.31));
  assert.equal(elapsedDuration(1.25e6,2.5e6),'1,25 / '+durationText(2.5e6));assert.equal(elapsedDuration(1,Infinity),durationText(Infinity));
+ assert.equal(elapsedDuration(0,27000),'0 лет / '+durationText(27000));
+ assert.equal(elapsedDuration(.25,27000),'0,25 года / '+durationText(27000));
+ assert.equal(elapsedDuration(12,27000),'12 лет / '+durationText(27000));
+ assert.equal(elapsedDuration(999.999,27000),'999,99 года / '+durationText(27000));
+ assert.equal(elapsedDuration(1000,27040),'1,0 / '+durationText(27040));
+ assert.equal(elapsedDuration(1250,2.5e6),'1,3 тыс. лет / '+durationText(2.5e6));
  assert.equal(elapsedDuration(24400,27000),'24,4 / '+durationText(27000));
  {const near=[26900,26950,26990,26999,26999.9].map(t=>elapsedDuration(t,27000)),value=s=>Number(s.split(' / ')[0].replace(',','.'));
   assert.ok(near.every((s,i)=>s.endsWith(' / '+durationText(27000))&&value(s)<27&&(!i||value(s)>value(near[i-1]))),'the elapsed clock gains digits near the end instead of standing at the total: '+near.join('; '));

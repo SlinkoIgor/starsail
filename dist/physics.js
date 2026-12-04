@@ -879,7 +879,7 @@ const MissionPlanner={
   if(c.brakeEngine){const e=Rocket.retroPlan(fuel/1000,beta,c.maxBrakingG),valid=e.canStop&&(beta===0||fuel>0)&&e.mf*1000>=this.dry+reserveKg-1e-11;return{valid,kind:'engine',plan:e,proper:e.burnProper,earth:e.burnEarth,distance:e.burnDistance,comoving:valid?this.enginePath(e,e.burnProper,epoch,cosmic,expansion):Infinity,finalMass:e.mf*1000,captured:0,burned:e.budget*1000,epoch};}
   return{valid:false,comoving:Infinity};
  },
- plan(input,source,target,fuelKg=state.matter*1000,origin=state.ship,epoch=state.cosmicTime||0,expansion=state.expansion!==false,startBeta=0,startOrbit=null,coastOnly=false,destroyed=state.destroyed){
+ plan(input,source,target,fuelKg=state.matter*1000,origin=state.ship,epoch=state.cosmicTime||0,expansion=state.expansion!==false,startBeta=0,startOrbit=null,coastOnly=false,destroyed=state.destroyed,colonyBeam=true){
   const requestedTarget=target,selectionIssue=globalThis.ArrivalStars?.issue(target,destroyed);
   if(selectionIssue)return this.invalid(selectionIssue,{targetId:target?.id});
   const arrivalStar=ExtendedCatalog.arrivalStar(target,destroyed);
@@ -887,7 +887,16 @@ const MissionPlanner={
   const departure=startOrbit||(!startBeta&&source?.id===state.orbit?.targetId?state.orbit:null);
   if(departure)startBeta=departure.beta;
   const c=coastOnly?FlightSetup.normalize({...input,engine:false,sail:false,collector:false,burst:false,dump:false}):FlightSetup.resolve(input,source),d=target?.p3&&origin?.p3?Space.distance(origin,target):0,cosmic=target?.rangeProbe===true||Cosmology.isCosmic(source||origin,target),prepared=c.dump?0:Math.min(fuelKg,c.capacityKg);
-  const arrival=OrbitalArrival.target(arrivalStar||target,destroyed),shared={...(arrivalStar?{arrivalStar}:{}),setup:c,distance:d,cosmic,epoch,expansion,sourceId:source?.id,targetId:target?.id,...(requestedTarget!==target?{requestedTargetId:requestedTarget.id}:{}),initialFuelKg:prepared,jettisonKg:Math.max(0,fuelKg-prepared),arrival,departureOrbit:departure?{radius:departure.radius,beta:departure.beta}:null};
+  // A settled destination star can stop the sail with its own collector:
+  // a full stop on the beam, without a capture orbit, gas or fuel. Gas braking
+  // refills the tank and can allow a harder engine burn, so the autopilot
+  // plans both arrivals and keeps the one that is shorter on board.
+  if(colonyBeam===true&&!coastOnly&&c.brakeSail&&globalThis.Colonies?.beamCandidate(arrivalStar||target,destroyed)){
+   const rest=[source,requestedTarget,fuelKg,origin,epoch,expansion,startBeta,startOrbit,coastOnly,destroyed],withBeam=this.plan(input,...rest,'beam'),ordinary=this.plan(input,...rest,false);
+   return withBeam.valid&&withBeam.brake.kind==='beam'&&(!ordinary.valid||withBeam.proper<ordinary.proper)?withBeam:ordinary;
+  }
+  const beam=colonyBeam==='beam'?ColonyBeam.source(arrivalStar||target,c):null;
+  const arrival=beam?null:OrbitalArrival.target(arrivalStar||target,destroyed),shared={...(arrivalStar?{arrivalStar}:{}),setup:c,distance:d,cosmic,epoch,expansion,sourceId:source?.id,targetId:target?.id,...(requestedTarget!==target?{requestedTargetId:requestedTarget.id}:{}),initialFuelKg:prepared,jettisonKg:Math.max(0,fuelKg-prepared),arrival,departureOrbit:departure?{radius:departure.radius,beta:departure.beta}:null};
   if(c.arrivalFuelPercent!==null&&c.arrivalFuelPercent>99)return this.invalid('С таким наполнением топливного бака точная остановка в этой модели недостижима.',shared);
   if(!target?.navigable||!(d>1e-14))return this.invalid('Выберите другую цель с известным расстоянием.',shared);
   // Check the original request: resolve may have replaced unavailable optics
@@ -900,12 +909,12 @@ const MissionPlanner={
   if(departure&&!c.burst){const mu=OrbitalArrival.G*OrbitalArrival.solarMass*(c.massSolar??MapDetails.mass(source)??0),radius=Math.hypot(departure.radius,last.distance*LY),energy=Rocket.c**2*(Math.cosh(last.eta)-1)-mu/radius;if(!(energy>0))return this.invalid('Разгона недостаточно, чтобы покинуть орбиту. Добавьте тягу с топливом или световой разгон.',shared);}
   if(!(last.beta>1e-15)||!(a.proper>0)&&!(startBeta>0))return this.invalid(a.gravityBlocked?'Тяги недостаточно для выхода из поля звезды. Добавьте коллектор или двигатель.':'Нет разгона: включите тягу с топливом или парус у звезды.',shared);
   if(cosmic&&expansion&&d>last.comoving+Cosmology.reach(last.beta,epoch+last.earth))return this.invalid('Доступного разгона недостаточно: расширение уносит цель за предел полёта.',{...shared,unreachable:true,rangeBlocked:true});
-  if(!c.brakeEngine&&!arrival){
+  if(!c.brakeEngine&&!arrival&&!beam){
    let diagnostic=null;if(c.brakeSail&&c.densityCm3>0&&last.beta>1/Rocket.c){const k=Magnetic.rho(c.densityCm3*1e6)*SHIP.sailAreaM2,p=Magnetic.plan(last.mass,last.beta,k,this.dry+c.capacityKg),tail=Magnetic.fixedIntegrals(p.finalMass,p.finalBeta,1/Rocket.c,k);diagnostic=p.proper+tail.proper;}
    return this.invalid(c.brakeSail?'Газовый парус не достигает точного нуля скорости за конечное время. Включите тягу для остановки.':'Торможение выключено: остановка у цели невозможна.',{...shared,diagnostic,peakBeta:last.beta});
   }
   const k=c.brakeSail?Magnetic.rho(c.densityCm3*1e6)*SHIP.sailAreaM2:0,physicalBudget=d*(cosmic?Cosmology.scale(epoch):1)*LY,reserveKg=c.fill?(c.arrivalFuelPercent!==null?c.capacityKg*Math.min(99,c.arrivalFuelPercent)/100:c.reservePercent/100*Math.min(c.capacityKg,prepared+(c.collectGas?k*physicalBudget:0))):0;
-  const stopAt=(q,beta=q.beta,time=epoch+(expansion?q.earth:0))=>this.stopping(c,q.mass,beta,reserveKg,time,cosmic,expansion,arrival,d);
+  const stopAt=(q,beta=q.beta,time=epoch+(expansion?q.earth:0))=>beam?ColonyBeam.stopping(beam,c,q.mass,beta,reserveKg,time,cosmic,expansion):this.stopping(c,q.mass,beta,reserveKg,time,cosmic,expansion,arrival,d);
   const fits=q=>{const s=stopAt(q);return s.valid&&q.comoving+s.comoving<=d;};
   let end=last;
   if(!fits(end)){
@@ -940,6 +949,10 @@ const MissionPlanner={
   }
   const covered=end.comoving+(cosmic?coast.distance:coast.path)+stop.comoving;
   if(!stop.valid||Math.abs(covered-d)>Math.max(1e-11,d*2e-9))return this.invalid('При выбранном разгоне не найден достижимый путь с остановкой у цели.',{...shared,unreachable:cosmic&&expansion});
+  // The colony must exist when the first braking photons leave it and stay
+  // loyal until arrival; otherwise plan the same trip without its beam.
+  if(beam&&!Colonies.beamReady(arrivalStar||target,end.earth+coast.earth-stop.distance,end.earth+coast.earth+stop.earth,epoch,expansion))
+   return this.invalid('Колония у цели не успеет направить луч к прибытию.',shared);
   const vacuum=arrival&&c.brakeEngine?this.stopping(c,end.mass,coast.beta,reserveKg,stop.epoch,cosmic,expansion):null;
   const totalDistance=end.distance+(cosmic?coast.path:coast.distance)+stop.distance,proper=end.proper+coast.proper+stop.proper,earth=end.earth+coast.earth+stop.earth;
   return{...shared,valid:true,reason:'',model:this.model,acceleration:a,accelerationEnd:end,coast,coastEpoch,brake:stop,reserveKg,proper,earth,totalDistance,peakBeta:end.beta,arrivalFuelKg:Math.max(0,stop.finalMass-this.dry),capturedKg:stop.captured,burnedKg:end.burned+stop.burned,sourceLuminosityW:a.luminosityW,orbitFrame:arrival?OrbitalArrival.frame(stop.plan,origin,target):null,vacuumComparison:vacuum?.valid?{proper:vacuum.proper,burnedKg:vacuum.burned,arrivalFuelKg:vacuum.finalMass-this.dry}:null};
@@ -977,7 +990,7 @@ const MissionPlanner={
   // Earth is a departure site within the solar port, not a separate route to that port.
   if(OrbitalMotion.onEarth(state)&&target?.id===state.current)
    return this.invalid('Выберите другую цель с известным расстоянием.',{setup:c,sourceId:source.id,targetId:target.id});
-  const key=JSON.stringify([automatic,c,source?.id,target?.id,this.previewOriginKey(source),state.matter,epoch,state.expansion,state.destroyed,OrbitalArrival.enabled,globalThis.ArrivalStars?.revision]);
+  const key=JSON.stringify([automatic,c,source?.id,target?.id,this.previewOriginKey(source),state.matter,epoch,state.expansion,state.destroyed,OrbitalArrival.enabled,globalThis.ArrivalStars?.revision,globalThis.Colonies?.planKey(target)]);
   if(!this.cache.has(key)){if(this.cache.size>64)this.cache.clear();this.cache.set(key,(automatic&&OrbitalArrival.enabled?this.planPreferred(c,source,target,state.matter*1000,state.ship,epoch,state.expansion!==false):this.plan(c,source,target,state.matter*1000,state.ship,epoch,state.expansion!==false)));}return this.cache.get(key);
  },
  fuelLimit(input){
@@ -985,7 +998,7 @@ const MissionPlanner={
   // of a route's gas budget. Search only plans which really attain that mass.
   const c=FlightSetup.normalize({...input,arrivalFuelPercent:0,fill:false,reservePercent:99});
   const source=state.planningSource||object(state.current),target=object(state.selected),cosmic=Cosmology.isCosmic(source||state.ship,target),epoch=cosmic?Math.floor((state.cosmicTime||0)/1000)*1000:0;
-  const key=JSON.stringify([c,source?.id,target?.id,this.previewOriginKey(source),state.matter,epoch,state.expansion,state.destroyed,OrbitalArrival.enabled,globalThis.ArrivalStars?.revision]);
+  const key=JSON.stringify([c,source?.id,target?.id,this.previewOriginKey(source),state.matter,epoch,state.expansion,state.destroyed,OrbitalArrival.enabled,globalThis.ArrivalStars?.revision,globalThis.Colonies?.planKey(target)]);
   if(this.fuelLimitCache.has(key))return this.fuelLimitCache.get(key);
   let fast=this.preview(c),minimum=0,maximum=0;
   if(!fast.valid&&!fast.rangeBlocked&&OrbitalArrival.enabled)for(const percent of [50,25,75,10,90,1]){const q=this.preview({...c,arrivalFuelPercent:percent});if(q.valid){fast=q;minimum=percent;break;}}
@@ -1026,6 +1039,7 @@ const MissionPlanner={
    return{...q,comoving:q.distance,distance:q.path,mass:p.accelerationEnd.mass,captured:0,burned:0,heat:0,a:0};
   }
   const b=p.brake;if(b.kind==='orbit')return OrbitalArrival.sample(b.plan,proper);
+  if(b.kind==='beam')return ColonyBeam.sample(b.plan,proper,b.epoch,p.cosmic,p.expansion);
   const q=b.kind==='hybrid'?HybridBrake.sampleProper(b.plan,proper):this.engineAt(b.plan,proper),comoving=b.kind==='hybrid'?(p.cosmic?FlightPath.distance(b.plan,Magnetic,proper,b.epoch,p.expansion,q):q.distance):this.enginePath(b.plan,proper,b.epoch,p.cosmic,p.expansion);
   return{...q,comoving,a:q.properAcceleration??q.a??0};
  },

@@ -630,7 +630,8 @@ const Quests = {
     const active = this.activeIds;
     if (!active.length) return;
     const visited = this.visitedSet(), viewHeight = zenMode ? height : cameraViewportHeight(),
-      ink = paint('#171717'), paper = paint('#f8f8f8'), drawn = new Set();
+      marker = COLOR_THEMES[theme].questMarker, ink = marker?.ink || paint('#171717'),
+      paper = paint('#f8f8f8'), drawn = new Set();
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.setLineDash([]);
@@ -654,7 +655,7 @@ const Quests = {
           ctx.lineTo(x, y - 8);
           ctx.stroke();
         }
-        ctx.fillStyle = ink;
+        ctx.fillStyle = marker?.fill || ink;
         ctx.beginPath();
         ctx.moveTo(x, y - 16);
         ctx.lineTo(x + 10, y - 12);

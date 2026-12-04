@@ -4,9 +4,11 @@
 const MapVisits = {
   groups: [],
   layout() {
+    if (state.tutorialStep) return [];
     const groups = [], cells = new Map(), spacing = 44,
-      viewHeight = zenMode ? height : cameraViewportHeight();
+      viewHeight = zenMode ? height : cameraViewportHeight(), parking = new Set(state.parkingOnlyVisits);
     for (const id of new Set(state.visited)) {
+      if (parking.has(id)) continue;
       const o = object(id);
       if (!o?.p3?.every(Number.isFinite) || o.atlasOnly || MapGeometry.unlocated(o)) continue;
       const p = screen(o);

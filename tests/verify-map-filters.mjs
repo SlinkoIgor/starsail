@@ -16,7 +16,10 @@ resize();state=initial();state.expansion=false;paused=true;Cosmology.sync(state)
 MapLayers.active=false;MapSlice.mode='full';width=1440;height=1000;cam={x:0,y:0,span:24};
 const physical=JSON.stringify([state,OBJECTS.map(o=>[o.id,o.p3,o.d,o.apparentV])]);
 const draw=()=>{hitObjects=[];MapLabels.begin();RegionMap.draw();drawObjects();ExtendedCatalog.draw();MapLabels.draw();return hitObjects.map(h=>h.o.id).sort().join('|');};
-MapFilters.change(MapFilters.defaults('classes'),[],[]);const defaultHits=draw();
+MapFilters.setup();
+const defaultPlanets=$('filterPanel-classes').children.find(label=>label.children[0].value==='exoplanets').children[0];
+assert.ok(defaultPlanets.checked && $('mapFilterDefault').checked,'a fresh profile starts with planets checked');
+const defaultHits=draw();
 MapFilters.change('all','all','all');const initialHits=draw();
 for(const kind of MapFilters.classes){
  searchFilter=kind;assert.equal(draw(),initialHits,'search class cannot change map points or labels: '+kind);
@@ -160,22 +163,22 @@ MapFilters.setup();assert.equal(MapFilters.values('classes').join(),classDefault
 const planetsRow=$('filterPanel-classes').children.find(label=>label.children[0].value==='exoplanets');
 assert.equal(planetsRow.children[1].children[0].textContent,'Планеты');
 const planetCheckbox=planetsRow.children[0];
-assert.equal(planetCheckbox.checked,false);
-planetCheckbox.checked=true;planetCheckbox.onchange();
-assert.ok(MapFilters.planetHostsSelected);
-assert.equal(MapFilters.values('classes').filter(k=>k!=='exoplanets').join(),classDefaults,'checking planets preserves the other classes');
+assert.equal(planetCheckbox.checked,true,'the reset preset checks planets');
+assert.equal(MapFilters.promoted.size,0,'the default map retains its usual density');
+planetCheckbox.checked=false;planetCheckbox.onchange();
+assert.equal(MapFilters.values('classes').join(),classDefaults.split(',').filter(k=>k!=='exoplanets').join(),'unchecking planets preserves the other classes');
+assert.ok(!MapFilters.isDefault());
+MapFilters.setup();
+const reloadedPlanets=$('filterPanel-classes').children.find(label=>label.children[0].value==='exoplanets').children[0];
+assert.equal(reloadedPlanets.checked,false,'an explicit opt-out survives reload');
+reloadedPlanets.checked=true;reloadedPlanets.onchange();
+assert.equal(MapFilters.key,defaultKey,'checking planets restores the preset');
 assert.ok(MapFilters.matches(object('proxima')) && MapFilters.matches(object('sirius')) && MapFilters.matches(object('andromeda')));
-planetCheckbox.checked=false;planetCheckbox.onchange();
-assert.equal(MapFilters.key,defaultKey,'unchecking planets preserves the other classes');
 MapFilters.setGroup('classes','all');
-const allClasses=MapFilters.values('classes').join(),allClassesKey=MapFilters.key;
-planetCheckbox.checked=true;planetCheckbox.onchange();
-assert.ok(MapFilters.planetHostsSelected,'planets still take effect with every other class selected');
-assert.ok(MapFilters.unrestricted('classes'),'all ordinary classes remain unrestricted');
-assert.equal(MapFilters.values('classes').filter(k=>k!=='exoplanets').join(),allClasses);
-planetCheckbox.checked=false;planetCheckbox.onchange();
-assert.ok(!MapFilters.planetHostsSelected);
-assert.equal(MapFilters.key,allClassesKey);
+assert.ok(reloadedPlanets.checked && MapFilters.unrestricted('classes'),'the full class set includes planets');
+MapFilters.setGroup('classes',['galaxy','exoplanets']);
+assert.ok(MapFilters.planetHostsSelected,'a class selection can highlight the complete planet-host catalogue');
+assert.ok(MapFilters.matches(object('proxima')) && MapFilters.matches(object('andromeda')) && !MapFilters.matches(object('sirius')));
 MapFilters.setGroup('classes',MapFilters.defaults('classes'));
 const scroll=$('mapFilterScroll'), scrollbar=$('mapFilterScrollbar');
 scroll.clientHeight=200;scroll.scrollHeight=500;scroll.scrollTop=0;scrollbar.clientHeight=188;
@@ -230,7 +233,7 @@ assert.notEqual(MapFilters.key,allSourceKey,'source default has a distinct rende
 assert.equal(MapFilters.values('classes').join(),classDefaults,'inactive classes remain at defaults');
 assert.equal(MapFilters.values('collections').length,0);
 MapFilters.setup();assert.equal(MapFilters.activeGroup,'catalogs');assert.ok(MapFilters.isDefault(),'catalogue reset survives reload');
-console.log('PASS six tab transitions, inactive defaults, source voids, visible source contents, native radios, real default actions and exclusive v5 preferences');
+console.log('PASS six tab transitions, inactive defaults, source voids, visible source contents, native radios and modern preferences');
 `);
 
 const oldCatalogs=['hyg','opengc','atnf','nearby','cf4','blackholes'];
@@ -260,11 +263,17 @@ migrate('v4',run(`({activeGroup:'catalogs',catalogs:MapFilters.options('catalogs
 run(`assert.ok(MapFilters.all('catalogs')&&!MapFilters.isDefault(),'old explicit complete source union remains complete');`);
 migrate('v1',{classFilter:'pulsar',catalog:'all'});
 run(`assert.equal(MapFilters.activeGroup,'classes');assert.equal(MapFilters.values('classes').join(),'pulsar','legacy all sources cannot activate catalogue mode');`);
+for (const version of ['v2','v3','v4','v5']) {
+ migrate(version,{activeGroup:'classes',classes:run("MapFilters.defaults('classes').filter(k=>k!=='exoplanets')")});
+ run("assert.ok(MapFilters.isDefault() && MapFilters.values('classes').includes('exoplanets'),'the former class preset now includes planets')");
+}
+migrate('v5',{activeGroup:'classes',classes:['star','galaxy']});
+run("assert.equal(MapFilters.values('classes').join(),'star,galaxy','migration preserves an explicit class subset')");
 migrate('v5',{activeGroup:'catalogs',catalogs:[]});
 run(`assert.equal(MapFilters.activeGroup,'catalogs');assert.equal(MapFilters.values('catalogs').length,0);assert.equal(MapFilters.total,0);assert.ok(!MapFilters.isDefault());MapFilters.setup();assert.equal(MapFilters.values('catalogs').length,0,'genuinely empty v5 catalogues persist');`);
 context.savedPreferences.set('parus-map-filters-v4',JSON.stringify({activeGroup:'catalogs',catalogs:[]}));
 run(`MapFilters.setup();assert.equal(MapFilters.values('catalogs').length,0,'v5 empty selection wins over an older default');MapFilters.setGroup('catalogs',MapFilters.defaults('catalogs'));MapFilters.setup();assert.equal(MapFilters.values('catalogs').length,28);`);
-console.log('PASS v1–v4 migration, former unrestricted sets, explicit full source sets, v5 defaults/empty selections and reopening');
+console.log('PASS legacy migration, former class preset, unrestricted sets and explicit empty selections');
 
 // Test real small-selection references independently of current map tiles.
 context.readFilterJSON = file => JSON.parse(fs.readFileSync('dist/'+file.replace(/^catalog-data\//,'catalog-data/'+JSON.parse(fs.readFileSync('dist/catalog-data/current.json','utf8')).revision+'/'),'utf8'));

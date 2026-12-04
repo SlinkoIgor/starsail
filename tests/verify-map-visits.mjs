@@ -64,6 +64,41 @@ assert.equal(state.current,'sirius');assert.ok(!state.flight);assert.ok(state.vi
 cam={x:0,y:0,span:1.15e11};MapVisits.draw();assert.ok(MapVisits.groups.flatMap(g=>g.objects).some(o=>o.id==='sirius'));
 const afterArrival=JSON.stringify(state.visited);state=restore(JSON.parse(JSON.stringify(state)));Cosmology.sync(state);MapVisits.draw();
 assert.equal(JSON.stringify(state.visited),afterArrival);assert.ok(MapVisits.groups.flatMap(g=>g.objects).some(o=>o.id==='sirius'));
-state=initial();Cosmology.sync(state);MapVisits.draw();assert.deepEqual(MapVisits.groups.flatMap(g=>g.objects.map(o=>o.id)),['sol'],'new expedition resets its map history');
+// An ordinary quest flight parks at a catalogue star, while its map badge belongs to the chosen object.
+state=initial();state.expansion=false;state.current='alpha';state.ship=Space.point(object('alpha').p3);state.visited.push('alpha');
+state.flightSetup=FlightSetup.defaults();Cosmology.sync(state);ArrivalStars.index={rows:[]};Quests.reset();assert.equal(Quests.start('blackholes'),true);
+select('sgr');launch();assert.equal(state.flight.requestedTarget,'sgr');
+const parking=state.flight.target;assert.notEqual(parking,'sgr');assert.ok(object(parking).nuclearStar);
+Simulation.tick(state.flight.mission.proper*1.00001);paused=true;
+assert.ok(!state.flight);assert.equal(state.current,parking);
+assert.ok(state.visited.includes(parking)&&state.visited.includes('sgr'),'both records remain available to the expedition');
+assert.equal(state.quests.credited['blackholes/sgr'],true);
+const galacticCenterVisits=()=>{
+ const a=MapLayout.project(object('sgr')),b=MapLayout.project(object(parking));
+ cam=centeredCamera({x:(a.x+b.x)/2,y:(a.y+b.y)/2},Math.max(.001,Math.hypot(a.x-b.x,a.y-b.y)*width/120));
+ cameraGoal=null;MapVisits.draw();
+ for(const p of [screen(object('sgr')),screen(object(parking))])
+  assert.ok(p.x>0&&p.x<width&&p.y>0&&p.y<cameraViewportHeight(),'both locations are in the frame');
+ return MapVisits.groups.flatMap(g=>g.objects.map(o=>o.id));
+};
+assert.deepEqual(galacticCenterVisits(),['sgr'],'the active quest produces a check only on the chosen black hole');
+const legacy=FlightHistory.snapshot();delete legacy.parkingOnlyVisits;
+state=restore(legacy);Cosmology.sync(state);
+assert.deepEqual(galacticCenterVisits(),['sgr'],'a saved arrival with no badge metadata is deduplicated');
+state.flightHistory=[];state=restore(FlightHistory.snapshot());Cosmology.sync(state);
+assert.deepEqual(galacticCenterVisits(),['sgr'],'deduplication survives when the route history is pruned');
+recordVisit(parking);recordVisit('sgr',parking);
+assert.deepEqual(galacticCenterVisits(),[parking,'sgr'],'a separately visited star keeps its own badge');
+ExpeditionTutorial.setStep('quests');
+assert.deepEqual(galacticCenterVisits(),[],'opening the quest lesson still hides visit badges');
+ExpeditionTutorial.finish();assert.deepEqual(galacticCenterVisits(),[parking,'sgr']);
+const synthetic=ExtendedCatalog.revealArrival(host,ExtendedCatalog.syntheticArrivalStar(host));
+recordVisit(host.id,synthetic.id);
+const galaxySave=FlightHistory.snapshot();delete galaxySave.parkingOnlyVisits;
+state=restore(galaxySave);Cosmology.sync(state);
+cam=centeredCamera(MapLayout.project(host),24);MapVisits.draw();
+assert.deepEqual(MapVisits.groups.flatMap(g=>g.objects.map(o=>o.id)),[host.id],'older synthetic parking stars share the badge of the requested galaxy');
+state=initial();Cosmology.sync(state);cam=centeredCamera(MapLayout.project(object('sol')),24);MapVisits.draw();
+assert.deepEqual(MapVisits.groups.flatMap(g=>g.objects.map(o=>o.id)),['sol'],'new expedition resets its map history');
 console.log('PASS visits remain visible at every scale in full/radial, respect the physical slice, survive filters/pinned tile eviction/save/reload, group with exact counts and zoom without changing navigation; real arrivals and new expeditions drive the overlay');
 `);

@@ -218,10 +218,7 @@ function finishFlight(arrived) {
     state.current = stop.id;
     const elapsed = elapsedFlightTime(f);
     state.lastArrival = elapsed && {target: stop.id, ...elapsed};
-    if (stop !== target) {
-      state.selected = stop.id;
-      if (!state.visited.includes(stop.id)) state.visited.push(stop.id);
-    }
+    if (stop !== target) state.selected = stop.id;
     if (state.transferSetup?.starId === target.id) {
       state.flightSetup = FlightSetup.normalize(state.transferSetup.setup);
       state.departureMode = state.flightSetup.sail
@@ -231,8 +228,7 @@ function finishFlight(arrived) {
         : 'engine';
       state.transferSetup = null;
     }
-    if (!state.visited.includes(target.id)) state.visited.push(target.id);
-    if (f.requestedTarget && !state.visited.includes(f.requestedTarget)) state.visited.push(f.requestedTarget);
+    recordVisit(f.requestedTarget || target.id, stop.id, target.id);
     Quests.arrived(f, stop.id);
     log(
       'Прибытие: ' +
@@ -243,6 +239,7 @@ function finishFlight(arrived) {
         compact(state.earth) +
         ' лет.',
     );
+    Colonies.arrived(stop, object(f.requestedTarget) || target);
   } else {
     state.current = null;
     log('Остановка вне цели. До неё ' + distanceText(distance(state.ship, target)) + '.');

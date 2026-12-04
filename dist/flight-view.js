@@ -35,5 +35,16 @@ const FlightView={
   const current=object(state.current);
   return current&&!current.atlasOnly?MapLayout.project(current):MapLayout.baseProject(state.ship);
  },
+ expansionAnchor(){
+  const groupOrigin=o=>Cosmology.group(o)?.map||Cosmology.localGroup.map;
+  const f=state.flight;
+  if(!f)return groupOrigin(object(state.current));
+  // A displayed leg is affine. At fixed progress its expansion follows the
+  // same blend of the source and destination group centres as its endpoints.
+  const b=groupOrigin(f.aim||object(f.target));
+  if(state.phase==='flyby')return b;
+  const a=groupOrigin(object(f.fromId)||f.from),t=f.covered/f.distance;
+  return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+ },
  fraction(f,p3){const v=(f.aim||object(f.target)).p3.map((x,i)=>x-f.from.p3[i]);return v.reduce((sum,x,i)=>sum+x*(p3[i]-f.from.p3[i]),0)/v.reduce((sum,x)=>sum+x*x,0);}
 };

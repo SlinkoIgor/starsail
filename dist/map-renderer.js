@@ -33,7 +33,7 @@ function nice(n) {
 }
 function drawGrid() {
   const { unit, majorPixels: pixels, minorPixels: minor } = gridMetrics();
-  const origin = screen({ x: 0, y: 0 });
+  const origin = screen(MapExpansion.origin);
   ctx.fillStyle = paint('#f8f8f8');
   ctx.fillRect(0, 0, width, height);
   ctx.beginPath();
@@ -65,15 +65,16 @@ function drawGrid() {
   if (origin.y > -20 && origin.y < height + 20)
     line(0, origin.y, width, origin.y, '#c9c9c9', 0.7, [3, 7]);
   if (width > 500 && cam.span < 200 && cam.span > 0.15) {
+    const sun = screen({ x: 0, y: 0 });
     for (let r = unit; r < cam.span * 1.1; r += unit) {
       let rp = (r * width) / cam.span;
       if (rp < 12) continue;
-      circle(origin.x, origin.y, rp, '#d1d1d1', 0.5, [2, 5]);
+      circle(sun.x, sun.y, rp, '#d1d1d1', 0.5, [2, 5]);
       if (rp < Math.min(width, height) * 0.8)
         text(
           compact(r) + ' св. л.',
-          origin.x + rp * 0.707 + 5,
-          origin.y - rp * 0.707 - 5,
+          sun.x + rp * 0.707 + 5,
+          sun.y - rp * 0.707 - 5,
           7,
           '#9f9f9f',
         );
@@ -187,12 +188,18 @@ const ReachDisplay = {
     return state.flight ? object(state.flight.target)
       : Route.endpoint(state.itinerary[0]) || object(state.selected);
   },
+  cosmicTarget(target) {
+    if (!target?.navigable || !target.p3) return false;
+    const f = state.flight;
+    return f ? f.cosmic && target.id === f.target
+      : Cosmology.isCosmic(object(state.current) || state.ship, target);
+  },
   section(q, target = this.target()) {
     if (!q) return null;
-    const source = object(state.current) || state.ship,
-      plane = !MapRadial.active() && target?.navigable && target.p3 &&
-        (state.flight ? state.flight.cosmic : Cosmology.isCosmic(source, target));
-    if (!plane) return {radius:q.radius, plane:false};
+    if (!this.cosmicTarget(target)) return {radius:q.radius, plane:false};
+    // Radial placement changes the separation between the ship and target.
+    // The limits on their route use the physical distance of that leg.
+    if (MapRadial.active()) return {radius:0, plane:false};
     // XY flattens Z. Intersect the reach sphere with the target's Z plane,
     // rather than draw its outer silhouette around objects at every depth.
     const depth = Math.abs((state.flight?.aim || target).p3[2] - state.ship.p3[2]),
@@ -201,11 +208,9 @@ const ReachDisplay = {
     return {radius, plane:true};
   },
   route(target, ship, light) {
-    if (state.expansion === false || !target?.navigable || !target.p3) return [];
+    if (state.expansion === false || !this.cosmicTarget(target)) return [];
     const f = state.flight,
-      source = object(state.current) || state.ship;
-    if (f ? !f.cosmic || target.id !== f.target : !Cosmology.isCosmic(source, target)) return [];
-    const distance = Space.distance(state.ship, f?.aim || target),
+      distance = Space.distance(state.ship, f?.aim || target),
       a = screen(state.ship),
       b = f ? screen(FlightView.at(f, 1)) : screen(target),
       dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
@@ -240,7 +245,7 @@ function renderReachability() {
   UIPatch.set(out, 'title', state.expansion !== false
       ? 'Текущие настройки и запас топлива на финише ' +
         Math.round(c.arrivalFuelPercent || 0) +
-        '%. Разгон и полная остановка у протяжённой цели; для орбиты расчёт индивидуален. На обычной карте круг учитывает глубину выбранной далёкой цели; на радиальной карте показана проекция пространственного предела.'
+        '%. Разгон и полная остановка у протяжённой цели; для орбиты расчёт индивидуален. На обычной карте круг учитывает глубину выбранной далёкой цели; на радиальной карте при выборе далёкой цели пределы отмечаются вдоль маршрута.'
       : '');
 }
 
@@ -248,8 +253,8 @@ function circleLabel(key, name, detail, p, r, priority = 25) {
   const anchor = { x: p.x, y: p.y - r + (key === 'ship-reach' ? 18 : -10), align: 'center' };
   if (r >= 5) MapLabels.add({ key, name, detail, priority, size: 9, candidates: [anchor] });
 }
-function drawRouteReachability(ship, light) {
-  const marks = ReachDisplay.route(ReachDisplay.target(), ship, light);
+function drawRouteReachability(ship, light, target = ReachDisplay.target()) {
+  const marks = ReachDisplay.route(target, ship, light);
   if (marks.length === 2 && distanceText(marks[0].radius) === distanceText(marks[1].radius) &&
       Math.hypot(marks[0].x-marks[1].x, marks[0].y-marks[1].y) < 10) {
     marks[0].kind = 'both';
@@ -271,8 +276,9 @@ function drawReachability() {
   // Cosmological envelopes are a large-scale overlay. Do not run a range solve
   // on every braking frame while the player is looking at nearby stars.
   if (cam.span < 1e6) return;
-  const light = lightReachability(),
-    lightSection = ReachDisplay.section(light),
+  const target = ReachDisplay.target(),
+    light = lightReachability(),
+    lightSection = ReachDisplay.section(light, target),
     p = screen(state.ship);
   if (light && cam.span >= 1e9) {
     const r = (lightSection.radius * width) / cam.span;
@@ -293,11 +299,11 @@ function drawReachability() {
     }
   }
   const q = ReachDisplay.ship(),
-    section = ReachDisplay.section(q);
+    section = ReachDisplay.section(q, target);
   // A section and a ray cross the sphere at different depths. Show one
   // interpretation at a time; an empty section still gets the ray's limit.
   if (!lightSection?.plane || !lightSection.radius && !section?.radius)
-    drawRouteReachability(q, light);
+    drawRouteReachability(q, light, target);
   if (!q || !(q.radius > 0)) return;
   const r = (section.radius * width) / cam.span;
   if (!(r > 0) || r > 20000) return;
@@ -462,6 +468,7 @@ function drawSymbol(o, p, selected = false) {
     circle(0, 0, 18, ink, 0.4, [2, 4]);
   }
   if (selected) {
+    if (theme === 'light-spectrum') ctx.strokeStyle = paint('#555555');
     for (let a = 0; a < 4; a++) {
       ctx.save();
       ctx.rotate((a * Math.PI) / 2);

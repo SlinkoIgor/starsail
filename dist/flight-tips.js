@@ -21,7 +21,7 @@ const ExpeditionTutorial = {
     restart: 'resetBtn', settings: 'settingsBtn', zen: 'zenBtn', quests: 'questBtn',
   },
   heldButtons: ['catalogBtn', 'mapFilterBtn', 'shipBtn', 'resetBtn', 'zenBtn'],
-  desktopSteps: ['time', 'clocks', 'mass', 'acceleration', 'velocity', 'dilation'],
+  desktopSteps: ['mass', 'acceleration', 'velocity', 'dilation'],
   at(step) {
     return TUTORIAL_STEPS.indexOf(step);
   },
@@ -99,11 +99,9 @@ const ExpeditionTutorial = {
     return this.fit(TUTORIAL_STEPS[this.at(step) + 1]);
   },
   adapt() {
-    const step = state.tutorialStep;
-    if (!step || !this.touch()) return;
-    if (speed === this.startRate) speed = 1;
-    if (this.fit(step) === step) return;
-    this.setStep(this.fit(step));
+    const step = state.tutorialStep, next = this.fit(step);
+    if (next === step) return;
+    this.setStep(next);
     persist();
   },
   between(first, last, step = state.tutorialStep) {
@@ -121,19 +119,21 @@ const ExpeditionTutorial = {
     let step = this.at(state.tutorialStep) >= this.at('flight') ? state.tutorialStep : firstVisit ? 'welcome' : null;
     try {
       const active = JSON.parse(sessionStorage.getItem(this.storageKey));
-      if (active?.expedition === state.expedition && TUTORIAL_STEPS.includes(active.step))
-        step = active.step;
+      if (active?.expedition === state.expedition) {
+        const savedStep = active.step === 'launch' ? 'propulsion' : active.step;
+        if (TUTORIAL_STEPS.includes(savedStep)) step = savedStep;
+      }
     } catch {}
     // Earlier versions ended training on takeoff. The departure snapshot identifies that flight.
     if (!step && !state.tutorialStep && ['proxima', this.firstTarget].includes(state.flight?.target) &&
-        state.flight.rollback?.tutorialStep === 'launch' && !state.flight.tutorialDismissed) step = 'flight';
+        ['launch', 'propulsion'].includes(state.flight.rollback?.tutorialStep) && !state.flight.tutorialDismissed) step = 'flight';
     step = this.fit(this.resume(step));
     if (step) this.prepareDeparture();
     this.setStep(step);
   },
   resume(step) {
     if (!TUTORIAL_STEPS.includes(step)) return null;
-    if (this.between('propulsion', 'launch', step))
+    if (step === 'propulsion')
       return state.selected === this.firstTarget && this.canChoose() ? step : 'destination';
     if (this.between('star', 'collector', step)) {
       if (state.flight) return this.goal(state.flight) === this.farTarget ? 'voyage' : null;
@@ -196,7 +196,7 @@ const ExpeditionTutorial = {
       OrbitalMotion.parkOnEarth();
   },
   finish() {
-    if (state.flight?.rollback?.tutorialStep === 'launch') state.flight.tutorialDismissed = true;
+    if (['launch', 'propulsion'].includes(state.flight?.rollback?.tutorialStep)) state.flight.tutorialDismissed = true;
     this.setStep(null);
     persist();
     renderUI();
@@ -211,7 +211,7 @@ const ExpeditionTutorial = {
       if (state.selected === this.farTarget && state.current && state.current !== this.farTarget) select(state.current);
       this.showNeighbour(true);
     }
-    else if (next === 'destination' || next === 'launch' || next === 'blackhole') this.showMap();
+    else if (next === 'destination' || next === 'blackhole') this.showMap();
     else if (next === 'hole') select(this.farTarget);
     else if (next === 'universe') this.showUniverse(true);
     else if (this.touch() && (next === 'reach' || next === 'objects')) this.showUniverse();
@@ -231,8 +231,8 @@ const ExpeditionTutorial = {
       if (!state.flight) this.finish();
       return;
     }
-    if (step === 'launch' || step === 'collector' || step === 'burst') {
-      if (this.blocked(step)) this.finish();
+    if (step === 'propulsion' || step === 'collector' || step === 'burst') {
+      if (this.blocked()) this.finish();
       return;
     }
     if (step === 'sail') {
@@ -260,8 +260,8 @@ const ExpeditionTutorial = {
     if (step === 'zen') setZenMode(false);
     this.go(this.after(step));
   },
-  blocked(step = state.tutorialStep) {
-    return $('launchBtn').disabled || (step !== 'launch' && !!QuickFlight.issueReason);
+  blocked() {
+    return $('launchBtn').disabled || !!QuickFlight.issueReason;
   },
   burstIssue() {
     return FlightSetup.burstIssue(object(state.current));
@@ -297,6 +297,12 @@ const ExpeditionTutorial = {
     }
     return span * 1.1;
   },
+  zoomDurationFactor() {
+    return this.touch() ? 2 : 1;
+  },
+  glide(view, anchor, seconds) {
+    glideCamera(view, anchor, seconds * this.zoomDurationFactor());
+  },
   showCenter(slow = false) {
     const hole = MapLayout.project(object(this.farTarget)), near = this.centerRuler * width / GRID_TARGET_PIXELS,
       calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -313,7 +319,7 @@ const ExpeditionTutorial = {
     const arrived = !cameraGoal && cam.x === a.goal.x && cam.y === a.goal.y && cam.span === a.goal.span;
     this.approach = null;
     if (a.gliding || !arrived || state.tutorialStep !== 'center') return;
-    glideCamera(this.centered(a.hole, a.span, a.at), a.hole, this.approachSeconds);
+    this.glide(this.centered(a.hole, a.span, a.at), a.hole, this.approachSeconds);
     this.approach = {goal: cameraGoal, gliding: true};
   },
   showGalaxy() {
@@ -322,7 +328,7 @@ const ExpeditionTutorial = {
   showNeighbour(slow = false) {
     const view = pointsCamera([FlightView.ship(), MapLayout.project(object(this.galaxyTarget))], routeViewport(true), this.neighbourSpan);
     if (!slow || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) goCamera(view.x, view.y, view.span);
-    else glideCamera(view, FlightView.ship(), this.neighbourSeconds);
+    else this.glide(view, FlightView.ship(), this.neighbourSeconds);
   },
   universeView() {
     if (this.touch()) {
@@ -343,7 +349,7 @@ const ExpeditionTutorial = {
       return;
     }
     const seconds = Math.abs(Math.log10(view.span / cam.span)) * this.universeSecondsPerDecade;
-    glideCamera(view, FlightView.ship(), clamp(seconds, 6, 16));
+    this.glide(view, FlightView.ship(), clamp(seconds, 6, 16));
   },
   gliding() {
     return !!cameraGoal?.glide;
@@ -351,6 +357,17 @@ const ExpeditionTutorial = {
   showMap() {
     this.frameMap();
     this.track();
+  },
+  revealFirstTarget() {
+    const p = screen(object(this.firstTarget)), origin = canvas.getBoundingClientRect(),
+      x = p.x + origin.left, y = p.y + origin.top;
+    const covered = ['flightCard', 'tutorialCard'].some(id => {
+      const r = $(id).getBoundingClientRect();
+      return r.width > 0 && r.height > 0 &&
+        x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12;
+    });
+    // Keep the new lesson open while the camera clears a covered target.
+    if (covered) this.frameMap();
   },
   frameMap() {
     const step = state.tutorialStep;
@@ -412,7 +429,10 @@ const ExpeditionTutorial = {
   },
   choose(o) {
     if (!this.target(o)) return false;
-    if (o.id !== this.firstTarget) {
+    if (o.id === this.firstTarget) {
+      this.motion = null;
+      cameraGoal = null;
+    } else {
       const light = o.id === this.galaxyTarget;
       state.flightSetup = FlightSetup.normalize({
         ...FlightSetup.preferred(), engine: true, dump: false, sail: light, collector: light, burst: false,
@@ -423,7 +443,7 @@ const ExpeditionTutorial = {
   },
   setup(s = state, resolved = true) {
     const step = s.tutorialStep;
-    if ((step === 'propulsion' || step === 'launch') && s.selected === this.firstTarget)
+    if (step === 'propulsion' && s.selected === this.firstTarget)
       return {...FlightSetup.defaults(s), sail: false, collector: false};
     const source = s.planningSource || object(s.current), used = new Set(s.destroyed),
       setup = resolved ? FlightSetup.resolve(FlightSetup.preferred(s), source, used) : FlightSetup.preferred(s);
@@ -438,7 +458,7 @@ const ExpeditionTutorial = {
   },
   launched(f) {
     const step = state.tutorialStep;
-    if (step === 'launch' && this.goal(f) === this.firstTarget) this.setStep('flight');
+    if (step === 'propulsion' && this.goal(f) === this.firstTarget) this.setStep('flight');
     else if (step === 'collector' && this.goal(f) === this.farTarget) this.setStep('voyage');
     else if (step === 'burst' && this.goal(f) === this.galaxyTarget) this.setStep('crossing');
     else if (this.allows('star') && step) this.setStep(null);
@@ -446,7 +466,7 @@ const ExpeditionTutorial = {
   cancelled() {
     const step = state.tutorialStep;
     if (step === 'flight')
-      this.setStep(state.selected === this.firstTarget && this.canChoose() ? 'launch' : 'destination');
+      this.setStep(state.selected === this.firstTarget && this.canChoose() ? 'propulsion' : 'destination');
     else if (step === 'voyage')
       this.setStep(state.current !== this.firstTarget ? null : state.selected === this.farTarget ? 'sail' : 'blackhole');
     else if (step === 'crossing')
@@ -501,10 +521,6 @@ const ExpeditionTutorial = {
   objectCount() {
     const n = (typeof ExtendedCatalog === 'undefined' ? 0 : ExtendedCatalog.total) + (globalThis.Exoplanets?.newCount || 0);
     return n > 0 ? n.toLocaleString('ru-RU') + ' ' + this.plural(n, 'объект', 'объекта', 'объектов') : '';
-  },
-  starName(id) {
-    const o = object(id);
-    return o ? MapDetails.mapLabelName(o) || o.name : '';
   },
   universeRadius() {
     return UniverseMap.radius * Cosmology.scale();
@@ -699,18 +715,10 @@ const ExpeditionTutorial = {
     },
     propulsion: {
       title: 'Расстояние и время в пути', anchor: 'arrivalEstimate',
-      text: () => QuickFlight.issueReason ||
-        'До Альфы Центавра ' + ExpeditionTutorial.shown('targetDistance') + '. Световой год — путь, который свет проходит за год.\n' +
+      text: () => 'До Альфы Центавра ' + ExpeditionTutorial.shown('targetDistance') + '. Световой год — путь, который свет проходит за год.\n' +
         '«Ковчег» будет в пути ' + ExpeditionTutorial.shown('arrivalProper') + ' по бортовым часам и ' +
-        ExpeditionTutorial.shown('arrivalEarth') + ' по часам на Земле. Бортовые часы отстают из-за высокой скорости: «Ковчег» разгонится до ' +
-        $('quickSpeed').textContent + '.',
-    },
-    launch: {
-      title: 'Полёт к Альфе Центавра', anchor: 'launchBtn',
-      text: () => (ExpeditionTutorial.touch()
-        ? 'Нажмите {launch} в карточке звезды. В полёте справа от линейки появятся скорость «Ковчега» и замедление времени.'
-        : 'Нажмите «Лететь» в карточке звезды. Следите за картой и приборами: в полёте меняются скорость, масса и ход часов.') +
-        ExpeditionTutorial.tempoText(),
+        ExpeditionTutorial.shown('arrivalEarth') + ' по часам на Земле.\n' +
+        'Нажмите ' + ExpeditionTutorial.launchName() + ' в карточке звезды.' + ExpeditionTutorial.tempoText(),
     },
     flight: {
       title: 'Учебный перелёт завершён', anchor: 'arrivalEstimate',
@@ -797,7 +805,8 @@ const ExpeditionTutorial = {
       title: 'Стрелец A*',
       text: () => 'В центре всех орбит — Стрелец A*. Его массу, ' +
         fmt(MapDetails.mass(object(ExpeditionTutorial.farTarget)) / 1e6, 1) +
-        ' млн масс Солнца, определили по движению этих звёзд: все они обращаются вокруг одной точки.' +
+        ' млн масс Солнца, определили по движению этих звёзд: все они обращаются вокруг одной точки. ' +
+        'В полной карточке есть таймлапс движения звёзд вокруг Стрельца A*, собранный из реальных наблюдений Европейской южной обсерватории.' +
         (ExpeditionTutorial.cardReady() ? '\nКнопка ' + ExpeditionTutorial.cardName() + ' открывает полную карточку чёрной дыры. Нажмите её.' : ''),
     },
     holecard: {title: 'Стрелец A*', text: ''},
@@ -824,15 +833,16 @@ const ExpeditionTutorial = {
     burst: {
       title: 'Взрыв сверхновой', anchor: 'launchBtn',
       text: () => {
-        const setup = FlightSetup.read(), suns = setup.burstLuminosityW / Astro.solarLuminosity,
-          star = ExpeditionTutorial.starName(state.current);
+        const {setup, source} = QuickFlight.current(), suns = setup.burstLuminosityW / Astro.solarLuminosity,
+          starName = source ? MapDetails.mapLabelName(source) || source.name : '';
         return 'Некоторые звёзды в конце жизни взрываются как сверхновые. Такая вспышка светит как ' +
           fmt(Math.round(suns / 1e8) * 100, 0) + ' млн Солнц — примерно как небольшая галактика — и остаётся яркой от нескольких недель до нескольких месяцев.\n' +
           'Массивная звезда взрывается, когда в её ядре кончается топливо для термоядерного синтеза: ядро теряет опору и сжимается. ' +
           'В игре «Ковчег» умеет останавливать синтез в ядре любой звезды — и она вспыхивает. Вспышка длится ' + fmt(setup.burstDays, 0) + ' суток.\n' +
           'Коллектор направит её свет на парус, и «Ковчег» разгонится до ' + $('quickSpeed').textContent + '. Перелёт займёт ' +
           ExpeditionTutorial.about($('arrivalProper').textContent) + ' по бортовым часам и ' + ExpeditionTutorial.shown('arrivalEarth') + ' по часам наблюдателя.\n' +
-          (star ? 'От звезды ' + star + ' после вспышки останется только звёздный остаток: разогнаться от неё светом второй раз не получится.\n' : '') +
+          'После вспышки от звезды' + (starName ? ' ' + starName : '') +
+          ' останется звёздный остаток. Разогнаться её светом второй раз не получится.\n' +
           'Нажмите ' + ExpeditionTutorial.launchName() + '.' + ExpeditionTutorial.tempoText();
       },
     },
@@ -841,19 +851,18 @@ const ExpeditionTutorial = {
       text: 'Теперь можно завершить обучение и продолжить экспедицию.',
     },
     arrival: {
-      title: 'Перелёт к Андромеде', anchor: 'arrivalEstimate',
-      text: () => {
-        const trip = state.lastArrival;
-        return 'Перелёт завершён: «Ковчег» в Андромеде, на орбите одной из её звёзд.' +
-          (trip ? '\nВ пути прошло ' + ExpeditionTutorial.about(durationText(trip.proper)) + ' по бортовым часам и ' + ExpeditionTutorial.plain(durationText(trip.earth)) +
-            ' по часам наблюдателя. Эти числа показаны в карточке' + (ExpeditionTutorial.touch() ? '.' : ', в строке «Время в пути».') : '');
-      },
+      title: 'Перелёт к Андромеде', anchor: 'targetName',
+      text: '«Ковчег» на орбите одной из звёзд Андромеды. Андромеда и Млечный Путь сближаются под действием гравитации.\n' +
+        'Отдалим карту и посмотрим, как расширение Вселенной влияет на полёты к более далёким галактикам.',
     },
     universe: {
       title: 'Вся Вселенная',
       text: () => 'Карта показывает всю наблюдаемую Вселенную — шар радиусом ' + distanceText(ExpeditionTutorial.universeRadius()) +
         '. Млечный Путь и Андромеда на этом масштабе сливаются в одну точку в центре.\n' +
-        'Вселенная расширяется, и далёкие галактики удаляются от нас. Поэтому долететь можно не до всего, что видно на карте.',
+        'Пока свет далёкой галактики идёт к нам, Вселенная расширяется, и длина световых волн растёт. ' +
+        'Чем сильнее Вселенная расширилась за это время, тем заметнее линии в спектре галактики смещены в сторону более длинных волн. ' +
+        'Это явление называют космологическим красным смещением. ' +
+        'Поэтому свет, который галактика испустила в видимом диапазоне, может дойти до наших телескопов уже как инфракрасное излучение.',
     },
     reach: {
       title: 'Предел полёта',
@@ -882,11 +891,11 @@ const ExpeditionTutorial = {
     },
     follow: {
       title: 'Слежение за кораблём',
-      text: 'Эта кнопка возвращает карту к «Ковчегу» и включает слежение: карта движется вместе с кораблём.',
+      text: 'Кнопка слежения возвращает карту к «Ковчегу». Карта начинает двигаться вместе с кораблём.',
     },
     theme: {
       title: 'Тема оформления',
-      text: 'Здесь выбирают цветовую схему карты и приборов.',
+      text: 'Здесь можно выбрать цветовую схему карты и приборов.',
     },
     library: {
       title: 'Бортовая библиотека',
@@ -898,13 +907,13 @@ const ExpeditionTutorial = {
     },
     settings: {
       title: 'Настройки',
-      text: 'В настройках выбирают проекцию карты, включают мультиплеер и расширение Вселенной. Здесь же можно заново пройти обучение.',
+      text: 'В настройках можно выбрать проекцию карты, включить мультиплеер или заново пройти обучение. Расширение Вселенной включено по умолчанию, его можно отключить.',
     },
     zen: {
       title: 'Режим дзен',
       text: () => zenMode
-        ? 'Режим дзен включён: на экране осталась только карта. «Далее» вернёт приборы и панели.'
-        : 'Режим дзен убирает с экрана приборы и панели: остаётся только карта. Выйти из него можно той же кнопкой.\nПопробуйте включить его.',
+        ? 'Режим дзен включён. «Далее» вернёт приборы и панели.'
+        : 'Кнопка режима дзен скрывает приборы и панели, оставляя на экране карту. Повторное нажатие возвращает интерфейс.',
     },
     quests: {
       title: () => Quests.isOpen ? 'Выберите квест' : 'Квесты',
@@ -933,17 +942,8 @@ const ExpeditionTutorial = {
       },
     },
   },
-  flightSeconds() {
-    const years = FlightEstimate.get()?.proper;
-    if (!(years > 0) || !Number.isFinite(years)) return '';
-    const n = Math.max(1, Math.round(years));
-    return 'около ' + n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'секунды' : 'секунд');
-  },
   tempoText() {
-    const seconds = this.flightSeconds();
-    if (!seconds) return '';
-    if (this.touch()) return speed === 1 ? ' Перелёт займёт ' + seconds + '.' : '';
-    return (speed === 1 ? ' При темпе 1× перелёт займёт ' : ' Выберите темп 1× — тогда перелёт займёт ') + seconds + '.';
+    return !this.touch() && (paused || speed < 1) ? ' Выберите темп 1×.' : '';
   },
   union(...rects) {
     return {
@@ -965,7 +965,7 @@ const ExpeditionTutorial = {
     this.followApproach();
     this.layout();
     const step = state.tutorialStep, card = $('tutorialCard'), sheet = !!step && this.touch();
-    const cruising = sheet && step === 'flight' && !!state.flight;
+    const cruising = sheet && step === 'voyage' && !!state.flight;
     const hideCard = !step || step === 'card' || step === 'holecard' ||
       ((step === 'flight' || step === 'voyage' || step === 'crossing') && !!state.flight && !cruising);
     if (this.sheetStep !== step) {
@@ -1056,11 +1056,11 @@ const ExpeditionTutorial = {
         if (issue) body = issue + ' Завершите обучение, чтобы вернуться к планированию.';
         UIPatch.set($('launchBtn'), 'disabled', true);
       }
-      if (step === 'launch' || step === 'collector' || step === 'burst') {
-        const blocked = this.blocked(step);
-        action = !blocked ? '' : step === 'launch' ? 'Готово' : 'Завершить обучение';
+      if (step === 'propulsion' || step === 'collector' || step === 'burst') {
+        const blocked = this.blocked();
+        action = !blocked ? '' : step === 'propulsion' ? 'Готово' : 'Завершить обучение';
         if (blocked) body = QuickFlight.issueReason || 'Для этого перелёта сейчас не хватает топлива. Завершите обучение, чтобы вернуться к планированию.';
-        if (!blocked && step !== 'launch') library = step === 'burst' ? 'Сверхновая в библиотеке' : 'Как летает «' + SHIP_NAME + '»';
+        if (!blocked && step !== 'propulsion') library = step === 'burst' ? 'Сверхновая в библиотеке' : 'Как летает «' + SHIP_NAME + '»';
       }
     }
     UIContent.text($('tutorialTitle'), cruising ? 'Скорость и замедление времени' : typeof lesson.title === 'function' ? lesson.title() : lesson.title);

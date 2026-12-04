@@ -13,6 +13,50 @@ let zenMode = false;
 let hudHeight = 0;
 let rulerWidth = '';
 let pointer = { down: false, x: 0, y: 0, startX: 0, startY: 0, moved: false, id: null };
+const MapExpansion = {
+  storageKey: 'parus-map-expansion-origin',
+  fromShip: false,
+  origin: { x: 0, y: 0 },
+  setup() {
+    const input = $('expansionFromShip');
+    try { this.fromShip = localStorage.getItem(this.storageKey) === 'ship'; }
+    catch { this.fromShip = false; }
+    input.checked = this.fromShip;
+    this.reset();
+    input.onchange = () => {
+      this.fromShip = input.checked;
+      this.reset();
+      try { localStorage.setItem(this.storageKey, this.fromShip ? 'ship' : 'sun'); } catch {}
+    };
+  },
+  reset() {
+    this.origin = { x: 0, y: 0 };
+    this.scale = Cosmology.scale();
+    this.expedition = this.fromShip ? state : null;
+    this.projection = MapSlice.mode;
+  },
+  update(pinchAnchor) {
+    if (!this.fromShip) return;
+    const scale = Cosmology.scale();
+    if (this.expedition !== state || this.projection !== MapSlice.mode || scale < this.scale) {
+      this.reset();
+      return;
+    }
+    const growth = scale - this.scale;
+    if (!growth) return;
+    this.scale = scale;
+    const anchor = FlightView.expansionAnchor(), dx = anchor.x * growth, dy = anchor.y * growth;
+    if (!Number.isFinite(dx) || !Number.isFinite(dy) || (!dx && !dy)) return;
+
+    // Keep the camera in the moving frame and leave canonical atlas coordinates
+    // available to streaming, picking and flight projections.
+    for (const p of [this.origin, cam, cameraGoal, cameraGoal?.glide?.anchor, pinchAnchor]) {
+      if (!p) continue;
+      p.x += dx;
+      p.y += dy;
+    }
+  },
+};
 function setZenMode(enabled) {
   enabled = !!enabled;
   if (zenMode === enabled) return;
@@ -118,7 +162,7 @@ function glideCamera(view, anchor, seconds) {
     x: width * 0.43 + ((anchor.x - c.x) * width) / c.span,
     y: mapOriginY() + ((anchor.y - c.y) * width) / c.span,
   });
-  cameraGoal = { x: view.x, y: view.y, span: view.span, glide: { anchor, from: cam.span, start: at(cam), end: at(view), seconds, t: 0 } };
+  cameraGoal = { x: view.x, y: view.y, span: view.span, glide: { anchor: { ...anchor }, from: cam.span, start: at(cam), end: at(view), seconds, t: 0 } };
   updateMapHeading();
 }
 function stepCameraGlide(dt) {
@@ -414,9 +458,10 @@ function updateZoomControl() {
   });
 }
 function updateTimeControl() {
-  const value = paused ? 0 : speed;
+  const value = paused ? 0 : speed, label = value === 0 ? 'Пауза' : String(value).replace('.', ',') + '×';
   $('timeSlider').value = String(TIME_RATES.indexOf(value));
-  UIPatch.attr($('timeSlider'), 'aria-valuetext', value === 0 ? 'Пауза' : String(value).replace('.', ',') + '×');
+  UIPatch.attr($('timeSlider'), 'aria-valuetext', label);
+  UIContent.text($('compactTimeRate'), label);
   document.querySelectorAll('[data-time]').forEach((button) => {
     const active = Number(button.dataset.time) === value;
     UIPatch.toggle(button, 'active', active);
@@ -496,7 +541,8 @@ function select(id, fit = false, {deferPreview = false, routeAnchor = true} = {}
   if (ExpeditionTutorial.choose(o)) deferPreview = false;
   if(deferPreview)Route.deferFeedback({selectionOnly:true});
   else {Route.cancelFeedback();renderUI();}
-  if (state.tutorialStep === 'propulsion' || state.tutorialStep === 'supernova') ExpeditionTutorial.showMap();
+  if (state.tutorialStep === 'propulsion') ExpeditionTutorial.revealFirstTarget();
+  else if (state.tutorialStep === 'supernova') ExpeditionTutorial.showMap();
   else if (fit) fitRoute(o);
   renderCatalog();
   if(!deferPreview)persist();

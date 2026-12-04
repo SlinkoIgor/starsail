@@ -41,6 +41,8 @@ assert.equal(ExpeditionTutorial.target(object('sgr')),false);assert.equal(Expedi
 }
 {const view=cameraGoal;assert.equal(view.span,ExpeditionTutorial.neighbourSpan,'the map zooms out to the scale of galaxies');
  assert.equal(view.glide.seconds,ExpeditionTutorial.neighbourSeconds,'the zoom-out to the galaxies is a slow glide');assert.equal(ExpeditionTutorial.neighbourSeconds,3);
+ window.matchMedia=query=>({matches:query.includes('max-width')});ExpeditionTutorial.showNeighbour(true);
+ assert.equal(cameraGoal.glide.seconds,2*view.glide.seconds,'the mobile zoom-out to the Local Group takes twice as long');
  window.matchMedia=()=>({matches:true});ExpeditionTutorial.showNeighbour(true);assert.ok(!cameraGoal.glide&&cameraGoal.span===view.span,'reduced motion skips the glide');delete window.matchMedia;
  ExpeditionTutorial.showMap();assert.ok(!cameraGoal.glide&&cameraGoal.span===view.span,'showing the target again uses the ordinary camera move');assert.ok(view.span>zoomStops[2].span*10&&view.span<zoomStops[3].span);
  cam={x:view.x,y:view.y,span:view.span};cameraGoal=null;const v=routeViewport(true);
@@ -61,12 +63,20 @@ assert.ok(!FlightSetup.read().burst,'the mobile preset does not light the supern
 assert.equal($('tutorialNext').hidden,true,'a phone lights the supernova with the button of the card');
 assert.ok(lesson().endsWith(' в карточке цели.</p>')&&lesson().includes('href="#burst-icon"')&&!lesson().includes('Включите «Сверхновая»'));
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'burst');assert.equal(state.manualSetup,undefined);
-assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Нажмите «Лететь»'));delete window.matchMedia;
+assert.ok(lesson().includes('href="#launch-icon"')&&!lesson().includes('Нажмите «Лететь»'));
+assert.doesNotMatch(lesson(),/перелёт займёт [^.]*секунд/i,'the phone gives the crossing duration only in on-board years');
+delete window.matchMedia;
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'supernova');
 QuickFlight.toggle('burst');assert.equal(state.tutorialStep,'burst');
 assert.equal($('tutorialTitle').textContent,'Взрыв сверхновой');assert.equal($('launchBtn').disabled,false);assert.equal($('tutorialNext').hidden,true);
 assert.ok(lesson().startsWith('<p>Некоторые звёзды в конце жизни взрываются как сверхновые. Такая вспышка светит как 300 млн Солнц — примерно как небольшая галактика — и остаётся яркой от нескольких недель до нескольких месяцев.</p><p>Массивная звезда взрывается, когда в её ядре кончается топливо для термоядерного синтеза: ядро теряет опору и сжимается. В игре «Ковчег» умеет останавливать синтез в ядре любой звезды — и она вспыхивает. Вспышка длится 30 суток.</p><p>Коллектор направит её свет на парус, и «Ковчег» разгонится до '));
-assert.ok(lesson().includes('<p>От звезды S55 после вспышки останется только звёздный остаток: разогнаться от неё светом второй раз не получится.</p>')&&lesson().includes('<p>Нажмите «Лететь».'));
+assert.ok(lesson().includes('<p>После вспышки от звезды S55 останется звёздный остаток. Разогнаться её светом второй раз не получится.</p>')&&lesson().includes('<p>Нажмите «Лететь».'));
+{const parked=state.current;
+ state.current='s2';
+ const alternate=ExpeditionTutorial.lessons.burst.text();
+ state.current=parked;
+ assert.match(alternate,/от звезды S2 останется звёздный остаток/,'the lesson names the actual departure star');
+ assert.doesNotMatch(alternate,/S55/);}
 for(const id of ['quickSpeed','arrivalEarth','arrivalProper'])assert.ok($(id).textContent&&lesson().includes(id==='quickSpeed'?$(id).textContent:id==='arrivalProper'?ExpeditionTutorial.about($(id).textContent):ExpeditionTutorial.shown(id)),id+' is quoted in the supernova lesson');
 assert.ok(/Перелёт займёт ≈ \\d+ (?:год|года|лет) по бортовым часам/.test(lesson()),'the on-board years of the crossing are rounded');
 assert.ok(FlightEstimate.get().proper<beamTrip/10,'the supernova shortens the flight on board');
@@ -84,7 +94,8 @@ assert.equal(state.tutorialStep,'arrival');assert.ok(state.visited.includes('and
 assert.equal(state.pendingQuestArrivals,undefined);assert.ok(state.destroyed.includes('s55'));
 assert.equal($('tutorialTitle').textContent,'Перелёт к Андромеде');assert.equal($('tutorialNext').textContent,'Далее [Пробел]');
 assert.ok(state.lastArrival.earth>2e6&&state.lastArrival.proper<100);
-assert.equal(lesson(),flat('<p>Перелёт завершён: «Ковчег» в Андромеде, на орбите одной из её звёзд.</p><p>В пути прошло '+ExpeditionTutorial.about(durationText(state.lastArrival.proper))+' по бортовым часам и '+ExpeditionTutorial.plain(durationText(state.lastArrival.earth))+' по часам наблюдателя. Эти числа показаны в карточке, в строке «Время в пути».</p>'));
+assert.ok(lesson().includes('Андромеда и Млечный Путь сближаются под действием гравитации')&&lesson().includes('Отдалим карту'));
+assert.doesNotMatch(lesson(),/в пути прошло|по бортовым часам|по часам наблюдателя/i);
 assert.equal($('arrivalLabel').textContent,'ВРЕМЯ В ПУТИ');assert.equal($('arrivalProper').textContent,durationText(state.lastArrival.proper));
 globalThis.sessionStorage=storage();state=restore(FlightHistory.snapshot());ExpeditionTutorial.openSession(true);renderUI();assert.equal(state.tutorialStep,'arrival');
 cam={x:state.ship.x,y:state.ship.y,span:3e7};cameraGoal=null;
@@ -92,6 +103,9 @@ assert.equal(space(),true);assert.equal(state.tutorialStep,'universe');
 {const goal=cameraGoal,view=UniverseMap.overview(),from=cam.span,ship=FlightView.ship(),start=screen(ship);
  assert.ok(goal.glide&&goal.x===view.x&&goal.y===view.y&&goal.span===view.span,'the map zooms out to the whole Universe');
  assert.equal(goal.glide.seconds,clamp(Math.log10(view.span/from)*2.5,6,16));assert.ok(goal.glide.seconds>8,'the zoom-out leaves time to load the catalogue');
+ window.matchMedia=query=>({matches:query.includes('max-width')});ExpeditionTutorial.showUniverse(true);
+ assert.equal(cameraGoal.glide.seconds,2*clamp(Math.abs(Math.log10(cameraGoal.span/from))*2.5,6,16));
+ delete window.matchMedia;cameraGoal=goal;
  assert.equal($('tutorialCard').style.visibility,'hidden','the lesson does not flash at the old scale before the zoom-out');
  renderUI();assert.equal($('tutorialCard').style.visibility,'hidden','the lesson waits for the zoom-out');
  assert.equal(space(),true);assert.equal(state.tutorialStep,'universe','Space does not skip the zoom-out');
@@ -101,7 +115,7 @@ assert.equal(space(),true);assert.equal(state.tutorialStep,'universe');
  stepCameraGlide(goal.glide.seconds);assert.deepEqual(cam,view);cameraGoal=null;renderUI();}
 assert.equal($('tutorialCard').style.visibility,'');assert.equal($('tutorialTitle').textContent,'Вся Вселенная');
 assert.ok(lesson().startsWith(flat('<p>Карта показывает всю наблюдаемую Вселенную — шар радиусом '+distanceText(UniverseMap.radius*Cosmology.scale())+'.')));
-assert.ok(lesson().endsWith('<p>Вселенная расширяется, и далёкие галактики удаляются от нас. Поэтому долететь можно не до всего, что видно на карте.</p>'));
+assert.ok(lesson().endsWith('<p>Пока свет далёкой галактики идёт к нам, Вселенная расширяется, и длина световых волн растёт. Чем сильнее Вселенная расширилась за это время, тем заметнее линии в спектре галактики смещены в сторону более длинных волн. Это явление называют космологическим красным смещением. Поэтому свет, который галактика испустила в видимом диапазоне, может дойти до наших телескопов уже как инфракрасное излучение.</p>'));
 {const g=UniverseMap.geometry(),p=screen(ExpeditionTutorial.tracked.spot);assert.ok(Math.abs(Math.hypot(p.x-g.x,p.y-g.y)-g.r)<1e-6,'the lesson points at the edge of the observable Universe');}
 {const reduced=window.matchMedia;window.matchMedia=q=>({matches:q.includes('reduced-motion')});cam={x:0,y:0,span:3e7};ExpeditionTutorial.showUniverse(true);window.matchMedia=reduced;
  assert.ok(!cameraGoal.glide&&cameraGoal.span===UniverseMap.overview().span,'reduced motion skips the slow zoom-out');cam=UniverseMap.overview();cameraGoal=null;}
@@ -158,13 +172,16 @@ for(const [step,title,button] of [['search','Поиск','catalogBtn'],['filters
   ['library','Бортовая библиотека','libraryBtn'],['restart','Новая экспедиция','resetBtn'],['settings','Настройки','settingsBtn'],['zen','Режим дзен','zenBtn']]){
  assert.equal(space(),true);assert.equal(state.tutorialStep,step);assert.equal($('tutorialTitle').textContent,title);assert.equal(ExpeditionTutorial.tour[step],button);
  assert.equal($('tutorialNext').textContent,'Далее [Пробел]','every top button is only described: '+step);assert.equal($('tutorialAlt').hidden,true);
- assert.equal(lesson().split('<p>').length,step==='zen'?3:2,'one short paragraph per button, and an invitation to try zen');assert.equal(Quests.suspended,true);
+ assert.equal(lesson().split('<p>').length,2,'one short paragraph per button');assert.equal(Quests.suspended,true);
+ const expected={follow:'Кнопка слежения',theme:'Здесь можно выбрать',restart:'Эта кнопка',settings:'В настройках можно выбрать',zen:'Кнопка режима дзен'};
+ if(expected[step])assert.ok(lesson().startsWith('<p>'+expected[step]));
+ if(step==='settings')assert.ok(lesson().includes('Расширение Вселенной включено по умолчанию'));
  assert.equal($('tutorialIcon').innerHTML,'<path d="M'+Object.keys(ExpeditionTutorial.tour).indexOf(step)+' 0"/>','the heading shows the icon of the described button: '+step);
  assert.deepEqual(ExpeditionTutorial.heldButtons.map(id=>$(id).inert),[true,true,true,true,step!=='zen'],'the buttons revealed by the tour wait for its end, except zen in its own lesson');}
-assert.ok(lesson().endsWith('Попробуйте включить его.</p>'));
+assert.doesNotMatch(lesson(),/Попробуйте включить/);
 $('zenBtn').onclick();assert.equal(zenMode,true,'the zen button works in its lesson');assert.equal($('tutorialCard').hidden,false);
-assert.equal(lesson(),'<p>Режим дзен включён: на экране осталась только карта. «Далее» вернёт приборы и панели.</p>');
-$('zenBtn').onclick();assert.equal(zenMode,false);assert.ok(lesson().endsWith('Попробуйте включить его.</p>'));$('zenBtn').onclick();assert.equal(zenMode,true);
+assert.equal(lesson(),'<p>Режим дзен включён. «Далее» вернёт приборы и панели.</p>');
+$('zenBtn').onclick();assert.equal(zenMode,false);assert.ok(lesson().endsWith('Повторное нажатие возвращает интерфейс.</p>'));$('zenBtn').onclick();assert.equal(zenMode,true);
 assert.equal(space(),true);assert.equal(state.tutorialStep,'quests');assert.equal(zenMode,false,'the next lesson returns the interface');assert.equal(Quests.suspended,false);assert.equal($('questBtn').hidden,false);
 assert.equal(ExpeditionTutorial.tour.quests,'questBtn');assert.equal($('tutorialIcon').innerHTML,'<path d="M'+Object.keys(ExpeditionTutorial.tour).indexOf('quests')+' 0"/>');
 assert.equal($('tutorialTitle').textContent,'Квесты');assert.equal($('tutorialNext').textContent,'Открыть квесты [Пробел]');

@@ -11,7 +11,7 @@ let state,
   lastUI = 0,
   saveTick = 0;
 const TUTORIAL_STEPS = [
-  'welcome', 'time', 'clocks', 'zoom', 'mass', 'acceleration', 'velocity', 'dilation', 'destination', 'propulsion', 'launch', 'flight',
+  'welcome', 'time', 'clocks', 'zoom', 'mass', 'acceleration', 'velocity', 'dilation', 'destination', 'propulsion', 'flight',
   'star', 'card', 'blackhole', 'sail', 'collector', 'voyage', 'braking', 'center', 'hole', 'holecard',
   'neighbour', 'supernova', 'burst', 'crossing', 'arrival', 'universe', 'reach', 'objects',
   'search', 'filters', 'follow', 'theme', 'library', 'restart', 'settings', 'zen', 'quests', 'farewell',
@@ -55,7 +55,9 @@ const initial = ({deferStarterQuest = false} = {}) => ({
   trafficSeed: Math.floor(Math.random() * 100),
   expedition: 1,
   visited: ['sol'],
+  parkingOnlyVisits: [],
   destroyed: [],
+  colonies: Colonies.blank(),
   phase: 'idle',
   flight: null,
   journal: [
@@ -102,7 +104,9 @@ function restore(saved) {
     controlG: 10,
   };
   upgraded.startYear = Number.isSafeInteger(saved.startYear) && saved.startYear > 0 ? saved.startYear : new Date().getFullYear();
-  upgraded.tutorialStep = TUTORIAL_STEPS.includes(saved.tutorialStep) ? saved.tutorialStep : null;
+  upgraded.parkingOnlyVisits = restoreParkingOnlyVisits(saved);
+  const tutorialStep = saved.tutorialStep === 'launch' ? 'propulsion' : saved.tutorialStep;
+  upgraded.tutorialStep = TUTORIAL_STEPS.includes(tutorialStep) ? tutorialStep : null;
   if (Number.isFinite(saved.prelude) && saved.prelude > 0) upgraded.prelude = saved.prelude;
   else delete upgraded.prelude;
   if (saved.timeScale === 0.5) upgraded.timeScale = 0.1;
@@ -286,8 +290,11 @@ function restore(saved) {
       ExtendedCatalog.revealArrival(host, star);
       upgraded.current = star.id;
       if (upgraded.selected === host.id) upgraded.selected = star.id;
-      for (const id of [host.id, star.id])
-        if (!upgraded.visited.includes(id)) upgraded.visited.push(id);
+      if (!upgraded.visited.includes(host.id)) upgraded.visited.push(host.id);
+      if (!upgraded.visited.includes(star.id)) {
+        upgraded.visited.push(star.id);
+        upgraded.parkingOnlyVisits.push(star.id);
+      }
     }
     upgraded.beta = upgraded.orbit?.beta || 0;
   }
@@ -312,7 +319,39 @@ function restore(saved) {
   upgraded.trafficSeed = Number.isInteger(saved.trafficSeed) ? ((saved.trafficSeed % 100) + 100) % 100 : upgraded.trafficSeed;
   FlightTips.restoreProgress(upgraded);
   Quests.restore(upgraded);
+  Colonies.restore(upgraded, saved);
   return Route.sanitize(upgraded);
+}
+
+function restoreParkingOnlyVisits(saved) {
+  const visited = new Set(saved.visited), canonical = id => CatalogIdentities.redirects[id] || id;
+  if (Array.isArray(saved.parkingOnlyVisits))
+    return [...new Set(saved.parkingOnlyVisits.map(canonical).filter(id => visited.has(id)))];
+
+  // Older saves kept the requested object and its parking star as two visits.
+  const destinations = new Set(['sol']), parking = new Set();
+  for (const leg of saved.flightHistory || []) {
+    if (!(leg?.fraction >= 1 - 1e-8)) continue;
+    const target = canonical(leg.target), requested = canonical(leg.requestedTarget);
+    destinations.add(requested || target);
+    if (requested && requested !== target) parking.add(target);
+  }
+  for (const id of visited) {
+    const host = object(id)?.arrivalHost;
+    if (host && visited.has(canonical(host))) parking.add(id);
+  }
+  return [...parking].filter(id => visited.has(id) && !destinations.has(id));
+}
+
+function recordVisit(destinationId, ...parkingIds) {
+  for (const id of parkingIds) {
+    if (id === destinationId || state.visited.includes(id)) continue;
+    state.visited.push(id);
+    state.parkingOnlyVisits.push(id);
+  }
+  if (!state.visited.includes(destinationId)) state.visited.push(destinationId);
+  const index = state.parkingOnlyVisits.indexOf(destinationId);
+  if (index !== -1) state.parkingOnlyVisits.splice(index, 1);
 }
 
 const FlightHistory = {

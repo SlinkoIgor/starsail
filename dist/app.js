@@ -52,6 +52,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   MapPointer.flush();
   const realDt = RuntimeLoop.advance(now);
+  MapExpansion.update(MapTouch.pinch?.anchor);
   if (RuntimeLoop.shouldDraw(now)) {
     const drawDt = Math.max(0, (now - RuntimeLoop.lastDraw) / 1000);
     RuntimeLoop.lastDraw = now;
@@ -59,14 +60,18 @@ function frame(now) {
       // The endpoint of a zoom follows the live ship too. A fixed world-space
       // endpoint can never settle once the ship has moved during the zoom.
       if (followShip) Object.assign(cameraGoal, shipCamera(cameraGoal.span));
-      const a = 1 - Math.exp(-Math.min(realDt, 0.1) * 8);
-      if (cameraGoal.glide) stepCameraGlide(Math.min(realDt, 0.1));
-      else if (!cameraGoal.focus || !stepFocusedCamera(a)) {
-        cam.x += (cameraGoal.x - cam.x) * a;
-        cam.y += (cameraGoal.y - cam.y) * a;
-        cam.span = Math.exp(
-          Math.log(cam.span) + (Math.log(cameraGoal.span) - Math.log(cam.span)) * a,
-        );
+      const dt = Math.min(realDt, 0.1);
+      if (cameraGoal.glide) stepCameraGlide(dt);
+      else {
+        const duration = state.tutorialStep && cameraGoal.span !== cam.span ? ExpeditionTutorial.zoomDurationFactor() : 1;
+        const a = 1 - Math.exp(-dt * 8 / duration);
+        if (!cameraGoal.focus || !stepFocusedCamera(a)) {
+          cam.x += (cameraGoal.x - cam.x) * a;
+          cam.y += (cameraGoal.y - cam.y) * a;
+          cam.span = Math.exp(
+            Math.log(cam.span) + (Math.log(cameraGoal.span) - Math.log(cam.span)) * a,
+          );
+        }
       }
       if (
         Math.abs(Math.log(cam.span / cameraGoal.span)) < 0.0005 &&
@@ -101,6 +106,7 @@ function frame(now) {
       NuclearStars.draw();
       drawObjects();
       ExtendedCatalog.draw();
+      Colonies.draw();
       globalThis.Exoplanets?.draw();
       GalacticTraffic.draw();
       drawShip(now);
@@ -461,6 +467,12 @@ $('multiplayerToggle').onchange = e => {
   state.multiplayer = e.target.checked;
   persist(); renderUI();
 };
+$('colonizationToggle').onchange = e => {
+  syncClock();
+  Colonies.setEnabled(e.target.checked);
+  persist(); renderUI();
+};
+$('colonyReadout').onclick = $('colonyMenu').onclick = () => Colonies.show();
 $('libraryBtn').onclick = () => toggleMenu('library');
 $('settingsBtn').onclick = () => toggleMenu('settings');
 $('startTutorial').onclick = () => {
@@ -680,6 +692,7 @@ else if (state.current && state.current !== 'sol')
     Math.max(object(state.current).d * 2, 24),
     true,
   );
+MapExpansion.setup();
 MapFilters.setup();
 Quests.setup();
 FlightBuilder.setup();

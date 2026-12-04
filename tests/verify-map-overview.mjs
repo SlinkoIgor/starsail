@@ -71,6 +71,7 @@ for(const epoch of [0,14e9])for(const mode of ['full','radial']){
   assert.deepEqual(ReachDisplay.route(target,{comoving:d*2},null),[],'no crossing before a reachable target');
   const section=ReachDisplay.section(q,target);
   assert.equal(section.plane,mode==='full');
+  if(mode==='radial')assert.equal(section.radius,0,'use route crossings for a selected radial leg');
   if(mode==='full')assert.ok(Math.hypot(...target.p3.slice(0,2))*Cosmology.scale()>section.radius,
    'an unreachable target must be outside its own depth section: '+id);
  }
@@ -122,4 +123,37 @@ assert.ok(Math.abs(Math.hypot(remoteSection.radius,target.p3[2]-from.p3[2])/ligh
  'a distant departure uses relative depth, not depth from the Sun');
 console.log('PASS 3D horizon crossings precede distant targets in full/radial maps and later epochs; merged/separate marks, frozen expansion and active affine routes');
 console.log('PASS actual horizon circles use the selected target depth; hidden empty sections, reachable/unreachable targets, remote departures and unchanged physical range');
+}`);
+
+// Reproduce the radial leg from a parking star at JADES GS DR5 197723.
+run(['distant-catalog-data','distant-catalog'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n'));
+run(`{
+state=initial();state.cosmicTime=9.73e9;
+state.flightSetup=FlightSetup.normalize({...state.flightSetup,engine:true,sail:true,collector:true,burst:true});
+Cosmology.sync(state);MapSlice.mode='radial';cam={x:0,y:0,span:6e10};
+const source=ExtendedCatalog.revealArrival(object('jades-dr4-gs-197723'));
+state.current=source.id;state.ship=Space.point(source.p3);
+const ship=ReachDisplay.ship(),light=lightReachability(),from=screen(state.ship);
+for(const id of ['boss-wall','huge-lqg']){
+ const target=object(id),to=screen(target);
+ state.selected=id;
+ const plan=MissionPlanner.preview();
+ assert.equal(plan.unreachable,true,id);
+ assert.ok(plan.distance>light.comoving,id);
+ assert.ok(Math.hypot(to.x-from.x,to.y-from.y)*cam.span/width<ship.radius,
+   'the old radial circle would put '+id+' in range');
+ const originalCircle=circle,radii=[];
+ circle=(x,y,r)=>radii.push(r);
+ MapLabels.begin();drawReachability();circle=originalCircle;
+ assert.ok(!radii.some(r=>r>2),'radial map must not draw a misleading circle for '+id);
+ assert.ok(MapLabels.queue.some(q=>q.key==='route-reach-both'),'the true limit is marked before '+id);
+}
+state.selected='sloan';
+assert.equal(MissionPlanner.preview().valid,true,'the nearby projected target is actually reachable');
+MapLabels.begin();drawReachability();
+assert.ok(!MapLabels.queue.some(q=>q.key.startsWith('route-reach-')),'no limit before a reachable target');
+state.selected=state.current;
+MapLabels.begin();drawReachability();
+assert.ok(MapLabels.queue.some(q=>q.key==='ship-reach'),'radial overview still shows the projected range');
+console.log('PASS BOSS and Huge-LQG from JADES: the radial map shows the 3D limit on the route, without a misleading circle');
 }`);

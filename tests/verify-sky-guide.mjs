@@ -154,15 +154,50 @@ assert.equal(orbits.availability.status,200);assert.equal(orbits.availability.co
 assert.ok(orbits.credit==='ESO/MPE'&&orbits.poster.startsWith('https://cdn.eso.org/videos/'));
 const orbitGallery=SkyGuide.gallery(object('sgr')),orbitSlide=orbitGallery.split('data-photo="eso-eso1825e-orbits"')[1].split('</figure>')[0];
 assert.ok(orbitSlide.includes('<video controls playsinline loop preload="none" data-video-src="'+orbits.url+'"'));
-assert.ok(!orbitSlide.includes('<img')&&!orbitSlide.includes('autoplay'),'a video is never treated as a still image and has no autoplay attribute: only the opening slide starts by itself');
-{const clip=()=>({played:0,muted:false,play(){this.played++;return Promise.reject(new Error('blocked'));}}),motion=globalThis.matchMedia,connection=Object.getOwnPropertyDescriptor(globalThis,'navigator');
- const first=clip();assert.equal(SkyGuide.autoplay(first),true);assert.ok(first.played===1&&first.muted,'the opening video starts muted; a refused start is ignored');
- globalThis.matchMedia=()=>({matches:true});const calm=clip();assert.equal(SkyGuide.autoplay(calm),false);assert.ok(!calm.played&&!calm.muted,'reduced motion keeps the video waiting for the reader');
- globalThis.matchMedia=motion;Object.defineProperty(globalThis,'navigator',{value:{connection:{saveData:true}},configurable:true});
- const saving=clip();assert.equal(SkyGuide.autoplay(saving),false);assert.equal(saving.played,0,'data saving keeps the video unloaded');
- if(connection)Object.defineProperty(globalThis,'navigator',connection);else delete globalThis.navigator;
- assert.ok(String(SkyGuide.mount).includes("if(video&&opening&&i===0)this.autoplay(video);"),'only the slide that opens the card starts by itself');}
+assert.ok(!orbitSlide.includes('<img')&&!orbitSlide.includes('autoplay'),'only the active slide requests playback');
 assert.ok(orbitSlide.includes('почти двадцать лет')&&orbitSlide.includes('Сама чёрная дыра в этих кадрах не видна'));
+assert.doesNotMatch(orbitSlide,/Нажмите ▶|доступны пауза|перемотка/);
+{
+ const clip=()=>({played:0,paused:true,muted:false,dataset:{videoSrc:'clip.mp4',videoPoster:'clip.jpg'},
+   parentElement:{querySelector:()=>({hidden:true})},
+   getAttribute(name){return this[name]||null;},
+   play(){this.played++;this.paused=false;return Promise.reject(new Error('blocked'));},
+   pause(){this.paused=true;}});
+ const figure=(offsetLeft,video)=>{
+   const caption={};
+   return {offsetLeft,setAttribute(){},querySelector:selector=>selector==='figcaption'?caption:selector==='video'?video:null};
+ };
+ const first=clip(),second=clip(),cards=[figure(0,null),figure(100,first),figure(200,second)];
+ const prev={},next={},position={},section={addEventListener(){}},track={
+   scrollLeft:0,isConnected:true,querySelector:()=>null,querySelectorAll:selector=>selector==='figure'?cards:selector==='video'?[first,second]:[],
+   addEventListener(type,listener){this.update=listener;},
+   scrollTo({left}){this.scrollLeft=left;this.update();}
+ };
+ const nodes={stellarGallery:track,stellarGalleryPrev:prev,stellarGalleryNext:next,stellarGalleryPosition:position,stellarMedia:section,infoDialog:{open:true,addEventListener(){}}};
+ const get=document.getElementById;
+ document.getElementById=id=>nodes[id]||get(id);
+ try {
+   SkyGuide.mount({planetMedia:true});
+   assert.ok(!first.src&&!second.src,'inactive videos are not loaded');
+   next.onclick();
+   assert.equal(first.played,1);assert.ok(first.muted&&!first.paused&&!second.src);
+   first.pause();track.update();
+   assert.equal(first.played,1,'scroll events on the same slide respect a manual pause');
+   SkyGuide.mount({planetMedia:true},first);
+   assert.ok(first.paused&&first.played===1,'an archive refresh does not restart the retained video');
+   next.onclick();
+   assert.equal(second.played,1);assert.ok(first.paused&&!second.paused);
+   prev.onclick();
+   assert.equal(first.played,2);assert.ok(second.paused&&!first.paused);
+   SkyGuide.mount({planetMedia:true});
+   assert.equal(first.played,3,'an active video autoplays on a new mount');
+   nodes.infoDialog.open=false;SkyGuide.pauseVideos();next.onclick();
+   assert.ok(first.paused&&second.paused&&second.played===1,'a closed card cannot restart a video');
+ }finally{
+   document.getElementById=get;
+   SkyGuide.photoVideos=[];
+ }
+}
 {const frames=SkyGuide.media(object('sgr')).map(p=>p.id);
  assert.deepEqual(frames,['eht-eso2208-eht-mwa','eso-eso1825e-orbits','eso-eso0846a-centre','eso-eso2119b-gravity','chandra-sgra-gas','hubble-opo0928b-centre','eht-eso2406a-polarised']);
  for(const id of frames.slice(2)){
@@ -180,7 +215,7 @@ for(const id of ['bh-m87','m87','milkyway','s2']){assert.ok(object(id));assert.o
 assert.equal(object('bh-m87').kind,'blackhole');assert.ok(object('bh-m87').massSolar>1e9);
 assert.ok(SkyGuide.media(object('bh-m87')).some(p=>p.id==='eso-eso1907a'),'M87* retains its first EHT image');
 assert.ok(SkyGuide.hasObservatoryPhoto(object('sgr'))&&SkyGuide.hasObservatoryPhoto(object('bh-m87')),'both EHT black holes remain in the photo collection');
-console.log('PASS observed Sgr A* star-orbit movie: exact target, lazy native player, start only as the opening slide, provenance and separate M87* EHT image');
+console.log('PASS observed Sgr A* star-orbit movie: exact target, lazy native player, autoplay on activation, provenance and separate M87* EHT image');
 assert.ok(!SkyGuide.media({...object('andromeda'),id:'other-galaxy',ngc:'NGC2244',messier:null,aliases:[]}).some(p=>p.objects.includes('andromeda')),'no substring catalogue matches');
 assert.ok(SKY_GUIDE_DATA.media.length>=200,'broad observed-image catalogue');
 const gallery=SkyGuide.gallery(object('sirius'));

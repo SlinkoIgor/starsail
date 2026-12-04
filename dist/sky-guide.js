@@ -376,34 +376,41 @@ const SkyGuide = {
     photo.src=next.url;
     this.watchImage(photo);
   },
-  pauseVideos() {
-    for(const video of this.photoVideos||[])video.pause();
+  pauseVideos(except) {
+    for(const video of this.photoVideos||[])if(video!==except)video.pause();
   },
   autoplay(video) {
-    if(globalThis.navigator?.connection?.saveData||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
     video.muted=true;
-    video.play()?.catch?.(()=>{});
-    return true;
+    video.play()?.catch(()=>{});
   },
-  mount(o) {
+  mount(o, retainedVideo) {
     this.photoAbort?.abort();
-    this.pauseVideos();
+    this.pauseVideos(retainedVideo);
     this.photoVideos=[];
-    const track=document.getElementById('stellarGallery');
+    const track=document.getElementById('stellarGallery'),dialog=document.getElementById('infoDialog');
     if(!track)return;
     let active=-1;
     const cards=[...track.querySelectorAll('figure')],prev=document.getElementById('stellarGalleryPrev'),next=document.getElementById('stellarGalleryNext'),
       current=()=>cards.reduce((best,c,i)=>Math.abs(c.offsetLeft-track.scrollLeft)<Math.abs(cards[best].offsetLeft-track.scrollLeft)?i:best,0),
-      update=()=>{const i=current(),opening=active===-1;if(i===active)return;active=i;prev.disabled=i===0;next.disabled=i===cards.length-1;document.getElementById('stellarGalleryPosition').textContent=(i+1)+' / '+cards.length;
+      update=()=>{
+        if(!dialog.open||!track.isConnected)return;
+        const i=current();
+        if(i===active)return;
+        active=i;prev.disabled=i===0;next.disabled=i===cards.length-1;
+        document.getElementById('stellarGalleryPosition').textContent=(i+1)+' / '+cards.length;
         for(const [j,card] of cards.entries()){
           card.inert=j!==i;card.setAttribute('aria-hidden',String(j!==i));card.setAttribute('aria-label',(j+1)+' из '+cards.length);card.querySelector('figcaption').hidden=j!==i;
           const video=card.querySelector('video');
           if(j===i){
             const img=card.querySelector('img[data-photo-src]');if(img&&!img.getAttribute('src')){img.src=img.dataset.photoSrc;this.watchImage(img);}
-            if(video&&!video.getAttribute('src')){video.poster=video.dataset.videoPoster;video.src=video.dataset.videoSrc;}
-            if(video&&opening&&i===0)this.autoplay(video);
+            if(video){
+              if(!video.getAttribute('src')){video.poster=video.dataset.videoPoster;video.src=video.dataset.videoSrc;}
+              if(video!==retainedVideo)this.autoplay(video);
+            }
           }else if(video)video.pause();
-        }},
+        }
+        retainedVideo=null;
+      },
       move=delta=>{const i=Math.max(0,Math.min(cards.length-1,current()+delta));track.scrollTo({left:cards[i].offsetLeft,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
     prev.onclick=()=>move(-1);next.onclick=()=>move(1);track.addEventListener('scroll',update,{passive:true});
     document.getElementById('stellarMedia').addEventListener('keydown',e=>{if(e.target.closest?.('video'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}});
@@ -429,8 +436,12 @@ const SkyGuide = {
       this.photoAbort=new AbortController();
       const signal=this.photoAbort.signal,dss=track.querySelector('figure[data-photo="dss"]');
       if(!this.photoDialogClose) {
-        this.photoDialogClose=()=>{this.photoAbort?.abort();this.pauseVideos();};
-        document.getElementById('infoDialog').addEventListener('close',this.photoDialogClose);
+        this.photoDialogClose=()=>{
+          if(dialog.open)return;
+          this.photoAbort?.abort();
+          this.pauseVideos();
+        };
+        dialog.addEventListener('close',this.photoDialogClose);
       }
       if(dss)SkyDSS.mount(o,dss,signal);
     }
@@ -439,14 +450,18 @@ const SkyGuide = {
       if(retry){for(const p of SkyPhotos.missing(o))SkyPhotos.failed.delete(p);if(typeof SkyImaging!=='undefined')for(const p of SkyImaging.missing(o))SkyImaging.failed.delete(p);if(typeof Wikipedia!=='undefined')for(const p of Wikipedia.missing(o))Wikipedia.failed.delete(p);if(typeof SkyVideos!=='undefined')for(const p of SkyVideos.missing(o))SkyVideos.failed.delete(p);}
       const changed=(await Promise.all([SkyPhotos.ensure(o),typeof SkyImaging==='undefined'?false:SkyImaging.ensure(o),typeof Wikipedia==='undefined'?false:Wikipedia.ensure(o),typeof SkyVideos==='undefined'?false:SkyVideos.ensure(o)])).some(Boolean);
       // Closing/switching cards during a request must not reopen an old card.
-      if(!changed||document.getElementById('stellarGallery')!==track||!track.isConnected)return;
-      const at=current(),selected=cards[at]?.dataset.photo;
+      if(!changed||!dialog.open||document.getElementById('stellarGallery')!==track||!track.isConnected)return;
+      const at=current(),selected=cards[at]?.dataset.photo,video=at===active?cards[at].querySelector('video'):null;
       document.getElementById('stellarMedia').outerHTML=this.gallery(o);
       const replacement=document.getElementById('stellarGallery'),figures=[...replacement.querySelectorAll('figure')],
         target=(at>0&&figures.find(c=>c.dataset.photo===selected))||
           (selected==='archive-pending'&&figures.find(c=>/^(?:astropix-|esawebb-|sga-grz-|wiki-|video-)/.test(c.dataset.photo)))||figures[0];
+      const placeholder=target.querySelector('video');
+      // Adding archive results must preserve the viewer's current play/pause state.
+      const keepVideo=target.dataset.photo===selected&&video&&placeholder?.dataset.videoSrc===video.dataset.videoSrc;
+      if(keepVideo)placeholder.replaceWith(video);
       replacement.scrollLeft=target.offsetLeft;
-      this.mount(o);
+      this.mount(o,keepVideo?video:null);
     };
     const retry=track.querySelector('[data-photo-retry]');if(retry)retry.onclick=()=>refresh(true);
     if(typeof fetch==='function'&&!o.planetMedia)refresh(false);

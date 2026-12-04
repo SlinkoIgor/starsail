@@ -498,6 +498,20 @@ assert.equal($('toast').hidden,false);assert.equal($('toast').dataset.kind,'ques
 let flags=0;const stroke=ctx.stroke;ctx.stroke=function(){flags++;};
 Quests.draw();assert.equal(flags,0,'stars are not flagged without an active quest');
 Quests.start('neighbours');Quests.draw();ctx.stroke=stroke;assert.ok(flags>0,'an active quest flags its unvisited stars');
+{
+ const previous=theme, fill=ctx.fill, fills=new Set(), outlines=new Set();
+ try {
+  ctx.fill=()=>fills.add(ctx.fillStyle);ctx.stroke=()=>outlines.add(ctx.strokeStyle);
+  applyTheme('light-spectrum');Quests.draw();
+  assert.deepEqual([...fills],['#e8e8e8'],'white-spectrum flags have a neutral light fill');
+  assert.deepEqual([...outlines],[paint('#f8f8f8'),'#595959'],'white-spectrum flags use neutral outlines');
+  fills.clear();
+  applyTheme('light');Quests.draw();
+  assert.deepEqual([...fills],['#171717'],'the standard white theme keeps its flag ink');
+ } finally {
+  ctx.fill=fill;ctx.stroke=stroke;applyTheme(previous);
+ }
+}
 state.quests.active=[];state.quests.credited={};
 Notices.run();assert.equal($('infoDialog').open,true);
 assert.ok($('dialogContent').innerHTML.includes('Звезда, которая начинает стареть')&&$('dialogContent').innerHTML.includes('Начать квест'),'the story of an unsubscribed quest offers to start it');

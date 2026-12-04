@@ -39,11 +39,11 @@ const FlightQueue = {
   },
   context(id=state.selected) {
     const f=state.flight,future=Route.future(),selectedIndex=future.findLastIndex(n=>n.id===id),nodes=selectedIndex<0?future:future.slice(0,selectedIndex);
-    const key=JSON.stringify([id,f?.target,f?.legIndex,nodes,this.setupFor(id),FlightSetup.preferred(),FlightSetup.auto(),state.expansion,state.destroyed,ArrivalStars.revision]);
+    const key=JSON.stringify([id,f?.target,f?.legIndex,nodes,this.setupFor(id),FlightSetup.preferred(),FlightSetup.auto(),state.expansion,state.destroyed,ArrivalStars.revision,Colonies.beamKey()]);
     if(this.cache?.flight===f&&this.cache.key===key)return this.cache.value;
     let s={...state,flight:null,orbit:null,itinerary:[],nextTargets:[],selected:id,destroyed:[...state.destroyed],phase:'idle',beta:0};
     let issue='';
-    const baseKey=JSON.stringify([f?.target,f?.legIndex,FlightSetup.preferred(),FlightSetup.auto(),state.expansion,state.destroyed,ArrivalStars.revision]);
+    const baseKey=JSON.stringify([f?.target,f?.legIndex,FlightSetup.preferred(),FlightSetup.auto(),state.expansion,state.destroyed,ArrivalStars.revision,Colonies.beamKey()]);
     if(this.arrivals?.flight!==f||this.arrivals?.mission!==f?.mission||this.arrivals?.key!==baseKey)this.arrivals={flight:f,mission:f?.mission,key:baseKey,stops:new Map()};
     const stops=f?.mission?this.arrivals.stops:null,copy=value=>({...value,destroyed:[...value.destroyed]});
     if(stops?.has(''))s=copy(stops.get(''));

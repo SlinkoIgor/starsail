@@ -46,7 +46,7 @@ const MapFilters = {
   // Exoplanet hosts are indexed directly by their dedicated catalogue.
   indexedCollections() { return this.options('collections').filter(k => k !== 'exoplanets'); },
   defaults(group) {
-    return group === 'classes' ? this.classes.filter(k => k !== 'all' && k !== 'void') :
+    return group === 'classes' ? this.options(group).filter(k => k !== 'void') :
       group === 'catalogs' ? CatalogRegistry.entries.filter(e => e.defaultSelected).map(e => e.id) : [];
   },
   values(group) { return this.selection?.[group] || this.defaults(group); },
@@ -63,8 +63,11 @@ const MapFilters = {
       values.length === this.options(group).length;
   },
   get planetHostsSelected() {
-    return this.collection === 'exoplanets' ||
-      this.activeGroup === 'classes' && this.values('classes').includes('exoplanets');
+    if (this.collection === 'exoplanets') return true;
+    const classes = this.values('classes');
+    // Keep ordinary map density wherever all of the default classes are visible.
+    return this.activeGroup === 'classes' && classes.includes('exoplanets') &&
+      this.defaults('classes').some(kind => !classes.includes(kind));
   },
   unrestricted(group) { return group !== this.activeGroup || (group === 'collections' ? this.values(group).length === 0 : this.all(group)); },
   get key() { return ['classes','collections','catalogs'].map(g => this.unrestricted(g) ? 'all' : this.values(g).join(',')).join('|') + (this.isDefault() ? '|default' : ''); },
@@ -260,7 +263,7 @@ const MapFilters = {
   change(classFilter, collection, catalog, save = true, activeGroup) {
     this.selection = Object.fromEntries([['classes',classFilter],['collections',collection],['catalogs',catalog]].map(([g,v]) => {
       const valid = this.options(g);
-      const all = g === 'classes' ? this.classes.filter(k => k !== 'all') : g === 'catalogs' ? valid : [];
+      const all = g === 'collections' ? [] : valid;
       const values = Array.isArray(v) ? v : v === 'all' ? all : valid.includes(v) ? [v] : this.defaults(g);
       // Old unions become one choice; a formerly complete set stays unrestricted.
       if (g === 'collections') return [g,this.indexedCollections().every(k => values.includes(k)) ? [] : values.filter(k => valid.includes(k)).slice(0,1)];
@@ -279,7 +282,7 @@ const MapFilters = {
     this.collection = this.unrestricted('collections') ? 'all' : this.values('collections').join(',');
     this.invalidate(); this.refreshSelection(); this.sync();
     if (save) {
-      try { localStorage.setItem('parus-map-filters-v5', JSON.stringify({activeGroup:this.activeGroup,...this.selection})); } catch {}
+      try { localStorage.setItem('parus-map-filters-v6', JSON.stringify({activeGroup:this.activeGroup,...this.selection})); } catch {}
     }
   },
   setGroup(group, values) {
@@ -428,19 +431,26 @@ const MapFilters = {
         return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
       } catch { return null; }
     };
-    const saved = readPreference('v5'), previous = saved ? null : readPreference('v4') || readPreference('v3');
-    const older = saved || previous ? null : readPreference('v2');
+    const saved = readPreference('v6');
+    const v5 = saved ? null : readPreference('v5');
+    const previous = saved || v5 ? null : readPreference('v4') || readPreference('v3');
+    const older = saved || v5 || previous ? null : readPreference('v2');
+    // A stored copy of the old class preset follows the new default.
+    const formerDefaults = this.defaults('classes').filter(kind => kind !== 'exoplanets');
+    const oldClasses = values => Array.isArray(values) && values.length === formerDefaults.length &&
+      formerDefaults.every(kind => values.includes(kind)) ? undefined : values;
     // Before v5, empty catalogues meant the default overview. New empty selections
     // genuinely hide ordinary records and must survive subsequent reloads.
     const oldCatalogs = values => values === 'all' || Array.isArray(values) && !values.length ? undefined : values;
     if (saved) this.change(saved.classes,saved.collections,saved.catalogs,false,saved.activeGroup);
+    else if (v5) this.change(oldClasses(v5.classes),v5.collections,v5.catalogs,false,v5.activeGroup);
     else if (previous) {
-      this.change(previous.classes,previous.collections,oldCatalogs(previous.catalogs),false,previous.activeGroup);
+      this.change(oldClasses(previous.classes),previous.collections,oldCatalogs(previous.catalogs),false,previous.activeGroup);
     } else if (older) {
       // v2 had five collections. Adding options must not revive its former unrestricted set.
       const oldOptions = {collections:['naked-eye','messier','nearby','multiple','remnants'],catalogs:['hyg','opengc','atnf','nearby','cf4','blackholes']};
       const migrate = group => Array.isArray(older[group]) && oldOptions[group].every(k => older[group].includes(k)) ? [] : older[group];
-      this.change(older.classes,migrate('collections'),oldCatalogs(migrate('catalogs')),false);
+      this.change(oldClasses(older.classes),migrate('collections'),oldCatalogs(migrate('catalogs')),false);
     } else {
       const legacy = readPreference('v1');
       this.change(legacy?.classFilter === 'all' ? undefined : legacy?.classFilter,legacy?.collection,oldCatalogs(legacy?.catalog),false);

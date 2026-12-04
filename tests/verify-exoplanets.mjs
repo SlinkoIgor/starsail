@@ -175,6 +175,7 @@ await run(`(async () => {
   MapPointer.flush();
   canvas.listeners.pointerdown(event);
   state.universeElapsed += pick.planet.orbit.periodYears / 2;
+  globalThis.Colonies?.track();
   drawPlanets();
   assert.notEqual(Exoplanets.hit(pick.p.x,pick.p.y)?.planet,pick.planet);
   MapPointer.pending = false;
@@ -263,7 +264,7 @@ await run(`(async () => {
   assert.ok(MapFilters.unrestricted('classes'),'saved all-classes selection predating the new option stays unrestricted');
   assert.ok(!MapFilters.planetHostsSelected);
   MapFilters.change('all','all','all',false);
-  assert.ok(!MapFilters.values('classes').includes('exoplanets'),'the all-classes shortcut clears the planet-host toggle');
+  assert.ok(MapFilters.values('classes').includes('exoplanets'),'the all-classes shortcut checks planets');
   assert.equal(MapFilters.promoted.size,0);
 
   state.selected = host.id;

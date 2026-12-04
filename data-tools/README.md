@@ -20,7 +20,8 @@ After the targeted build, run `build-map-layers.py`, `build-map-radial.py`,
 `build-map-visibility.mjs`, `build-map-labels.mjs`, `build-black-hole-catalog.mjs`,
 `build-map-filter-index.mjs` (refreshes the identity registry), then
 `build-sky-imaging.py`, `build-sky-photos.py`, `build-map-filter-index.mjs`,
-`build-arrival-stars.mjs`, and refresh changed script
+`build-arrival-stars.mjs`, `build-colony-index.mjs` (positions of everything a colony
+wave can settle, after the black-hole layer), and refresh changed script
 cache keys. Run `node tests/verify-messier.mjs`, `node tests/verify-stream.mjs`, and the usual
 map/integration checks. Source selection and limitations: [catalog.md](../docs/catalog.md).
 Restoring Messier targets also requires a photo-coverage audit of all 110

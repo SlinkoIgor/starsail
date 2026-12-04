@@ -276,7 +276,8 @@ const COLOR_THEMES = {
   'dark-spectrum': {name:'Чёрный спектр', bg:'#000000', ink:'#ededed', accent:'#ededed', base:'dark', objects:'physical',
     swatch:['#98b4ff','#ffe066','#ff4530'], note:'Чёрная тема: звёзды по температуре, скопления по возрасту, галактики по цвету и смещению спектра от Солнца'},
   'light-spectrum': {name:'Белый спектр', bg:'#f8f8f8', ink:'#252620', accent:'#252620', base:'light', scheme:'light', objects:'physical',
-    swatch:['#3d6ad6','#b8860b','#c41e12'], note:'Белая тема: те же физические цвета объектов, что в чёрном спектре'},
+    questMarker:{ink:'#595959',fill:'#e8e8e8'}, tutorialInk:'#262626',
+    swatch:['#496bab','#8b6e10','#bd3032'], note:'Белая тема: спектральные оттенки, подобранные для светлого фона'},
   dark: {name:'Чёрная', bg:'#000000', ink:'#ededed', accent:'#ededed'},
   light: {name:'Белая', bg:'#f8f8f8', ink:'#252620', accent:'#252620', scheme:'light'},
   amber: {name:'Янтарь', bg:'#161006', ink:'#f8ddb0', accent:'#ffb84d'},
@@ -344,8 +345,12 @@ function applyTheme(value) {
 }
 // Canvas and CSS use the same palette. Neutral dark retains its established inks.
 function paint(color) {
-  if (color === 'tutorial') return COLOR_THEMES[theme]?.scheme === 'light' ? '#ab312a' : '#ff8b80';
+  if (color === 'tutorial') {
+    const p = COLOR_THEMES[theme];
+    return p?.tutorialInk ?? (p?.scheme === 'light' ? '#ab312a' : '#ff8b80');
+  }
   const base = themeBase();
+  if (theme === 'light-spectrum' && color.startsWith('rgba(')) return color.replace('37,38,32', '37,37,37');
   if (base === 'light' || color.startsWith('rgb(')) return color;
   if (color === '#f8f8f8') return COLOR_THEMES[theme]?.bg || '#000000';
   if (color.startsWith('rgba')) {

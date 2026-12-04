@@ -1401,7 +1401,12 @@ const MapLabels = {
           ctx.save();
           ctx.globalAlpha = alpha;
           text(name, p.x, p.y, size, ExpeditionTutorial.target(q.object) ? 'tutorial' : MapColors.ink(q.object, active ? '#171717' : q.color || '#646464'), p.align || 'left', 'sans');
-          if (caption) text(caption, p.x, p.y + 14, 7, MapColors.ink(q.object, active ? '#454545' : '#999999'), p.align || 'left');
+          if (caption) {
+            const ink = theme === 'light-spectrum'
+              ? (active ? '#454545' : '#707070')
+              : MapColors.ink(q.object, active ? '#454545' : '#999999');
+            text(caption, p.x, p.y + 14, 7, ink, p.align || 'left');
+          }
           ctx.restore();
           if (!q.sparse) q.onPlace?.(box);
           placed = true;

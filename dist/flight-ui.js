@@ -141,6 +141,7 @@ function renderUI() {
   ExpeditionTutorial.render();
   FlightTips.render(eta);
   Quests.render();
+  Colonies.render();
 }
 function renderPanels() {
   FlightSetup.sync();
@@ -325,8 +326,12 @@ function renderPanels() {
     : 'ДЛИТЕЛЬНОСТЬ ПОЛЁТА');
   const summary = arrived ? lastArrival : f?.summary || f?.mission || eta;
   const counted = active && summary !== eta && FlightSetup.mobile(),
-    clock = key => !summary ? '—' : counted && Number.isFinite(eta?.[key])
-      ? elapsedDuration(summary[key] - eta[key], summary[key]) : durationText(summary[key]);
+    elapsed = counted ? elapsedFlightTime(f) : null,
+    clock = key => {
+      if (!summary) return '—';
+      const passed = elapsed?.[key] ?? (counted ? summary[key] - eta?.[key] : NaN);
+      return Number.isFinite(passed) ? elapsedDuration(passed, summary[key]) : durationText(summary[key]);
+    };
   UIContent.text($('arrivalProper'), clock('proper'));
   UIContent.text($('arrivalEarth'), clock('earth'));
   renderFlightProfile(eta);
@@ -355,10 +360,16 @@ function elapsedDuration(elapsed, total) {
   const text = durationText(total), [value] = text.split(/\s(?=[^\d\s])/),
     shown = Number(value.replace(/\s/g, '').replace(',', '.'));
   if (!(total > 0) || !Number.isFinite(total) || !Number.isFinite(elapsed) || !Number.isFinite(shown)) return text;
+  const years = clamp(elapsed, 0, total), totalUnit = total >= 1e9 ? 1e9 : total >= 1e6 ? 1e6 : 1e3;
+  if (total >= 1000 && years < totalUnit) {
+    const passed = years < 1000 ? durationYears.format(Math.floor(years * 100) / 100) : compact(years) + ' лет';
+    return passed + ' / ' + text;
+  }
   const base = Math.max((value.split(',')[1] || '').length, shown < 100 ? 1 : 0),
-    share = clamp(elapsed / total, 0, 1), left = (1 - share) * shown,
-    digits = left > 0 ? clamp(Math.ceil(-Math.log10(left)) + 1, base, base + 3) : base, scale = 10 ** digits;
-  return fmt(Math.floor(share * shown * scale + 1e-6) / scale, digits) + ' / ' + text;
+    share = years / total, left = (1 - share) * shown,
+    digits = left > 0 ? clamp(Math.ceil(-Math.log10(left)) + 1, base, base + 3) : base, scale = 10 ** digits,
+    valueSoFar = total >= 1000 && years < total ? Math.min(years / totalUnit, shown - 1 / scale) : share * shown;
+  return fmt(Math.floor(valueSoFar * scale + 1e-6) / scale, digits) + ' / ' + text;
 }
 function renderShipTelemetry() {
   renderVelocity();

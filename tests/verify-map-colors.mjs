@@ -35,6 +35,8 @@ assert.equal(w.base,'light');assert.equal(w.objects,'physical');assert.equal(w.b
 applyTheme(light);assert.equal(theme,light);assert.equal(themeBase(),'light');assert.equal(document.documentElement.dataset.theme,'light');assert.equal(document.documentElement.dataset.palette,light);
 for(const gray of ['#252525','#424242','#777777','#878787','#d2d2d2','#f6f6f6'])assert.equal(paint(gray),(applyTheme('light'),paint(gray)),'white-spectrum interface greys match the white theme');
 applyTheme(light);assert.equal(MapColors.mode(),'physical','both spectrum themes paint objects');
+assert.equal(paint('tutorial'),'#262626','white-spectrum tutorial uses a neutral highlight');
+assert.equal(paint('rgba(37,38,32,0.3)'),'rgba(37,37,37,0.3)','white-spectrum flight effects use a neutral ink');
 for(const gone of ['dark-color','light-color']){applyTheme(gone);assert.equal(theme,'dark-spectrum','a removed theme falls back to the default spectrum');}
 applyTheme(id);
 const pick=key=>OBJECTS.find(o=>MapDetails.group(o)===key&&o.p3),classes=['star','stellar-cluster','nebula','blackhole','galaxy-cluster','galaxy','pulsar','quasar','structure','void'],
@@ -70,6 +72,23 @@ assert.ok(apartPaper(MapColors.ink(sol,'#969696'))>=42,'the Sun stays visible on
 assert.ok(apartPaper(MapColors.ink(sirius,'#858585'))>=42,'hot stars stay visible on the white field');
 assert.ok(apartPaper(MapColors.ink(andromeda,'#777777'))>=38,'blueshift stays visible on faint galaxies');
 assert.ok(apartPaper(MapColors.ink(at(.05,'colour-faint'),'#b6b6b6'))>=36,'redshift stays visible on bright glyphs');
+{
+ const alpha=object('alpha'),alphaB=object('hyg-71453'),receding=at(.2,'colour-paper-receding');
+ for(const gray of ['#171717','#424242','#646464']){
+  const color=o=>rgb(MapColors.ink(o,gray)),a=color(alpha),b=color(alphaB),p=color(proxima),s=color(sirius),m=color(andromeda),r=color(receding);
+  assert.deepEqual(a,color(sol),'Alpha Centauri A and the Sun use the same gold');
+  assert.ok(a[0]>a[1]&&a[1]-a[2]>=60,'Alpha Centauri A retains its gold at every symbol and label strength');
+  assert.ok(b[0]-b[1]>=a[0]-a[1]+20&&apart(a,b)>=18,'the K star stays distinct from the G star');
+  assert.ok(p[0]-p[1]>=65&&s[2]-s[0]>=70,'the M and A stars span orange-red to blue');
+  assert.ok(m[2]-m[0]>=45&&r[0]-r[1]>=100,'approaching and receding galaxies retain opposite tints');
+ }
+ const luminance=channels=>channels.map(v=>v/255).reduce((sum,v,i)=>
+  sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
+ for(const o of [alpha,alphaB,proxima,sirius,andromeda,receding]){
+  const contrast=(luminance(paperBg)+.05)/(luminance(rgb(MapColors.ink(o,'#646464')))+.05);
+  assert.ok(contrast>=4.5,o.id+' has a readable white-spectrum label: '+contrast);
+ }
+}
 applyTheme(id);
 for(const z of [.0005,.002,.01,.05,.2,1,5])assert.ok(Math.abs(MapColors.shift(at(z,'colour-z-'+z))/z-1)<.003,'the distance to z = '+z+' gives that redshift back');
 assert.equal(MapColors.shift(far(reference(40),'colour-beyond')),range[1],'the scale saturates at its last redshift');
@@ -231,6 +250,32 @@ for(const o of OBJECTS)if(o.p3&&!o.synthetic&&Math.hypot(...o.p3)<MapColors.loca
  const annotate=o=>{drawn.length=0;MapLabels.begin();Object.assign(MapAnnotations,{hits:[],notableBoxes:[],filteredGlyphs:[],structureLabels:[],originBox:null});MapAnnotations.place({key:'colour-note',name:'Заметка',object:o,p:{x:700,y:520},size:10,alpha:1},[]);return drawn.map(v=>v[1]);};
  assert.deepEqual(annotate(sirius),[MapColors.ink(sirius,'#454545')],'annotation labels follow the same rule');
  assert.deepEqual(labels(andromeda),[MapColors.ink(andromeda,'#454545')],'an approaching galaxy has a blue label');{const ink=rgb(MapColors.ink(andromeda,'#454545'));assert.ok(ink[2]>ink[0]);}
+ applyTheme(light);
+ assert.deepEqual(labels(proxima,'Расстояние'),[MapColors.ink(proxima,'#454545'),'#707070'],'white-spectrum map captions are neutral but object names retain the spectrum');
+ state.selected=proxima.id;
+ assert.deepEqual(labels(proxima,'ЦЕЛЬ · 4,24 св. лет'),[MapColors.ink(proxima,'#171717'),'#454545'],'white-spectrum target information stays neutral');
+ const stroke=ctx.stroke, inks=[];
+ try {
+  ctx.stroke=()=>inks.push(ctx.strokeStyle);
+  drawSymbol(proxima,{x:700,y:520},true);
+  assert.ok(inks.includes(MapColors.ink(proxima,'#171717')),'a selected star retains its spectral marker');
+  assert.deepEqual(inks.slice(-4),['#555555','#555555','#555555','#555555'],'white-spectrum selection brackets are neutral');
+ } finally {
+  ctx.stroke=stroke;state.selected=null;
+ }
+ for(const palette of [id,light]){
+  applyTheme(palette);
+  const spectral=MapColors.ink(proxima,'#424242'), alpha=object('alpha'), alphaInk=MapColors.ink(alpha,'#424242');
+  assert.notEqual(spectral,'#424242');
+  for(const step of ['zoom','propulsion','star','card']){
+   state.tutorialStep=step;
+   assert.equal(MapColors.ink(proxima,'#424242'),'#424242',palette+' Proxima marker at '+step);
+   assert.deepEqual(labels(proxima),[paint('#454545')],palette+' Proxima label at '+step);
+   assert.equal(MapColors.ink(alpha,'#424242'),alphaInk,palette+' the other star keeps its colour at '+step);
+  }
+  state.tutorialStep=null;
+  assert.equal(MapColors.ink(proxima,'#424242'),spectral,palette+' Proxima is spectral after the tutorial');
+ }
  applyTheme('dark');assert.deepEqual(labels(proxima,'пояснение'),[paint('#454545'),paint('#999999')],'monochrome themes keep neutral labels');assert.deepEqual(annotate(sirius),[paint('#454545')]);
  delete ctx.fillText;
 }

@@ -1197,11 +1197,13 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  .object-card .fact-row .info-pop,.object-card .stellar-orbit-row .info-pop{left:0}
 }
 
+#compactTimeRate { display: none; }
+
 /* Phones keep the map, the top actions and a compact, edge-to-edge target. */
 @media(max-width:700px),(max-height:500px) and (pointer:coarse){
  :root{--hud:0px}
- .telemetry,.map-heading,#app .map-rails{display:none}
- #app .map-sidebar{display:contents}
+ .telemetry,.map-heading,#app #zoomControls{display:none}
+ #app .map-sidebar,#app .map-rails{display:contents}
  #app .map-scale{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(var(--card-height,0px) + var(--sheet-height,0px) + 10px);z-index:3;order:0;margin:0;gap:4px;align-items:flex-start;background:none;font-size:10px}
  .map-panel{bottom:0}
  .map-actions{top:0;left:0;right:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--paper);border-bottom:1px solid var(--line)}
@@ -1242,6 +1244,8 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  .flight-card .arrival-estimate>div,.flight-card.is-planning .arrival-estimate>div{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;gap:0 6px;padding:0}
  .flight-card .arrival-estimate>div>span{min-width:0;font:10px/1.6 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .flight-card .arrival-estimate>div>b{max-width:none;padding:0;font:11px/1.6 var(--mono);letter-spacing:0;white-space:nowrap;text-align:left}
+ .flight-card.in-flight .arrival-estimate{grid-template-columns:max-content minmax(0,1fr)}
+ .flight-card.in-flight .arrival-estimate>div>b{white-space:normal;overflow-wrap:anywhere}
  .flight-card .quick-options{flex-wrap:nowrap;gap:3px}
  .flight-card .quick-options button{flex:none;width:30px;height:44px;min-height:0;padding:0;color:var(--muted)}
  .flight-card .quick-options button[aria-pressed="true"]{background:transparent;border-color:var(--ink);color:var(--ink)}
@@ -1269,7 +1273,7 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
  #app.has-sheet .flight-card{padding-bottom:10px}
  #infoDialog:has(.object-card){--object-pad-top:calc(52px + env(safe-area-inset-top));--object-pad-right:max(20px,env(safe-area-inset-right));inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:var(--object-pad-top) var(--object-pad-right) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));border:0;box-shadow:none;overscroll-behavior:contain}
  #infoDialog:has(.object-card)>.modal-close{top:calc(env(safe-area-inset-top) + 4px - var(--object-pad-top));margin-top:calc(env(safe-area-inset-top) + 4px - var(--object-pad-top));margin-right:calc(max(4px,env(safe-area-inset-right)) - var(--object-pad-right))}
- .toast{top:calc(env(safe-area-inset-top) + 48px);bottom:auto;max-height:40dvh;overflow-y:auto}
+ .toast{top:calc(env(safe-area-inset-top) + 98px);bottom:auto;max-height:40dvh;overflow-y:auto}
 }
 
 
@@ -1293,7 +1297,8 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
 #app[data-tutorial="velocity"] .velocity-cell,
 #app[data-tutorial="dilation"] .dilation-cell,
 #app:is([data-tutorial="propulsion"], [data-tutorial="sail"], [data-tutorial="supernova"]) :is(#distanceRow, #arrivalEstimate),
-#app:is([data-tutorial="collector"], [data-tutorial="burst"], [data-tutorial="arrival"]) #arrivalEstimate,
+#app:is([data-tutorial="collector"], [data-tutorial="burst"]) #arrivalEstimate,
+#app[data-tutorial="arrival"] #targetName,
 #app[data-tutorial="star"] #targetType {
   --muted: var(--tutorial-ink);
   --ink: var(--tutorial-ink);
@@ -1309,7 +1314,7 @@ dialog .object-system-note{position:relative;margin:10px 0 0;font-size:12px;line
   border-color: var(--tutorial-ink);
   color: var(--tutorial-ink);
 }
-#app:is([data-tutorial="launch"], [data-tutorial="collector"], [data-tutorial="burst"]) #launchBtn,
+#app:is([data-tutorial="propulsion"], [data-tutorial="collector"], [data-tutorial="burst"]) #launchBtn,
 #app:is([data-tutorial="star"], [data-tutorial="hole"]) #objectCardBtn,
 #tutorialNext {
   background: var(--tutorial-ink);
@@ -1514,8 +1519,7 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 #app[data-tutorial-parts~="propulsion"]:not([data-tutorial-parts~="supernova"]) [data-flight-option="burst"],
 #app[data-tutorial-parts~="propulsion"]:not([data-tutorial-parts~="star"]) :is(.target-tools, #objectCardBtn),
 #app[data-tutorial-parts~="propulsion"]:not([data-tutorial-parts~="sail"]) #quickFlight,
-#app[data-tutorial-parts~="propulsion"]:not([data-tutorial-parts~="sail"]) .card-plan-controls,
-#app[data-tutorial="propulsion"] .card-actions { display: none; }
+#app[data-tutorial-parts~="propulsion"]:not([data-tutorial-parts~="sail"]) .card-plan-controls { display: none; }
 
 
 @media(max-width:700px),(max-height:500px) and (pointer:coarse) {
@@ -1542,6 +1546,30 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
   #tutorialNext:hover { background: var(--tutorial-ink); border-color: var(--tutorial-ink); }
 
   #app .telemetry { display: none; }
+  #app #timeControls {
+    position: fixed; top: calc(env(safe-area-inset-top) + 46px); left: max(12px, env(safe-area-inset-left)); z-index: 3;
+    width: min(238px, calc(100% - 24px)); max-width: none; min-height: 44px; padding: 0 8px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; gap: 10px;
+    background: var(--paper); border: 1px solid var(--line);
+  }
+  #app[data-tutorial-parts~="welcome"]:not([data-tutorial-parts~="time"]) #timeControls { display: none; }
+  #app #timeControls .time-heading { grid-area: auto; height: auto; color: var(--ink); font: 10px/1 var(--sans); }
+  #app #timeControls .time-panel { grid-area: auto; position: relative; min-height: 42px; height: 42px; margin: 0; }
+  #app #timeControls :is(.time-levels, #timeRate, #reachReadout) { display: none; }
+  #compactTimeRate { display: block; color: var(--ink); font: 11px/1 var(--mono); text-align: right; white-space: nowrap; }
+  #timeControls #timeSlider { width: 100%; writing-mode: horizontal-tb; direction: ltr; cursor: ew-resize; }
+  #timeSlider::-webkit-slider-runnable-track { width: 100%; height: 2px; }
+  #timeSlider::-moz-range-track { width: 100%; height: 2px; }
+  #timeSlider::-webkit-slider-thumb { width: 8px; height: 12px; margin: -5px 0 0; }
+  #timeSlider::-moz-range-thumb { width: 8px; height: 12px; }
+  #app[data-tutorial="clocks"] .telemetry {
+    display: block; top: calc(env(safe-area-inset-top) + 96px); bottom: auto; left: max(12px, env(safe-area-inset-left)); right: auto;
+    width: min(238px, calc(100% - 24px)); height: auto; padding: 6px 8px;
+  }
+  #app[data-tutorial="clocks"] .telemetry .clocks { width: auto; padding: 0; border: 0; }
+  #app[data-tutorial="clocks"] .clock-readings { gap: 4px 6px; box-shadow: none; }
+  #app[data-tutorial="clocks"] .clock-row .eyebrow { font-size: 8px; }
+  #app[data-tutorial="clocks"] .clock-row strong { font-size: 11px; }
   #app.is-flying .flight-readout {
     position: fixed; z-index: 3; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
     bottom: calc(var(--card-height, 0px) + var(--sheet-height, 0px) + 10px);
@@ -1615,3 +1643,24 @@ body:has(#app[data-tutorial="quests"]) #questsBody [data-quest-start] { backgrou
 .exoplanets dl>div{position:relative}.exoplanets dl .info-pop{display:block;left:0;right:0;width:auto;margin-top:4px}
 .flight-card:not([data-planet]) #planetFacts,.flight-card[data-planet] .card-content>:not(#planetFacts),.flight-card[data-planet] .card-plan-controls,.flight-card[data-planet] .card-actions>:not(.launch-actions),.flight-card[data-planet] .launch-actions>:not(#objectCardBtn),.flight-card[data-planet] #targetPlanets{display:none}
 .theme-picker i{flex:none}
+
+/* Colonies: a one-line counter under the ship location and its dialog. */
+.colony-readout{display:flex;align-items:baseline;gap:8px;margin:7px 0 0;padding:0;border:0;background:none;color:var(--muted);font:10px/1.5 var(--mono);cursor:pointer;pointer-events:auto;text-align:left;white-space:nowrap;--colony:#148a4a;--colony-mutant:#cc2b82}
+.colony-readout[hidden]{display:none}
+.colony-readout b{color:var(--ink);font:500 12px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.colony-readout:hover b,.colony-readout:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+.colony-dot{flex:none;align-self:center;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--colony)}
+#colonyLost{color:var(--colony-mutant)}
+@media(max-width:700px),(max-height:500px){.colony-readout{display:none}}
+.colony-kinds{width:100%;margin:14px 0 4px;border-collapse:collapse;font:11px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.colony-kinds th{font-weight:400;color:var(--muted);text-align:right;padding:4px 0;border-bottom:1px solid var(--line)}
+.colony-kinds td{text-align:right;padding:4px 0;border-bottom:1px solid var(--line)}
+.colony-kinds th:first-child,.colony-kinds td:first-child{text-align:left}
+.colony-settings{display:grid;gap:12px;margin:18px 0}
+.colony-option{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font:12px/1.4 var(--sans)}
+.colony-option input{flex:none;margin:2px 0 0}
+.colony-option small{display:block;color:var(--muted);font:10px/1.5 var(--mono)}
+.colony-numbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;font:10px/1.5 var(--mono);color:var(--muted)}
+.colony-numbers[hidden]{display:none}
+.colony-numbers label{display:grid;gap:4px}
+.colony-numbers input{width:100%;padding:6px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:12px var(--mono)}

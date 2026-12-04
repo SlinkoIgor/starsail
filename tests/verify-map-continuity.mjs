@@ -80,4 +80,66 @@ run(`{
  for(const mode of ['full','radial']){cam={...MapLayout.project(object('alpha')),span:.002};MapSlice.setMode(mode);let n=0;OrbitalMotion.traceCurve=(pointAt,{knots})=>{if(['alpha','hyg-71453'].some(id=>{const p=MapLayout.project(object(id));return knots.some(E=>{const q=pointAt(E);return Math.hypot(p.x-q.x,p.y-q.y)<1e-11;})}))n++;};OrbitalMotion.draw();assert.equal(n,2,'both A/B tracks immediately drawn in '+mode);}
  OrbitalMotion.traceCurve=trace;MapSlice.setMode('full');
 }`);
+run(`{
+ const input=$('expansionFromShip'), prefs=new Map();
+ localStorage={getItem:key=>prefs.get(key)??null,setItem:(key,value)=>prefs.set(key,value)};
+ const near=(a,b,scale=1)=>assert.ok(Math.abs(a-b)<1e-9*scale,a+' ≈ '+b);
+ const host=object('virgo'), home=object('sol');
+ for(const mode of ['full','radial']){
+  state=initial();state.current=state.selected=host.id;state.ship=Space.point(host.p3);
+  state.cosmicTime=15e9;Cosmology.sync(state);MapSlice.setMode(mode,false);
+  cam={...FlightView.ship(),span:1e8};cameraGoal=null;followShip=false;
+  prefs.clear();MapExpansion.setup();
+  assert.equal(input.checked,false,'the default frame is centred on the Sun');
+  input.checked=true;input.onchange();
+  const fixed=screen(state.ship), sun=screen(home), before={...cam};
+  assert.equal(prefs.get(MapExpansion.storageKey),'ship');
+  assert.deepEqual(cam,before,'switching frames does not jump the camera');
+  const midpoint=FlightView.expansionAnchor();
+  const a0=Cosmology.scale(), pinch={x:120,y:100};
+  cameraGoal={...cam,glide:{anchor:{x:200,y:150}}};
+  state.cosmicTime=30e9;Cosmology.sync(state);
+  const physics=JSON.stringify(state), distance=Cosmology.physicalDistance(home,host);
+  MapExpansion.update(pinch);
+  const dx=midpoint.x*(Cosmology.scale()-a0),dy=midpoint.y*(Cosmology.scale()-a0);
+  near(screen(state.ship).x,fixed.x,1440);near(screen(state.ship).y,fixed.y,1000);
+  near(screen(home).x,sun.x-dx*width/cam.span,1440);
+  near(screen(home).y,sun.y-dy*width/cam.span,1000);
+  near(cam.x,before.x+dx,1e8);near(cam.y,before.y+dy,1e8);
+  near(MapExpansion.origin.x,dx,1e8);near(MapExpansion.origin.y,dy,1e8);
+  near(cameraGoal.x,cam.x,1e8);near(cameraGoal.y,cam.y,1e8);
+  near(cameraGoal.glide.anchor.x,200+dx,1e8);near(pinch.y,100+dy,1e8);
+  assert.equal(JSON.stringify(state),physics,'the map frame does not edit the expedition');
+  assert.equal(Cosmology.physicalDistance(home,host),distance);
+
+  state.expansion=false;Cosmology.elapse(state,1e9);
+  const frozen={...cam};MapExpansion.update();
+  assert.deepEqual(cam,frozen,'freezing expansion freezes the frame');
+  MapExpansion.setup();
+  assert.equal(input.checked,true,'the preference survives setup');
+  input.checked=false;input.onchange();
+  const stopped={...cam};
+  state.expansion=true;Cosmology.elapse(state,1e9);MapExpansion.update();
+  assert.deepEqual(cam,stopped,'the solar frame does not move the camera');
+  assert.ok(Math.abs(screen(state.ship).x-fixed.x)+Math.abs(screen(state.ship).y-fixed.y)>1);
+ }
+ // Route movement and the cosmological drift are independent, even in flight.
+ state=initial();state.current=null;state.cosmicTime=15e9;Cosmology.sync(state);
+ state.flight={fromId:'sol',target:host.id,from:Space.point(home.p3),distance:host.d,covered:host.d*.4};
+ state.phase='cruise';
+ const fraction=.4,start=FlightView.ship(),epoch=Cosmology.scale();
+ cam={...start,span:1e8};cameraGoal=null;input.checked=true;input.onchange();
+ const anchor=FlightView.expansionAnchor(), end=Cosmology.group(host).map;
+ near(anchor.x,end.x*fraction,1e8);near(anchor.y,end.y*fraction,1e8);
+ state.flight.covered=host.d*.5;MapExpansion.update();
+ assert.deepEqual(cam,{...start,span:1e8},'ship movement at fixed scale does not move the camera');
+ const moved=screen(state.ship);
+ Cosmology.elapse(state,5e9);MapExpansion.update();
+ near(screen(state.ship).x,moved.x,1440);near(screen(state.ship).y,moved.y,1000);
+ near(cam.x-start.x,end.x*.5*(Cosmology.scale()-epoch),1e8);
+ state=initial();Cosmology.sync(state);const beforeReset={...cam};MapExpansion.update();
+ assert.deepEqual(cam,beforeReset,'restoring a different expedition does not backtrack the camera');
+ assert.deepEqual(MapExpansion.origin,{x:0,y:0});
+}`);
+console.log('PASS saved map expansion origin in both projections, fixed stations, in-flight movement, freeze and reset');
 console.log('PASS retained viewport detail, readiness during pan, smooth filament fade, bounded zoom from Planets to the expanded Universe and solar return, ship/cursor anchoring and XY ellipses with immediate AB tracks in all modes');

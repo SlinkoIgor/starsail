@@ -1,45 +1,45 @@
 'use strict';
 const MapColors = {
   temperatureRange: [2400, 35000],
+  // Each stop has a color for dark and light backgrounds.
   temperatureStops: [
-    [2400, '#ff6a3d'],
-    [3200, '#ff8f4d'],
-    [4000, '#ffb066'],
-    [5000, '#ffd08a'],
-    [5800, '#ffe9b8'],
-    [6600, '#fff6e0'],
-    [7500, '#f4f6ff'],
-    [9500, '#d6e2ff'],
-    [14000, '#b3c8ff'],
-    [22000, '#98b4ff'],
-    [35000, '#86a4ff'],
+    [2400, '#ff6a3d', '#b33e25'],
+    [3200, '#ff8f4d', '#b34917'],
+    [4000, '#ffb066', '#a95511'],
+    [5000, '#ffd08a', '#a05d0b'],
+    [5800, '#ffe9b8', '#8b6e10'],
+    [6600, '#fff6e0', '#78716b'],
+    [7500, '#f4f6ff', '#626f8a'],
+    [9500, '#d6e2ff', '#496bab'],
+    [14000, '#b3c8ff', '#395fb2'],
+    [22000, '#98b4ff', '#3452a8'],
+    [35000, '#86a4ff', '#304798'],
   ],
   redshiftRange: [0.0003, 15],
   redshiftStops: [
-    [0.0003, '#fff7e0'],
-    [0.001, '#fff1bd'],
-    [0.003, '#ffe88c'],
-    [0.008, '#ffdc5c'],
-    [0.02, '#ffc23d'],
-    [0.045, '#ff9a2e'],
-    [0.09, '#ff6f2a'],
-    [0.2, '#ff4530'],
-    [0.6, '#e62a4a'],
-    [2.5, '#c9274f'],
-    [15, '#9c2148'],
+    [0.0003, '#fff7e0', '#896f2e'],
+    [0.001, '#fff1bd', '#916b1a'],
+    [0.003, '#ffe88c', '#9b6805'],
+    [0.008, '#ffdc5c', '#a46106'],
+    [0.02, '#ffc23d', '#a9560e'],
+    [0.045, '#ff9a2e', '#b54a12'],
+    [0.09, '#ff6f2a', '#bd3e24'],
+    [0.2, '#ff4530', '#bd3032'],
+    [0.6, '#e62a4a', '#ab2c49'],
+    [2.5, '#c9274f', '#922550'],
+    [15, '#9c2148', '#77204b'],
   ],
   blueshiftRange: [0.0003, 15],
   blueshiftStops: [
-    [0.0003, '#e3edff'],
-    [0.001, '#b4ccff'],
-    [0.003, '#86a8ff'],
+    [0.0003, '#e3edff', '#576f98'],
+    [0.001, '#b4ccff', '#4766aa'],
+    [0.003, '#86a8ff', '#355ab5'],
   ],
   dwarfScale: [50000, 41400, 31400, 15700, 9700, 8080, 7220, 6510, 5920, 5660, 5270, 4440, 3850, 3060, 2300],
   steps: 64,
   fadeSteps: 4,
   glyphStrength: 0.73,
-  lightGlyphStrength: 0.36,
-  lightPaperCutoff: 0.72,
+  lightGlyphStrength: 0.5,
   localRange: 4e6,
   lightSpeed: 299792.458,
   apexSpeed: 371,
@@ -51,6 +51,7 @@ const MapColors = {
   coolLevels: 4,
   coolReach: 0.85,
   coolInk: '#cfddff',
+  lightCoolInk: '#4a649d',
   clusterCatalog: 'Gaia-Clusters',
   ramps: new Map(),
   rows: null,
@@ -68,7 +69,9 @@ const MapColors = {
     return row;
   },
   ink(o, gray) {
-    if (!o || COLOR_THEMES[theme]?.objects !== 'physical' || (typeof ExpeditionTutorial !== 'undefined' && ExpeditionTutorial.targetId())) return gray;
+    if (!o || COLOR_THEMES[theme]?.objects !== 'physical') return gray;
+    if (typeof ExpeditionTutorial !== 'undefined' &&
+        (ExpeditionTutorial.targetId() || (o.id === 'proxima' && state.tutorialStep))) return gray;
     const record = this.facts(o), tone = record.tone;
     if (tone || record.cool) {
       const row = this.row(gray);
@@ -82,42 +85,37 @@ const MapColors = {
     const h = String(color).slice(1), hex = h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h;
     return /^[0-9a-f]{6}$/i.test(hex) ? [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)) : null;
   },
-  onPaper(color) {
-    const c = this.channels(color);
-    if (!c) return color;
-    const lum = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
-    if (lum <= this.lightPaperCutoff) return color;
-    return blendInk(color, COLOR_THEMES[theme].ink, clamp((lum - this.lightPaperCutoff) / (1 - this.lightPaperCutoff), 0, 1) * 0.88 + 0.12);
-  },
   shade(color, gray, weight = 1) {
-    const p = COLOR_THEMES[theme], light = p.objects === 'physical' && p.scheme === 'light',
-      display = light ? this.onPaper(color) : color;
-    const tone = this.channels(gray), target = this.channels(display);
+    const p = COLOR_THEMES[theme], light = theme === 'light-spectrum';
+    const tone = this.channels(gray), target = this.channels(color);
     if (!tone || !target) return gray;
     const ink = this.channels(p.ink), paper = this.channels(p.bg),
       neutral = this.channels(paint(gray)) || target,
       glyph = light ? this.lightGlyphStrength : this.glyphStrength,
       strength = clamp(1 - (0.2126 * tone[0] + 0.7152 * tone[1] + 0.0722 * tone[2]) / 248, 0, 1),
-      emphasis = clamp((strength - glyph) / (1 - glyph), 0, 1) * (light ? 0.52 : 0.4),
-      presence = Math.min(1, strength / glyph) ** (light ? 0.5 : 0.6);
+      emphasis = clamp((strength - glyph) / (1 - glyph), 0, 1) * (light ? 0.25 : 0.4),
+      relativeStrength = Math.min(1, strength / glyph),
+      presence = light ? 0.8 + 0.2 * relativeStrength : relativeStrength ** 0.6;
     return 'rgb(' + target.map((v, i) => {
-      const anchor = light ? ink : paper, minPresence = light ? 0.48 : 0,
-        tinted = strength >= glyph ? v + (ink[i] - v) * emphasis : anchor[i] + (v - anchor[i]) * Math.max(presence, minPresence);
+      const tinted = strength >= glyph ? v + (ink[i] - v) * emphasis : paper[i] + (v - paper[i]) * presence;
       return Math.round(neutral[i] + (tinted - neutral[i]) * weight);
     }).join(',') + ')';
   },
   tint(tone, cool, gray) {
-    const size = Math.abs(tone), share = cool / this.coolLevels * this.coolReach;
-    if (!size) return this.shade(this.coolInk, gray, share);
+    const size = Math.abs(tone), share = cool / this.coolLevels * this.coolReach,
+      coolInk = theme === 'light-spectrum' ? this.lightCoolInk : this.coolInk;
+    if (!size) return this.shade(coolInk, gray, share);
     const base = this.ramp(tone > 0 ? 'redshift' : 'blueshift')[size - 1];
-    return this.shade(cool ? blendInk(base, this.coolInk, share) : base, gray, Math.max(Math.min(1, size / this.fadeSteps), share));
+    return this.shade(cool ? blendInk(base, coolInk, share) : base, gray, Math.max(Math.min(1, size / this.fadeSteps), share));
   },
   value(name, index) {
     const [low, high] = this[name + 'Range'];
     return low * (high / low) ** (index / (this.steps - 1));
   },
   ramp(name) {
-    let colors = this.ramps.get(name);
+    const light = theme === 'light-spectrum', key = light ? name + '-light' : name,
+      channel = light ? 2 : 1;
+    let colors = this.ramps.get(key);
     if (colors) return colors;
     const stops = this[name + 'Stops'];
     colors = [];
@@ -126,9 +124,9 @@ const MapColors = {
       let n = 1;
       while (n < stops.length - 1 && stops[n][0] < value) n++;
       const a = stops[n - 1], b = stops[n];
-      colors.push(blendInk(a[1], b[1], clamp(Math.log(value / a[0]) / Math.log(b[0] / a[0]), 0, 1)));
+      colors.push(blendInk(a[channel], b[channel], clamp(Math.log(value / a[0]) / Math.log(b[0] / a[0]), 0, 1)));
     }
-    this.ramps.set(name, colors);
+    this.ramps.set(key, colors);
     return colors;
   },
   step(name, value) {
