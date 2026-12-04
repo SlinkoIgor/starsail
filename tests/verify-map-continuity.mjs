@@ -81,20 +81,16 @@ run(`{
  OrbitalMotion.traceCurve=trace;MapSlice.setMode('full');
 }`);
 run(`{
- const input=$('expansionFromShip'), prefs=new Map();
- localStorage={getItem:key=>prefs.get(key)??null,setItem:(key,value)=>prefs.set(key,value)};
  const near=(a,b,scale=1)=>assert.ok(Math.abs(a-b)<1e-9*scale,a+' ≈ '+b);
  const host=object('virgo'), home=object('sol');
  for(const mode of ['full','radial']){
   state=initial();state.current=state.selected=host.id;state.ship=Space.point(host.p3);
   state.cosmicTime=15e9;Cosmology.sync(state);MapSlice.setMode(mode,false);
   cam={...FlightView.ship(),span:1e8};cameraGoal=null;followShip=false;
-  prefs.clear();MapExpansion.setup();
-  assert.equal(input.checked,false,'the default frame is centred on the Sun');
-  input.checked=true;input.onchange();
-  const fixed=screen(state.ship), sun=screen(home), before={...cam};
-  assert.equal(prefs.get(MapExpansion.storageKey),'ship');
-  assert.deepEqual(cam,before,'switching frames does not jump the camera');
+  const before={...cam};
+  MapExpansion.update();
+  assert.deepEqual(cam,before,'opening a saved expedition does not jump the camera');
+  const fixed=screen(state.ship), sun=screen(home);
   const midpoint=FlightView.expansionAnchor();
   const a0=Cosmology.scale(), pinch={x:120,y:100};
   cameraGoal={...cam,glide:{anchor:{x:200,y:150}}};
@@ -115,20 +111,16 @@ run(`{
   state.expansion=false;Cosmology.elapse(state,1e9);
   const frozen={...cam};MapExpansion.update();
   assert.deepEqual(cam,frozen,'freezing expansion freezes the frame');
-  MapExpansion.setup();
-  assert.equal(input.checked,true,'the preference survives setup');
-  input.checked=false;input.onchange();
-  const stopped={...cam};
   state.expansion=true;Cosmology.elapse(state,1e9);MapExpansion.update();
-  assert.deepEqual(cam,stopped,'the solar frame does not move the camera');
-  assert.ok(Math.abs(screen(state.ship).x-fixed.x)+Math.abs(screen(state.ship).y-fixed.y)>1);
+  assert.notDeepEqual(cam,frozen,'resuming expansion moves the frame again');
+  near(screen(state.ship).x,fixed.x,1440);near(screen(state.ship).y,fixed.y,1000);
  }
  // Route movement and the cosmological drift are independent, even in flight.
  state=initial();state.current=null;state.cosmicTime=15e9;Cosmology.sync(state);
  state.flight={fromId:'sol',target:host.id,from:Space.point(home.p3),distance:host.d,covered:host.d*.4};
  state.phase='cruise';
  const fraction=.4,start=FlightView.ship(),epoch=Cosmology.scale();
- cam={...start,span:1e8};cameraGoal=null;input.checked=true;input.onchange();
+ cam={...start,span:1e8};cameraGoal=null;MapExpansion.update();
  const anchor=FlightView.expansionAnchor(), end=Cosmology.group(host).map;
  near(anchor.x,end.x*fraction,1e8);near(anchor.y,end.y*fraction,1e8);
  state.flight.covered=host.d*.5;MapExpansion.update();
@@ -141,5 +133,5 @@ run(`{
  assert.deepEqual(cam,beforeReset,'restoring a different expedition does not backtrack the camera');
  assert.deepEqual(MapExpansion.origin,{x:0,y:0});
 }`);
-console.log('PASS saved map expansion origin in both projections, fixed stations, in-flight movement, freeze and reset');
+console.log('PASS ship-centred map expansion by default in both projections, fixed stations, in-flight movement, freeze and reset');
 console.log('PASS retained viewport detail, readiness during pan, smooth filament fade, bounded zoom from Planets to the expanded Universe and solar return, ship/cursor anchoring and XY ellipses with immediate AB tracks in all modes');

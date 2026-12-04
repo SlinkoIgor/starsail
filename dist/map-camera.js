@@ -14,29 +14,14 @@ let hudHeight = 0;
 let rulerWidth = '';
 let pointer = { down: false, x: 0, y: 0, startX: 0, startY: 0, moved: false, id: null };
 const MapExpansion = {
-  storageKey: 'parus-map-expansion-origin',
-  fromShip: false,
   origin: { x: 0, y: 0 },
-  setup() {
-    const input = $('expansionFromShip');
-    try { this.fromShip = localStorage.getItem(this.storageKey) === 'ship'; }
-    catch { this.fromShip = false; }
-    input.checked = this.fromShip;
-    this.reset();
-    input.onchange = () => {
-      this.fromShip = input.checked;
-      this.reset();
-      try { localStorage.setItem(this.storageKey, this.fromShip ? 'ship' : 'sun'); } catch {}
-    };
-  },
   reset() {
     this.origin = { x: 0, y: 0 };
     this.scale = Cosmology.scale();
-    this.expedition = this.fromShip ? state : null;
+    this.expedition = state;
     this.projection = MapSlice.mode;
   },
   update(pinchAnchor) {
-    if (!this.fromShip) return;
     const scale = Cosmology.scale();
     if (this.expedition !== state || this.projection !== MapSlice.mode || scale < this.scale) {
       this.reset();

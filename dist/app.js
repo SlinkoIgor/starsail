@@ -692,7 +692,7 @@ else if (state.current && state.current !== 'sol')
     Math.max(object(state.current).d * 2, 24),
     true,
   );
-MapExpansion.setup();
+MapExpansion.reset();
 MapFilters.setup();
 Quests.setup();
 FlightBuilder.setup();
