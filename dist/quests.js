@@ -46,9 +46,7 @@ const Quests = {
   },
   restore(saved) {
     saved.quests = this.normalize(saved.quests);
-    if (Array.isArray(saved.pendingQuestArrivals)) {
-      saved.pendingQuestArrivals = saved.pendingQuestArrivals.filter(id => saved.visited.includes(id) && this.isQuestObject(id));
-    } else delete saved.pendingQuestArrivals;
+    this.pruneArrivals(saved);
   },
   reset() {
     this.panelKey = this.announced = this.story = null;
@@ -200,6 +198,17 @@ const Quests = {
     this.focus(quest);
     return true;
   },
+  stop(id) {
+    const quest = this.quest(id);
+    if (!quest || !this.isActive(quest) || this.progress(quest).complete) return false;
+    const store = this.store();
+    store.active = store.active.filter(activeId => activeId !== id);
+    this.pruneArrivals(state);
+    log('Квест отключён: ' + quest.title + '.');
+    renderUI();
+    persist();
+    return true;
+  },
   focus(quest = this.quest(this.activeIds.at(-1))) {
     if (state.flight) {
       fitRoute(object(state.flight.target), {wholeRoute: true});
@@ -221,11 +230,11 @@ const Quests = {
       const active = store.active.includes(quest.id), fresh = [];
       for (const step of quest.steps) {
         const key = this.key(quest, step);
-        if (!active || !this.done(step, visited)) {
+        if (!this.done(step, visited)) {
           delete store.credited[key];
           continue;
         }
-        if (store.credited[key]) continue;
+        if (!active || store.credited[key]) continue;
         store.credited[key] = true;
         fresh.push(step);
       }
@@ -330,12 +339,19 @@ const Quests = {
       if (again) this.fly(id);
     });
   },
-  isQuestObject(id) {
-    return !!id && QUESTS.some(quest => quest.steps.some(step => this.ids(step).includes(id)));
+  isActiveQuestObject(id, active) {
+    return !!id && active.some(questId => this.quest(questId)?.steps.some(step => this.ids(step).includes(id)));
+  },
+  pruneArrivals(saved) {
+    const pending = Array.isArray(saved.pendingQuestArrivals)
+      ? saved.pendingQuestArrivals.filter(id => saved.visited.includes(id) && this.isActiveQuestObject(id, saved.quests.active))
+      : [];
+    if (pending.length) saved.pendingQuestArrivals = pending;
+    else delete saved.pendingQuestArrivals;
   },
   arrived(flight, stopId) {
     // A flight to a galaxy or a nebula can park at a different, nearby star.
-    const id = [flight.requestedTarget, flight.target, stopId].find(candidate => this.isQuestObject(candidate));
+    const id = [flight.requestedTarget, flight.target, stopId].find(candidate => this.isActiveQuestObject(candidate, this.store().active));
     if (!id || ($('infoDialog').open && $('infoDialog').dataset.objectId === id)) return;
     if (ExpeditionTutorial.guided(flight)) return;
     (state.pendingQuestArrivals ??= []).push(id);
@@ -365,6 +381,9 @@ const Quests = {
     return this.opens(quest, visited).map(opened =>
       '<button class="modal-start" data-quest-panel="' + opened.id + '">Открыт квест: ' + this.esc(opened.title) + ' →</button>').join('');
   },
+  stopHTML(quest) {
+    return '<button class="text-action" data-quest-stop="' + quest.id + '">Отказаться от квеста</button>';
+  },
   storyActions(quest, visited) {
     const esc = this.esc, p = this.progress(quest, visited);
     let html = '';
@@ -377,6 +396,7 @@ const Quests = {
         html += '<button class="modal-start" data-quest-fly="' + esc(next.id) + '" data-quest="' + quest.id + '">' +
           (state.flight ? 'Затем: ' + esc(this.name(next)) + ' · в маршрут +' : 'Лететь дальше: ' + esc(this.name(next)) + ' →') + '</button>';
       else html += '<p class="quest-note">Оставшиеся объекты квеста уже в маршруте.</p>';
+      html += this.stopHTML(quest);
     }
     return html + '<button class="text-action" data-quest-panel="' + quest.id + '">Все объекты квеста · ' + p.done + ' из ' + p.total + '</button>';
   },
@@ -407,7 +427,7 @@ const Quests = {
     }).join('') + '</section>';
   },
   storyKey() {
-    return [state.flight ? 1 : 0, state.current, state.visited.length, ...this.flightIds(), '/', ...this.routeIds()].join('|');
+    return [state.flight ? 1 : 0, state.current, state.visited.length, ...this.flightIds(), '/', ...this.routeIds(), '/', ...this.activeIds].join('|');
   },
   mountStory(o) {
     if (this.pending === o.id) {
@@ -450,7 +470,8 @@ const Quests = {
         if (d.questStart) {
           this.start(d.questStart);
           showObject(o.id);
-        } else if (d.questFly) this.fly(d.questFly, d.quest);
+        } else if (d.questStop) this.stop(d.questStop);
+        else if (d.questFly) this.fly(d.questFly, d.quest);
         else if (d.questPanel) {
           $('infoDialog').close();
           this.open(d.questPanel);
@@ -513,7 +534,7 @@ const Quests = {
       actions = (next
         ? '<button class="modal-start" data-quest-fly="' + esc(next.id) + '">' +
           (state.flight ? 'Затем: ' + esc(this.name(next)) + ' · в маршрут +' : (p.done ? 'Лететь дальше: ' : 'Лететь: ') + esc(this.name(next)) + ' →') + '</button>'
-        : '<p class="quest-note">Оставшиеся объекты уже в маршруте.</p>');
+        : '<p class="quest-note">Оставшиеся объекты уже в маршруте.</p>') + this.stopHTML(quest);
     return head + this.progressHTML(p) +
       quest.intro.map(text => '<p class="quest-text">' + esc(text) + '</p>').join('') +
       '<div class="quest-actions">' + actions + '</div>' +
@@ -584,6 +605,7 @@ const Quests = {
     else if ('questBack' in d) this.view = null;
     else if (d.questPanel) this.view = d.questPanel;
     else if (d.questStart) this.start(d.questStart);
+    else if (d.questStop) this.stop(d.questStop);
     else if (d.questFly) {
       this.fly(d.questFly, this.view);
       return;

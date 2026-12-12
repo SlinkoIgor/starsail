@@ -206,9 +206,18 @@ assert.ok(stacked.indexOf('</details>')<stacked.indexOf('КВЕСТ · СОСЕ�
 assert.ok(card.indexOf('quest-story')<card.indexOf('object-facts'),'the story precedes the catalogue facts');
 assert.ok(card.includes('Лететь дальше: Проксима Центавра'));
 assert.equal(state.quests.seen['neighbours/alpha'],true);$('infoDialog').open=false;
-assert.equal(Quests.stop,undefined,'a started quest cannot be abandoned');
-state.quests.active=[];state.quests.credited={};
-renderUI();assert.equal($('questCount').hidden,true);
+{ const quest = Quests.quest('neighbours'), progress = Quests.progress(quest);
+assert.ok(Quests.detailHTML(quest, Quests.visitedSet()).includes('data-quest-stop="neighbours"'));
+assert.ok(Quests.storyActions(quest, Quests.visitedSet()).includes('data-quest-stop="neighbours"'));
+state.pendingQuestArrivals = ['alpha'];
+Quests.panelClick({target: {closest: () => ({dataset: {questStop: 'neighbours'}})}});
+assert.equal(Quests.pending,null,'stopping clears queued cards');
+assert.equal($('questCount').hidden,true);
+assert.deepEqual(Quests.progress(quest),progress);
+assert.equal(state.quests.seen['neighbours/alpha'],true);
+assert.equal(Quests.start('neighbours'),true);
+assert.deepEqual(Quests.progress(quest),progress);
+}
 console.log('PASS subscription counts earlier visits silently, all cards show the story with its disclosure, and the badge follows active quests');
 
 reset();Quests.start('neighbours');state.selected='barnard';launch();
@@ -279,7 +288,7 @@ $('infoDialog').open=false;Quests.dialogClosed();assert.equal(paused,false,'clos
 paused=true;Quests.dialogClosed();assert.equal(paused,true,'a pause chosen by the player is never lifted');paused=false;
 console.log('PASS on a multi-leg route the arrival story pauses the next leg and closing it resumes the flight');
 
-reset();state.itinerary=[{id:'proxima',mode:'stop'},{id:'barnard',mode:'stop'}];Route.start();
+reset();Quests.start('neighbours');state.itinerary=[{id:'proxima',mode:'stop'},{id:'barnard',mode:'stop'}];Route.start();
 $('flightBuilder').open=true;Simulation.tick(state.flight.mission.proper);assert.equal(Quests.present(),false);
 Simulation.tick(FlightEstimate.get().proper);assert.equal(state.flight,null);
 state=restore(JSON.parse(JSON.stringify(state)));Quests.reset();$('flightBuilder').open=false;
@@ -324,7 +333,7 @@ assert.deepEqual(state.quests.active,['neighbours'],'flying to a stage subscribe
 assert.ok(state.flight&&[state.flight.target,state.flight.requestedTarget].includes('wolf'),'the chosen stage becomes the flight target');
 assert.equal(Quests.isOpen,false,'the list closes when the flight starts');
 Quests.open('neighbours');panel=$('questsBody').innerHTML;
-assert.ok(panel.includes('ЦЕЛЬ ПОЛЁТА')&&!panel.includes('Отказаться')&&!panel.includes('data-quest-stop')&&panel.includes('В маршрут'),'an active quest offers no way to abandon it');
+assert.ok(panel.includes('ЦЕЛЬ ПОЛЁТА')&&panel.includes('Отказаться')&&panel.includes('data-quest-stop')&&panel.includes('В маршрут'),'an active quest offers a way to abandon it');
 const trajectory=()=>JSON.stringify([{...state.flight,route:undefined,legIndex:undefined,flightTip:undefined},state.ship,state.matter,state.proper,state.earth]);
 const flying=trajectory();click({questFly:'sirius'});
 assert.equal(Route.future().map(n=>n.id+':'+n.mode).join(),'sirius:stop','in flight a stage is appended as a stop');
@@ -518,8 +527,11 @@ assert.ok($('dialogContent').innerHTML.includes('Звезда, которая н
 assert.equal(state.quests.seen['neighbours/procyon'],true);$('infoDialog').open=false;Quests.dialogClosed();renderUI();
 assert.ok($('toast').hidden||$('toast').dataset.kind!=='quest','a read story is not announced again');
 arrive();renderUI();
-assert.deepEqual(state.quests.active,[]);assert.equal(Quests.pending,'procyon','arrival opens the card without a subscription');
-assert.equal(Quests.present(),true);assert.equal($('infoDialog').dataset.objectId,'procyon');
+assert.deepEqual(state.quests.active,[]);assert.equal(Quests.pending,null,'arrival queues no card without a subscription');
+assert.equal(Quests.present(),false);assert.equal($('infoDialog').open,false);
+const legacySave = {quests: state.quests, visited: state.visited, pendingQuestArrivals: ['procyon']};
+Quests.restore(legacySave);
+assert.equal(legacySave.pendingQuestArrivals,undefined,'restoring drops cards for inactive quests');
 assert.equal(entries('Квест «Соседи Солнца»'),0,'nothing is credited without a subscription');
 reset();state.selected='sirius';launch();toast('Проверка',4200,'warning');renderUI();
 assert.equal($('toast').dataset.kind,'notice','a launch warning is not hidden by the story');
